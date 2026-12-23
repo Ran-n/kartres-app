@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 18:23:26.860575
++ Revised: 	2026/12/23 18:40:58.119993
 -->
 
 # Changelog
@@ -44,6 +44,8 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Android packages for each kind of processor, and one for all of them.
 - Web release, which opens without a connection once visited and can be added to a phone's home screen.
 - App icon: the wheel, part of the way through its cycle.
+- Release workflow, and scripts that build, sign and publish every file on the three forges.
+- Tests of the installer, of an update in the real Windows app, and of the web release without its host.
 
 ### Changed
 

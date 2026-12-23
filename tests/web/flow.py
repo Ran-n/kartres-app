@@ -2,10 +2,10 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 16:55:12.371857
+Revised: 2026/12/23 18:24:24.986551
 
-Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check what a
-person would see. The account server is a stand-in (`account_server.py`), or a real one with --server.
+Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check
+what a person would see. The account server is a stand-in (`account_server.py`), or a real one with --server.
 
 Usage: uv run --with playwright python -I tests/web/flow.py <built public folder> [--shots DIR]
 It checks: no sideways or vertical overflow on a small and a large phone, no errors on the console, the mascot's frame
@@ -28,9 +28,10 @@ from playwright.sync_api import Browser, ConsoleMessage, Page, expect, sync_play
 sys.path.insert(0, str(Path(__file__).parent))
 
 # `python -I` leaves this folder out
-from account_server import Accounts, serve_accounts  # noqa: E402
-from real_server import RealAccounts  # noqa: E402
-from veteran import past  # noqa: E402
+from real_server import RealAccounts
+
+from account_server import Accounts, serve_accounts
+from veteran import past
 
 PASSWORD = "correct horse battery"
 SETTINGS = re.compile("^(Settings|Axustes|Ajustes|Definições|Réglages|Einstellungen|Agordoj)$")
@@ -65,7 +66,12 @@ def speaks(message: ConsoleMessage) -> bool:
     """Whether a console line is the app's own complaint: not dx's reload socket, the missing tab
     icon, nor the browser's note of an answer that says no."""
     text = f"{message.text} {message.location.get('url', '')}"
-    return message.type in ("error", "warning") and "_dioxus" not in text and "favicon.ico" not in text and "/v1/" not in text
+    return (
+        message.type in ("error", "warning")
+        and "_dioxus" not in text
+        and "favicon.ico" not in text
+        and "/v1/" not in text
+    )
 
 
 class Walk:
@@ -477,7 +483,10 @@ def account_in(walk: Walk) -> None:
 def run(urls: tuple[str, str], accounts: Accounts | RealAccounts, shots: Path | None) -> list[str]:
     """Walk both phones at the same time, night on one and day on the other."""
     with ThreadPoolExecutor() as pool:
-        walks = [pool.submit(walk_phone, urls, accounts, shots, name, scheme) for name, scheme in zip(SIZES, ("dark", "light"), strict=True)]
+        walks = [
+            pool.submit(walk_phone, urls, accounts, shots, name, scheme)
+            for name, scheme in zip(SIZES, ("dark", "light"), strict=True)
+        ]
         return [failure for walk in walks for failure in walk.result()]
 
 
@@ -491,7 +500,9 @@ def phone(browser: Browser, urls: tuple[str, str], name: str, scheme: str) -> Pa
     return page
 
 
-def walk_phone(urls: tuple[str, str], accounts: Accounts | RealAccounts, shots: Path | None, name: str, scheme: str) -> list[str]:
+def walk_phone(
+    urls: tuple[str, str], accounts: Accounts | RealAccounts, shots: Path | None, name: str, scheme: str
+) -> list[str]:
     """Walk one phone, in a browser of its own."""
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--mute-audio"])
@@ -528,8 +539,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
     parser.add_argument("--shots", type=Path)
-    parser.add_argument("--server", help="the address of a running kartres-server with a fresh database, in place of the stand-in")
-    parser.add_argument("--grant", help="the command that gives an account of --server a subscription; its name and days are added")
+    parser.add_argument(
+        "--server", help="the address of a running kartres-server with a fresh database, in place of the stand-in"
+    )
+    parser.add_argument(
+        "--grant", help="the command that gives an account of --server a subscription; its name and days are added"
+    )
     args = parser.parse_args()
     if bool(args.server) != bool(args.grant):
         parser.error("--server and --grant go together")

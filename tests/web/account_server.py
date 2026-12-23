@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 15:32:38.319872
-Revised: 2026/12/23 16:55:12.492991
+Revised: 2026/12/23 18:24:24.198818
 
 A stand-in for the account server, for the web walk: accounts, records and settings, kept in memory.
 
@@ -131,7 +131,9 @@ class Accounts:
                 return 204, None
             case "GET", "/v1/sessions":
                 devices = [t for t, a in self.tokens.items() if a is account]
-                return 200, {"sessions": [{"device_name": "Kartres in a browser", "current": t == token} for t in devices]}
+                return 200, {
+                    "sessions": [{"device_name": "Kartres in a browser", "current": t == token} for t in devices]
+                }
             case "POST", "/v1/subscription/checkout":
                 return 200, {"url": f"{self.address}/pay/{account.username}"}
             case "POST", "/v1/records":

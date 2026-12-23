@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 16:55:12.077653
-Revised: 2026/12/23 16:55:12.077653
+Revised: 2026/12/23 18:24:25.975719
 
 A running `kartres-server`, for the web walk: what the walk needs besides the app itself.
 """
@@ -33,7 +33,9 @@ class RealAccounts:
 
     def records(self, username: str, password: str) -> list[dict[str, Any]]:
         """Read the start of an account's log."""
-        token = self.ask("POST", "/v1/sessions", {"username": username, "password": password, "device_name": "walk"})["token"]
+        token = self.ask("POST", "/v1/sessions", {"username": username, "password": password, "device_name": "walk"})[
+            "token"
+        ]
         return self.ask("GET", f"/v1/records?after=0&limit={PAGE}", token=token)["records"]
 
     def make(self, username: str, password: str, records: list[dict[str, Any]]) -> None:

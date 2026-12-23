@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""
+Authors: Ran# <ran.hash@proton.me>
+Created: 2026/12/23 17:49:06.779003
+Revised: 2026/12/23 18:23:20.359374
+
+Open the web release (target/web-site) as a visitor would, in Playwright's own Chromium: it draws its first screen on
+the page's own colour, day and night, with its icon and no error; then its host goes away and it opens again.
+
+Usage: uv run --no-project --with playwright python tests/web/release.py [--shots DIR]
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+from playwright.sync_api import Browser, Page, expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).parent))
+from flow import serve
+
+BACKGROUND = {"dark": "rgb(27, 26, 25)", "light": "rgb(228, 223, 213)"}
+
+
+def visit(browser: Browser, scheme: str, shots: Path | None) -> list[str]:
+    """One visitor, whose system is `scheme`; gives what went wrong."""
+    server, url = serve(ROOT / "target" / "web-site")
+    context = browser.new_context(viewport={"width": 412, "height": 915}, color_scheme=scheme, locale="en-GB")
+    page, wrong = context.new_page(), []
+    page.on("pageerror", lambda error: wrong.append(f"{scheme}: {error}"))
+    page.on("requestfailed", lambda r: r.url.startswith(url) and wrong.append(f"{scheme}: {r.url} failed"))
+    page.route("**/*.wasm", lambda route: (page.wait_for_timeout(500), route.continue_()))
+    page.goto(url, wait_until="commit")
+    page.wait_for_function("document.documentElement && document.readyState !== 'loading'")
+    colour = page.evaluate("getComputedStyle(document.documentElement).backgroundColor")
+    if colour != BACKGROUND[scheme]:
+        wrong.append(f"{scheme}: the page is {colour} before the app is drawn")
+    drawn(page)
+    if shots:
+        page.screenshot(path=str(shots / f"release-{scheme}.png"))
+    page.wait_for_function("navigator.serviceWorker.ready.then(() => true)")
+    server.shutdown()
+    server.server_close()
+    page.reload()
+    drawn(page)
+    context.close()
+    return wrong
+
+
+def drawn(page: Page) -> None:
+    """The first screen is there."""
+    expect(page.locator(".screen h1, .screen button").first).to_be_visible(timeout=30_000)
+
+
+def main() -> None:
+    """Visit it by night and by day."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--shots", type=Path)
+    shots = parser.parse_args().shots
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        wrong = [line for scheme in BACKGROUND for line in visit(browser, scheme, shots)]
+        browser.close()
+    if wrong:
+        raise SystemExit("\n".join(wrong))
+    print("the web release opens, with and without its host")
+
+
+if __name__ == "__main__":
+    main()

@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:08.065260
-+ Revised: 	2026/12/23 15:31:28.406081
++ Revised: 	2026/12/23 18:24:19.943038
 -->
 
 <!--
@@ -11,12 +11,15 @@
     the phone turning dark in the middle of a workout closed the app;
   - the DayNight theme, because the web view tells the page the system is dark only when the app's theme is.
   Google's backup is off: the account keeps the training, and the key that signs in must not leave the phone.
+  packaging/android/build.py puts the app's own theme and, with a newer API level, one more change in it for a release.
   A permission is added here; the [android] tables of Dioxus.toml are not read any more.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- a short buzz after each set, and when the rest is over -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- the in-app updater hands Android the new version; Android asks the person -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application android:hasCode="true" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:extractNativeLibs="true"

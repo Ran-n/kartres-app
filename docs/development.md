@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 16:27:03.826026
++ Revised: 	2026/12/23 18:24:19.287655
 -->
 
 # Development
@@ -17,6 +17,7 @@ on Windows 10, starting it from a script has crashed the whole PC.
 | Run it in a browser | `cd crates/app/kartres && dx serve --platform web` |
 | Run every check | `bash packaging/ci.sh` |
 | Only format, lint and Rust tests | `bash packaging/ci.sh rust` |
+| Only the Python scripts' lint | `bash packaging/ci.sh scripts` |
 | Only the web walk-through, keeping its pictures | `bash packaging/ci.sh web --shots <folder>` |
 
 A debug build looks for the account server (`kartres-server`) at `http://127.0.0.1:8092`; `KARTRES_SERVER` sends it
@@ -53,11 +54,60 @@ The APK is `target/dx/kartres/debug/android/app/app/build/outputs/apk/debug/app-
 
 ## Driving the app itself
 
-There is no automated test for the Windows and Android apps yet. Both were walked through by hand-written scripts over
-the web view's debug port:
+The updater has a test in the real Windows app: `uv run --no-project --with blake3 --with playwright python
+tests/desktop/update.py` builds two versions, serves the newer one from this computer, and lets a portable and an
+installed copy update themselves. It refuses to run where Kartres is installed.
+
+Other walks through the Windows and Android apps go by hand, over the web view's debug port:
 
 - **Windows:** start the exe with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<port>`, then connect
   with Playwright's `connect_over_cdp`.
 - **Android:** `adb forward tcp:<port> localabstract:webview_devtools_remote_<pid>`. Playwright can't attach there
   ("Browser context management is not supported"), so take the page's `webSocketDebuggerUrl` from
   `http://127.0.0.1:<port>/json` and send `Runtime.evaluate` to it.
+
+## Releases
+
+A release has seven files, each with a BLAKE3 checksum (`.b3`) and a signature (`.minisig`) beside it. Their names come
+from one place, `ReleaseFile` in `crates/platform/updater/src/target.rs`; `cargo run -p kartres-sign -- names` lists them.
+
+| Made by | Files |
+|---|---|
+| The `release` workflow, on a tag | `…-windows-x86_64-setup.exe`, `…-windows-x86_64-portable.exe`, `…-web.zip` |
+| The maintainer's computer | `…-android-universal.apk`, and one for each of `arm64-v8a`, `armeabi-v7a` and `x86_64` |
+
+The build scripts work the same on any Windows computer:
+
+```sh
+uv run --no-project --with blake3 python packaging/windows/build.py                    # needs Inno Setup 6
+python packaging/windows/test_installer.py                                             # needs Kartres not installed
+uv run --no-project --with blake3 --with pillow python packaging/web/build.py
+uv run --no-project --with playwright python tests/web/release.py
+uv run --no-project --with blake3 --with pillow python packaging/android/build.py      # needs the Android key
+```
+
+`KARTRES_ANDROID_TEST_KEY=1` signs an Android package with the SDK's debug key, for a try on an emulator; naming a
+processor (`… build.py x86_64`) builds only its package.
+
+To release:
+
+1. Set `version` in `Cargo.toml` and give the changelog's section its number and date.
+2. Run `bash packaging/ci.sh` and `tests/desktop/update.py`, commit, and push the commit and the tag `vX.Y.Z` to every
+   remote. The workflow runs the checks, builds and tries the Windows files, and drafts a release.
+3. From the tag's checkout, build the Android packages. Install one over the last release on an emulator.
+4. Download the draft's files into `dist/`. For each, run `b3sum --check` on its `.b3` and
+   `gh attestation verify <file> -R Ran-n/kartres-app`: never sign one that fails.
+5. `uv run --no-project --with blake3 python packaging/release_files.py sign dist/*.exe dist/*.apk dist/*.zip`
+6. `python packaging/release_notes.py vX.Y.Z notes.md`, then
+   `python packaging/publish.py --repo kartres-app --tag vX.Y.Z --title "Kartres X.Y.Z" --notes notes.md dist/*.exe dist/*.apk dist/*.zip`.
+   GitHub's draft goes public last, once the three forges hold every file.
+7. `python packaging/web/publish.py` puts `target/web-site` on the site.
+
+### Keys
+
+None of them is ever in the repository or in CI. Their holder keeps them in `~/.release-keys`, encrypted to their GPG key:
+
+- **The release key** signs every file of the app and of `kartres-server`. The app and the README carry its public half,
+  and that of a backup key kept apart, for the day the first is lost.
+- **The Android key** signs the packages. Android takes an update only from the key the app was installed with, so
+  without it every phone would have to uninstall.

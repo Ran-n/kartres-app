@@ -1,0 +1,21 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 17:33:56.894501
+#+ Revised: 	2026/12/23 18:23:16.852750
+# ------------------------------------------------------------------------------
+
+# The Python scripts under packaging/ and tests/: `uvx ruff check` and `uvx ruff format`.
+target-version = "py314"
+line-length = 120
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF100"]
+
+# the scripts put their own folders on sys.path, so these top-level modules are ours
+[lint.isort]
+known-first-party = ["account_server", "appended_assets", "build", "look", "release_env", "release_files", "sdk_level", "signing", "test_installer", "veteran"]
+
+# they import from packaging/ after putting it on sys.path
+[lint.per-file-ignores]
+"packaging/*/build.py" = ["E402"]
+"tests/*/*.py" = ["E402"]

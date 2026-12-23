@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 16:27:05.151225
-Revised: 2026/12/23 16:55:12.431557
+Revised: 2026/12/23 18:24:26.890905
 
 Months of training, for the screens that need a past.
 """
@@ -34,8 +34,21 @@ def past(plan: dict[str, Any], seed: int) -> list[dict[str, Any]]:
             scheme = lift["scheme"]
             body = scheme["kit"] == "body"
             for _ in range(scheme["sets"]):
-                done = {"load_g": 0 if body else 30_000 + i * 1_500, "reps": scheme["reps"][1], "target": scheme["reps"][1], "feel": feel}
-                add(at + 600, {"kind": "set", "session": session, "exercise": lift["exercise"], "set": done | {"work_s": 40, "rest_s": 90}})
+                done = {
+                    "load_g": 0 if body else 30_000 + i * 1_500,
+                    "reps": scheme["reps"][1],
+                    "target": scheme["reps"][1],
+                    "feel": feel,
+                }
+                add(
+                    at + 600,
+                    {
+                        "kind": "set",
+                        "session": session,
+                        "exercise": lift["exercise"],
+                        "set": done | {"work_s": 40, "rest_s": 90},
+                    },
+                )
         add(at + 3_300, {"kind": "ended", "session": session})
         if i % 4 == 0:
             add(at + 4_000, {"kind": "weighed", "grams": 82_400 - i * 60 + i % 3 * 400})

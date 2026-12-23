@@ -2,10 +2,10 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:44.644817
-#+ Revised: 	2026/12/23 16:27:03.872310
+#+ Revised: 	2026/12/23 18:24:22.383441
 # ------------------------------------------------------------------------------
 
-# Every check CI runs, runnable on this PC: `bash packaging/ci.sh` for all, or one part: rust, web.
+# Every check CI runs, runnable on this PC: `bash packaging/ci.sh` for all, or one part: scripts, rust, web.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,6 +17,11 @@ rust() {
   cargo test --workspace
 }
 
+scripts() {
+  uvx ruff@0.14.9 check packaging tests
+  uvx ruff@0.14.9 format --check packaging tests
+}
+
 web() {
   (cd crates/app/kartres && dx build --platform web)
   # Playwright's own browser: starting the installed Edge from a script crashes Windows 10
@@ -25,8 +30,9 @@ web() {
 }
 
 case "${1:-all}" in
-  all) rust; web ;;
+  all) scripts; rust; web ;;
+  scripts) scripts ;;
   rust) rust ;;
   web) shift; web "$@" ;;
-  *) echo "unknown part: $1 (rust, web)" >&2; exit 2 ;;
+  *) echo "unknown part: $1 (scripts, rust, web)" >&2; exit 2 ;;
 esac
