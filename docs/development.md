@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 23:07:00.603960
++ Revised: 	2026/12/24 00:47:06.923986
 -->
 
 # Development
@@ -108,7 +108,7 @@ To release:
 5. `uv run --no-project --with blake3 python packaging/release_files.py sign dist/*.exe dist/*.apk dist/*.zip`
 6. `python packaging/release_notes.py vX.Y.Z notes.md`, then
    `python packaging/publish.py --repo kartres-app --tag vX.Y.Z --title "Kartres X.Y.Z" --notes notes.md dist/*.exe dist/*.apk dist/*.zip`.
-   GitHub's draft goes public once GitLab holds every file too: the app asks those two. Codeberg comes last.
+   GitHub's draft goes public once GitLab holds every file too: the app asks those two.
 7. `python packaging/web/publish.py dist/kartres-X.Y.Z-web.zip` puts that zip on the site. The site itself was made once,
    with `gh api -X POST repos/Ran-n/kartres-app/pages -f 'source[branch]=pages' -f 'source[path]=/'`, and its domain and
    HTTPS set in the repository's Pages settings.

@@ -2,30 +2,25 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:48:29.206472
-Revised: 2026/12/24 00:23:33.248090
+Revised: 2026/12/24 00:47:06.897853
 
-Publish a release on the three forges from the files on this computer, each with its `.b3` and `.minisig` beside it.
+Publish a release on GitHub and GitLab from the files on this computer, each with its `.b3` and `.minisig` beside it.
 
 GitHub's draft, which the release workflow made, gets the files it lacks and goes public once GitLab holds them all
-too, because the app asks both for the latest version and must find every file there. Codeberg comes after: the app
-never asks it, and its storage may be full. Files already up are left alone, so it can be run again after a failure.
-Every forge must list every file at its size, or it stops.
+too, because the app asks both for the latest version and must find every file there. Files already up are left alone,
+so it can be run again after a failure. Both must list every file at its size, or it stops.
 
 Usage: python packaging/publish.py --repo kartres-app --tag v1.2.3 --title "Kartres 1.2.3" --notes notes.md FILE...
-Needs `gh` and `glab` signed in, curl, and CODEBERG_TOKEN.
+Needs `gh` and `glab` signed in.
 """
 
 import argparse
 import json
 import logging
-import os
 import subprocess
-import tempfile
 from pathlib import Path
-from typing import Any
 
 OWNER = "Ran-n"
-CODEBERG = "https://codeberg.org/api/v1/repos/ran-n"
 _log = logging.getLogger("packaging.publish")
 
 
@@ -77,7 +72,7 @@ class GitLab:
         """The release's files and their sizes, by the uploads behind them: asking each address gets refused."""
         named = {link["name"] for link in json.loads(run("glab", "api", self.path))["assets"]["links"]}
         uploads = json.loads(run("glab", "api", f"projects/{OWNER}%2F{self.args.repo}/uploads?per_page=100"))
-        # newest first: the first of a name is the one that counts
+        # newest first: this release is among the last 100, and the newest of a name is the one that counts
         return {file["filename"]: file["size"] for file in reversed(uploads) if file["filename"] in named}
 
     def make(self) -> None:
@@ -91,45 +86,7 @@ class GitLab:
         run("glab", "release", "upload", self.args.tag, str(file), "-R", self.repo)
 
 
-class Codeberg:
-    """Codeberg, through its API."""
-
-    def __init__(self, args: argparse.Namespace) -> None:
-        """Say which release."""
-        self.releases, self.args = f"{CODEBERG}/{args.repo}/releases", args
-
-    def ask(self, *arguments: str) -> Any:
-        """One call; the token goes in a file only curl reads, never on the command line."""
-        with tempfile.TemporaryDirectory() as folder:
-            header = Path(folder) / "header"
-            header.write_text(f"Authorization: token {os.environ['CODEBERG_TOKEN']}\n", encoding="utf-8")
-            told = run("curl", "-sS", "--fail-with-body", "-H", f"@{header}", *arguments)
-        return json.loads(told) if told.strip() else {}
-
-    def release(self) -> dict[str, Any]:
-        """The release as Codeberg has it."""
-        return self.ask(f"{self.releases}/tags/{self.args.tag}")
-
-    def listed(self) -> dict[str, int]:
-        """The release's files and their sizes."""
-        return {asset["name"]: asset["size"] for asset in self.release()["assets"]}
-
-    def make(self) -> None:
-        """Make the release unless it is there."""
-        if any(release["tag_name"] == self.args.tag for release in self.ask(self.releases)):
-            return
-        body = {"tag_name": self.args.tag, "name": self.args.title, "body": self.args.notes.read_text(encoding="utf-8")}
-        with tempfile.TemporaryDirectory() as folder:
-            file = Path(folder) / "body.json"
-            file.write_text(json.dumps(body), encoding="utf-8")
-            self.ask("-X", "POST", "-H", "Content-Type: application/json", "--data-binary", f"@{file}", self.releases)
-
-    def upload(self, file: Path) -> None:
-        """Add a file."""
-        self.ask("-X", "POST", "-F", f"attachment=@{file}", f"{self.releases}/{self.release()['id']}/assets")
-
-
-def fill(forge: GitHub | GitLab | Codeberg, files: list[Path]) -> None:
+def fill(forge: GitHub | GitLab, files: list[Path]) -> None:
     """Make the release, send what it lacks, and check that it lists everything."""
     name = type(forge).__name__
     forge.make()
@@ -159,7 +116,6 @@ def main() -> None:
     fill(github, files)
     fill(GitLab(args), files)
     github.open()
-    fill(Codeberg(args), files)
     _log.info("%s is out", args.title)
 
 
