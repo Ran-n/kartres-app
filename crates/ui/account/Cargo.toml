@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 15:32:05.886543
+#+ Revised: 	2026/12/23 15:32:05.886543
+# ------------------------------------------------------------------------------
+
+# The account: making one, getting in, and what can be done with it
+[package]
+name = "kartres-ui-account"
+description = "The account: making one, getting in, and what can be done with it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+kartres-i18n.workspace = true
+kartres-remote.workspace = true
+kartres-ui-shared.workspace = true
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "document"] }
+
+[lints]
+workspace = true

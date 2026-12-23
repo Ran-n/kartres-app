@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:40.097086
-#+ Revised: 	2026/12/23 07:49:40.097086
+#+ Revised: 	2026/12/23 15:30:51.444650
 # ------------------------------------------------------------------------------
 
 # The training engine: strength, scoring, progression and the cycle. Integer arithmetic, no clock, no I/O
@@ -18,6 +18,9 @@ autotests = false
 
 [dependencies]
 serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [[test]]
 name = "it"

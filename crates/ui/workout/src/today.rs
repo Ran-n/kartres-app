@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.267351
-+ Revised: 	2026/12/23 13:47:58.821069
++ Revised: 	2026/12/23 15:31:25.053012
 */
 
 //! Today: the day's trial, the cycle, and the first set with its gain on last time.
@@ -12,25 +12,23 @@ use kartres_i18n::{Lang, fill, kilos};
 use kartres_training::{SetRecord, time_off::comeback_percent};
 use kartres_ui_shared::words::{day_name, exercise_name, last_time, load_reps};
 use kartres_ui_shared::{App, Notches, Rule};
-use kartres_workout::{DayPlan, Event, Live, Training, Upcoming};
+use kartres_workout::{Condition, DayPlan, Live, Training, Upcoming};
 use std::cmp::Ordering;
 
 /// The screen the app opens on.
 #[component]
-pub fn Today(on_begin: EventHandler, on_settings: EventHandler) -> Element {
+pub fn Today(on_begin: EventHandler<Condition>, on_settings: EventHandler) -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
     let training = app.training();
     let training = training.read();
-    let open = training.live.as_ref();
+    let mut rough = use_signal(|| false);
+    let open = training.live();
     let day = open.map_or(training.next_day, |live| live.day);
     let minutes = open.map_or_else(|| training.next_plan().map_or(0, DayPlan::minutes), Live::minutes);
     let begin = move |_| {
         kartres_ui_mascot::wake();
-        if app.training().peek().live.is_none() {
-            app.log(Event::Started { day });
-        }
-        on_begin.call(());
+        on_begin.call(rough().into());
     };
     rsx! {
         main { class: "screen",
@@ -43,7 +41,7 @@ pub fn Today(on_begin: EventHandler, on_settings: EventHandler) -> Element {
             }
             div {
                 div { class: "over", {words.todays_trial} }
-                h1 { {day_name(words, day)} }
+                h1 { {day_name(words, &training, day)} }
             }
             div { class: "mute", {fill(words.cycle_step, &[&(training.cycle.step + 1).to_string()])} }
             Notches { done: training.cycle.step, length: training.cycle.length }
@@ -52,6 +50,14 @@ pub fn Today(on_begin: EventHandler, on_settings: EventHandler) -> Element {
             div { class: "grow" }
             p { class: "mute centre",
                 {format!("{} · {}", fill(words.about_minutes, &[&minutes.to_string()]), last_trained(lang, &training, app.now()))}
+            }
+            if open.is_none() {
+                div { class: "centre",
+                    button { r#type: "button", class: "quiet check", role: "switch", aria_checked: rough(), onclick: move |_| rough.toggle(), {words.rough} }
+                    if rough() {
+                        p { class: "mute", {words.rough_hint} }
+                    }
+                }
             }
             button { r#type: "button", class: "act", onclick: begin,
                 {if open.is_some() { words.resume } else { words.begin }}
@@ -75,7 +81,7 @@ fn FirstUp(now: i64) -> Element {
     rsx! {
         div { class: "panel",
             div { class: "over", {words.first_up} }
-            strong { {exercise_name(words, next.exercise)} }
+            strong { {exercise_name(words, &training, next.exercise)} }
             div { class: "num", {load_reps(lang, next.load_g, next.reps)} }
             if comeback_percent(days) != Some(100) {
                 div { class: "gain", {fill(words.comeback, &[&days.to_string()])} }

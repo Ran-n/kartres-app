@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.352670
-+ Revised: 	2026/12/23 13:14:38.493237
++ Revised: 	2026/12/23 15:30:54.061048
 */
 
 //! Loads in grams, and the steps a piece of kit can really make.
 
+use crate::Scheme;
 use serde::{Deserialize, Serialize};
 
 /// What the exercise is loaded with.
@@ -43,21 +44,32 @@ impl Kit {
             Self::Body => 0,
         }
     }
+}
 
-    /// `load_g` on the nearest step this kit has, never below one step.
+impl Scheme {
+    /// The smallest change of its load, in grams: the one its rules ask for, else its kit's.
     #[must_use]
-    pub fn round(self, load_g: u32) -> u32 {
+    pub fn step_g(&self) -> u32 {
+        match (self.kit, self.rules.step_g) {
+            (Kit::Body, _) => 0,
+            (kit, step_g) => step_g.filter(|&g| g > 0).unwrap_or(kit.step_g()),
+        }
+    }
+
+    /// `load_g` on the nearest step, never below one step.
+    #[must_use]
+    pub fn round(&self, load_g: u32) -> u32 {
         let step = self.step_g();
         if step == 0 {
             return 0;
         }
-        ((load_g + step / 2) / step).max(1) * step
+        (load_g.saturating_add(step / 2) / step).max(1) * step
     }
 
     /// `load_g` changed to `percent` of itself and rounded, moving at least one step in that direction when the
     /// percentage asks for a change.
     #[must_use]
-    pub fn scale(self, load_g: u32, percent: u32) -> u32 {
+    pub fn scale(&self, load_g: u32, percent: u32) -> u32 {
         let step = self.step_g();
         let scaled = self.round(u32::try_from(u64::from(load_g) * u64::from(percent) / 100).unwrap_or(u32::MAX - step));
         match percent.cmp(&100) {

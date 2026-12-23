@@ -1,12 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.275147
-+ Revised: 	2026/12/23 07:49:43.275147
++ Revised: 	2026/12/23 15:31:20.828731
 */
 
 //! The controls more than one screen uses.
 
+use crate::App;
 use dioxus::prelude::*;
+use kartres_i18n::Lang;
 
 /// The bronze rule under a heading.
 #[component]
@@ -50,6 +52,37 @@ pub fn Notches(done: u32, length: u32) -> Element {
         div { class: "notches", aria_hidden: true,
             for i in 0..length {
                 i { key: "{i}", class: if i < done { "won" } else if i == done { "now" } }
+            }
+        }
+    }
+}
+
+/// A line that unfolds its choices.
+#[component]
+pub fn Fold(name: &'static str, value: String, children: Element) -> Element {
+    let mut open = use_signal(|| false);
+    rsx! {
+        section {
+            button { r#type: "button", class: "line", aria_expanded: open(), onclick: move |_| open.toggle(),
+                span { class: "name", {name} }
+                span { class: "value", {value} }
+            }
+            if open() {
+                div { class: "picks", {children} }
+            }
+        }
+    }
+}
+
+/// The language, for the first screens: the system's may not be the person's.
+#[component]
+pub fn Language() -> Element {
+    let app = App::get();
+    let choose = move |event: FormEvent| app.set_prefs(|p| p.lang = Some(event.value()));
+    rsx! {
+        select { class: "tongue", aria_label: app.strings().language, onchange: choose,
+            for lang in Lang::ALL {
+                option { key: "{lang.code()}", value: lang.code(), selected: app.lang() == lang, {lang.name()} }
             }
         }
     }

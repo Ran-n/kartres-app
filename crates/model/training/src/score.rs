@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.487454
-+ Revised: 	2026/12/23 07:49:40.487454
++ Revised: 	2026/12/23 15:30:55.439407
 */
 
 //! Scoring: whether an exercise, and then the session, progressed, held or declined.
@@ -33,6 +33,15 @@ pub enum Outcome {
     Declined,
 }
 
+/// Whether a session may count as a decline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Strictness {
+    /// It may.
+    Full,
+    /// It may not: a rough day, or a load brought down on purpose. It neither warns nor teaches the usual variation.
+    Lenient,
+}
+
 /// What an exercise is measured against.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Mark {
@@ -59,10 +68,13 @@ impl Mark {
 
     /// Scores a session's estimate and moves the mark when it is credited. The first estimate of all sets the mark
     /// and counts as progress.
-    pub fn score(&mut self, estimate_g: u32) -> Outcome {
+    pub fn score(&mut self, estimate_g: u32, strictness: Strictness) -> Outcome {
         let change = change_bp(self.credited_g, estimate_g);
         let noise = self.noise_bp();
         let below = change <= -noise;
+        if below && strictness == Strictness::Lenient {
+            return Outcome::Held;
+        }
         let outcome = if self.credited_g == 0 || change >= noise {
             Outcome::Progressed
         } else if below && self.warned {

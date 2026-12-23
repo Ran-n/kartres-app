@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:44.406842
-#+ Revised: 	2026/12/23 13:14:41.688784
+#+ Revised: 	2026/12/23 15:31:25.552039
 # ------------------------------------------------------------------------------
 
 # The shell: which screen shows, and the mascot that stays mounted
@@ -16,6 +16,8 @@ license-file.workspace = true
 publish.workspace = true
 
 [dependencies]
+kartres-remote.workspace = true
+kartres-ui-account.workspace = true
 kartres-ui-mascot.workspace = true
 kartres-ui-onboarding.workspace = true
 kartres-ui-settings.workspace = true

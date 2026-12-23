@@ -2808,6 +2808,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartres-remote"
+version = "0.1.0"
+dependencies = [
+ "kartres-workout",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.23",
+ "tracing",
+ "web-sys",
+]
+
+[[package]]
 name = "kartres-storage"
 version = "0.1.0"
 dependencies = [
@@ -2825,6 +2838,17 @@ name = "kartres-training"
 version = "0.1.0"
 dependencies = [
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "kartres-ui-account"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "kartres-i18n",
+ "kartres-remote",
+ "kartres-ui-shared",
 ]
 
 [[package]]
@@ -2869,6 +2893,8 @@ dependencies = [
  "dioxus",
  "kartres-clock",
  "kartres-i18n",
+ "kartres-paths",
+ "kartres-remote",
  "kartres-storage",
  "kartres-training",
  "kartres-workout",
@@ -2896,6 +2922,8 @@ name = "kartres-ui-workspace"
 version = "0.1.0"
 dependencies = [
  "dioxus",
+ "kartres-remote",
+ "kartres-ui-account",
  "kartres-ui-mascot",
  "kartres-ui-onboarding",
  "kartres-ui-settings",

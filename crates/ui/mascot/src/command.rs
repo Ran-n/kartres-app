@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.749753
-+ Revised: 	2026/12/23 13:14:39.713681
++ Revised: 	2026/12/23 15:31:10.102418
 */
 
 //! What the app can ask of the mascot, and the vibration that goes with it.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use kartres_training::{Move, SetReward};
 use kartres_ui_shared::MascotChoice;
-use kartres_workout::Summary;
+use kartres_workout::Session;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -109,19 +109,19 @@ pub fn awaken(mascot: MascotChoice, note: &str) {
 
 /// Plays a finished session's result: the mascot stands where it stood, then moves. `word` lands on the figure with
 /// the move, and `note` shows under it once all is still.
-pub fn finish_session(summary: &Summary, word: &str, note: &str) {
-    let before = summary.before;
+pub fn finish_session(session: &Session, word: &str, note: &str) {
+    let before = session.before;
     // an adaptation fills the cycle at the step just won, whatever the forecast said
-    let length = if summary.movement == Move::Adapted {
+    let length = if session.movement == Move::Adapted {
         before.step + 1
     } else {
-        summary.after.length
+        session.after.length
     };
     send(&Command::Move {
         level: before.level,
         step: before.step,
         length,
-        movement: summary.movement,
+        movement: session.movement,
         word,
         note,
     });

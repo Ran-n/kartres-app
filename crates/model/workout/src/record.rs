@@ -1,14 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.446931
-+ Revised: 	2026/12/23 13:14:39.259253
++ Revised: 	2026/12/23 15:31:04.437209
 */
 
 //! One line of the log.
 
-use crate::{Day, Exercise, Plan, Profile};
+use crate::{Activity, Condition, Craft, Day, Exercise, Plan, Profile};
 use kartres_training::SetRecord;
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 /// What happened.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -28,20 +29,53 @@ pub enum Event {
         /// The load, in grams.
         load_g: u32,
     },
-    /// A session began.
+    /// A session began. Its record's id is the session's.
     Started {
         /// The day trained.
         day: Day,
+        /// The state the person trains in: a rough day never counts as a decline.
+        #[serde(default, rename = "rough", skip_serializing_if = "Condition::is_usual")]
+        condition: Condition,
     },
     /// A set was finished and answered.
     Set {
+        /// Its session.
+        session: String,
         /// The exercise.
         exercise: Exercise,
         /// The set.
         set: SetRecord,
     },
     /// The session ended.
-    Ended,
+    Ended {
+        /// The session.
+        session: String,
+    },
+    /// The person made an exercise of their own, or changed it.
+    Crafted(Craft),
+    /// The person weighed themselves.
+    Weighed {
+        /// Their weight, in grams.
+        grams: u32,
+    },
+    /// Some cardio was done.
+    Cardio {
+        /// What was done.
+        activity: Activity,
+        /// For how long.
+        minutes: u32,
+        /// How far, in metres; 0 when it isn't known.
+        #[serde(default)]
+        metres: u32,
+    },
+    /// Another record is taken back: a session goes with its sets.
+    Removed {
+        /// Its id.
+        record: String,
+    },
+    /// A kind of a later version, kept as it came and skipped.
+    #[serde(untagged)]
+    Newer(Map<String, Value>),
 }
 
 /// An event with its identity and its moment.
@@ -53,6 +87,13 @@ pub struct Record {
     pub at: i64,
     /// What.
     pub event: Event,
+}
+
+impl Record {
+    /// The order records are replayed in, the same on every device.
+    pub(crate) fn order(&self) -> (i64, &str) {
+        (self.at, &self.id)
+    }
 }
 
 /// A line that is not a record.

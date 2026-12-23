@@ -1,15 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.049177
-+ Revised: 	2026/12/23 13:36:51.533389
++ Revised: 	2026/12/23 15:31:10.702497
 */
 
 //! The questions, one a screen. A tap answers and moves on; only the parts that hurt take several taps.
 
 use dioxus::prelude::*;
-use kartres_i18n::{Lang, fill};
+use kartres_i18n::fill;
 use kartres_ui_mascot::Figure;
-use kartres_ui_shared::{App, MascotChoice, Notches, Rule};
+use kartres_ui_shared::{App, Language, MascotChoice, Notches, Rule};
 use kartres_workout::{Area, Equipment, Experience, Goal, Profile};
 
 /// The questions, in order.
@@ -158,19 +158,5 @@ fn Companion(on_choose: EventHandler) -> Element {
             }
         }
         div { class: "grow" }
-    }
-}
-
-/// The language, on the first screen: the system's may not be the person's.
-#[component]
-fn Language() -> Element {
-    let app = App::get();
-    let choose = move |event: FormEvent| app.set_prefs(|p| p.lang = Some(event.value()));
-    rsx! {
-        select { class: "tongue", aria_label: app.strings().language, onchange: choose,
-            for lang in Lang::ALL {
-                option { key: "{lang.code()}", value: lang.code(), selected: app.lang() == lang, {lang.name()} }
-            }
-        }
     }
 }

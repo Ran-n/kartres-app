@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.586521
-+ Revised: 	2026/12/23 13:14:42.586521
++ Revised: 	2026/12/23 15:31:03.228340
 */
 
 //! Making a plan from a person's answers: the days they have give the split, each day asks for movements, and the
@@ -53,6 +53,7 @@ const fn moves(day: Day) -> &'static [Move] {
         Day::FullA => &[Move::Squat, Move::Press, Move::Row, Move::Triceps],
         Day::FullB => &[Move::Hinge, Move::Overhead, Move::Pulldown, Move::Biceps],
         Day::FullC => &[Move::SquatB, Move::PressB, Move::RowB, Move::Calves],
+        Day::Own(_) => &[],
     }
 }
 
@@ -123,10 +124,7 @@ impl Plan {
     /// sore parts is dropped, and legs always have something.
     #[must_use]
     pub fn make(profile: &Profile) -> Self {
-        let mut plan = Self {
-            days: Vec::new(),
-            swaps: Vec::new(),
-        };
+        let mut plan = Self::default();
         for &day in split(profile.days) {
             let mut chosen: Vec<Exercise> = Vec::new();
             for &movement in moves(day) {
@@ -136,10 +134,36 @@ impl Plan {
             if !chosen.is_empty() {
                 let lift = |e: Exercise| e.lift(profile.goal, profile.experience);
                 let lifts = chosen.into_iter().map(lift).collect();
-                plan.days.push(DayPlan { day, lifts });
+                plan.days.push(DayPlan { day, name: None, lifts });
             }
         }
         plan
+    }
+
+    /// The plan with its main lifts moved on to their harder variations, for the cycle after an adaptation; `None` when
+    /// it stays as it is: the person wrote it, or no main lift has a harder variation that spares what hurts and isn't
+    /// already in its day.
+    #[must_use]
+    pub fn harder(&self, profile: &Profile) -> Option<Self> {
+        if self.own {
+            return None;
+        }
+        let mut next = Self {
+            swaps: Vec::new(),
+            harder: Vec::new(),
+            ..self.clone()
+        };
+        for day in &mut next.days {
+            let Some(from) = day.main_lift() else { continue };
+            let fits =
+                |to: &Exercise| hurts(*to, &profile.sore).is_none() && day.lifts.iter().all(|l| l.exercise != *to);
+            let Some(to) = from.harder().filter(fits) else { continue };
+            day.lifts[0] = to.lift(profile.goal, profile.experience);
+            if !next.harder.contains(&(from, to)) {
+                next.harder.push((from, to));
+            }
+        }
+        (!next.harder.is_empty()).then_some(next)
     }
 
     /// The first of `options` that spares the sore parts; a change from the first of all is noted once.

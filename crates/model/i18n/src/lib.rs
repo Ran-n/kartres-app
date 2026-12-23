@@ -1,18 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.933852
-+ Revised: 	2026/12/23 13:14:35.911623
++ Revised: 	2026/12/23 15:30:47.111529
 */
 
 //! Every text the app shows, in every launch language. A language is one [`Strings`], so a missing text does not
 //! compile. `{}` marks where a value goes; [`fill`] puts it there.
 
+mod accounts;
 mod lang;
 mod locales;
 mod numbers;
 mod questions;
 mod strings;
 
+pub use accounts::Accounts;
 pub use lang::Lang;
 pub use numbers::{clock, kilos, percent};
 pub use questions::Questions;

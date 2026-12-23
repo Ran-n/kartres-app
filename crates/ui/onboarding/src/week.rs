@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.391256
-+ Revised: 	2026/12/23 13:36:51.593489
++ Revised: 	2026/12/23 15:31:12.150777
 */
 
 //! The week in short: each training day with its first lifts, and what was changed for the parts that hurt.
@@ -10,7 +10,7 @@ use dioxus::prelude::*;
 use kartres_i18n::{Strings, fill};
 use kartres_ui_shared::words::{area_name, day_name, exercise_name};
 use kartres_ui_shared::{App, Rule};
-use kartres_workout::{DayPlan, Swap};
+use kartres_workout::{DayPlan, Swap, Training};
 
 /// The lifts of a day that are named.
 const NAMED: usize = 2;
@@ -31,8 +31,8 @@ pub fn Week(on_begin: EventHandler, on_later: EventHandler) -> Element {
             div { class: "week",
                 for day in &training.plan.days {
                     div { key: "{day.day:?}",
-                        h2 { {day_name(words, day.day)} }
-                        div { class: "mute", {main_lifts(words, day)} }
+                        h2 { {day_name(words, &training, day.day)} }
+                        div { class: "mute", {main_lifts(words, &training, day)} }
                     }
                 }
             }
@@ -40,7 +40,7 @@ pub fn Week(on_begin: EventHandler, on_later: EventHandler) -> Element {
                 div { class: "panel",
                     div { class: "over", {words.questions.swapped} }
                     for swap in &training.plan.swaps {
-                        div { key: "{swap:?}", {swapped(words, *swap)} }
+                        div { key: "{swap:?}", {swapped(words, &training, *swap)} }
                     }
                 }
             }
@@ -53,16 +53,20 @@ pub fn Week(on_begin: EventHandler, on_later: EventHandler) -> Element {
     }
 }
 
-fn main_lifts(words: &Strings, day: &DayPlan) -> String {
-    let names = day.lifts.iter().take(NAMED).map(|l| exercise_name(words, l.exercise));
+fn main_lifts(words: &Strings, training: &Training, day: &DayPlan) -> String {
+    let names = day
+        .lifts
+        .iter()
+        .take(NAMED)
+        .map(|l| exercise_name(words, training, l.exercise));
     names.collect::<Vec<_>>().join(" · ")
 }
 
-fn swapped(words: &Strings, swap: Swap) -> String {
-    let from = exercise_name(words, swap.from);
+fn swapped(words: &Strings, training: &Training, swap: Swap) -> String {
+    let from = exercise_name(words, training, swap.from);
     let change = match swap.to {
-        Some(to) => format!("{from} → {}", exercise_name(words, to)),
-        None => fill(words.questions.left_out, &[from]),
+        Some(to) => format!("{from} → {}", exercise_name(words, training, to)),
+        None => fill(words.questions.left_out, &[&from]),
     };
     format!("{change} ({})", area_name(words, swap.area).to_lowercase())
 }

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:43.079549
-#+ Revised: 	2026/12/23 07:49:43.079549
+#+ Revised: 	2026/12/23 15:31:15.596876
 # ------------------------------------------------------------------------------
 
 # The Forged look: tokens, fonts, controls and the state every screen reads
@@ -18,6 +18,7 @@ publish.workspace = true
 [dependencies]
 kartres-clock.workspace = true
 kartres-i18n.workspace = true
+kartres-remote.workspace = true
 kartres-storage.workspace = true
 kartres-training.workspace = true
 kartres-workout.workspace = true
@@ -26,6 +27,9 @@ serde_json.workspace = true
 sys-locale.workspace = true
 tracing.workspace = true
 dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "document"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+kartres-paths.workspace = true
 
 [lints]
 workspace = true

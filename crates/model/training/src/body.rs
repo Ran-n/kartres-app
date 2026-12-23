@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.259511
-+ Revised: 	2026/12/23 13:14:42.259511
++ Revised: 	2026/12/23 15:30:52.132691
 */
 
 //! Progress with the body alone: the load never changes, so the reps carry all of it.
@@ -10,7 +10,7 @@
 //! session, past the top of the range too. Every three reps won count as once at the top, which is the pace of a load
 //! climbing through eight, nine and ten.
 
-use crate::progress::{DELOAD_PERCENT, FAILS_TO_DELOAD, FINDING_SETS};
+use crate::progress::{DELOAD_PERCENT, FINDING_SETS};
 use crate::{Feel, Scheme, SetRecord, Target};
 
 /// The most reps ever asked for.
@@ -58,7 +58,7 @@ impl Target {
         // someone who starts under the range is held to their own target, not to its bottom
         let floor = scheme.reps.0.min(self.reps);
         if sets.iter().any(|s| s.reps < floor) {
-            return self.failed_body();
+            return self.failed_body(scheme);
         }
         let all_met = sets.len() >= scheme.sets && sets.iter().all(|s| s.reps >= self.reps);
         if !all_met || sets.iter().any(|s| s.feel == Feel::Limit) {
@@ -72,13 +72,14 @@ impl Target {
             reps,
             fails: 0,
             tops: self.tops + u32::from(top),
+            eased: self.eased && !top,
             ..*self
         }
     }
 
-    fn failed_body(&self) -> Self {
+    fn failed_body(&self, scheme: &Scheme) -> Self {
         let fails = self.fails + 1;
-        let deload = fails >= FAILS_TO_DELOAD;
+        let deload = fails >= scheme.rules.fails;
         Self {
             reps: if deload {
                 self.reps_at(DELOAD_PERCENT)
@@ -87,6 +88,7 @@ impl Target {
             },
             fails: if deload { 0 } else { fails },
             tops: 0,
+            eased: deload || self.eased,
             ..*self
         }
     }

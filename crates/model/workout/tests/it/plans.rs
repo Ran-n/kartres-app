@@ -1,16 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.799552
-+ Revised: 	2026/12/23 13:28:35.825845
++ Revised: 	2026/12/23 15:31:06.915850
 */
 
 //! Plans made from answers, and logs that hold them.
 
-use crate::train;
+use crate::{record, train};
 use kartres_training::Feel;
-use kartres_workout::{Area, Day, Equipment, Event, Exercise, Experience, Goal, Plan, Profile, Record, Training};
+use kartres_workout::{
+    Area, Condition, Day, Equipment, Event, Exercise, Experience, Goal, Journal, Plan, Profile, Record,
+};
 
-fn profile(days: u8, equipment: Equipment, sore: &[Area]) -> Profile {
+pub(crate) fn profile(days: u8, equipment: Equipment, sore: &[Area]) -> Profile {
     Profile {
         goal: Goal::Muscle,
         days,
@@ -20,13 +22,9 @@ fn profile(days: u8, equipment: Equipment, sore: &[Area]) -> Profile {
     }
 }
 
-fn planned(profile: Profile) -> Record {
+pub(crate) fn planned(profile: Profile) -> Record {
     let plan = Plan::make(&profile);
-    Record {
-        id: "plan".into(),
-        at: 0,
-        event: Event::Planned { profile, plan },
-    }
+    record("plan", 0, Event::Planned { profile, plan })
 }
 
 /// Every answer that changes a plan: each number of days, each equipment and each set of sore parts.
@@ -80,7 +78,7 @@ fn a_sore_knee_swaps_the_squat_and_says_so_once() {
 #[test]
 fn every_plan_can_be_trained_and_adapts() {
     for answers in every_profile().filter(|p| p.sore.is_empty()) {
-        let mut log = vec![planned(answers.clone())];
+        let mut log = Journal::new([planned(answers.clone())]);
         let feel = |i| if i < 6 { Feel::Hard } else { Feel::Solid };
         let last = (0..45).map(|i| train(&mut log, i * 2 * crate::DAY_S, feel(i))).last();
         assert!(last.expect("sessions").cycle.level > 1, "{answers:?}");
@@ -92,30 +90,30 @@ fn a_record_keeps_the_whole_plan() {
     let record = planned(profile(4, Equipment::Dumbbells, &[Area::Wrists]));
     let line = record.to_line().expect("json");
     assert_eq!(Record::from_line(&line).expect("a record"), record);
-    let training = Training::replay([&record]);
+    let log = Journal::new([record]);
+    let training = log.training();
     assert_eq!((training.next_day, training.cycle.length), (Day::UpperA, 12));
 }
 
 #[test]
 fn a_known_weight_is_lifted_at_once() {
-    let mut training = Training::default();
-    let mut apply = |id: &str, event| {
-        training.apply(&Record {
-            id: id.into(),
-            at: 0,
-            event,
-        });
-    };
-    apply("a", Event::Started { day: Day::Push });
     let bench = Exercise::BenchPress;
-    apply(
-        "b",
-        Event::Known {
-            exercise: bench,
-            load_g: 70_000,
-        },
-    );
-    let next = training.upcoming().expect("a set");
+    let known = Event::Known {
+        exercise: bench,
+        load_g: 70_000,
+    };
+    let log = Journal::new([
+        record(
+            "a",
+            0,
+            Event::Started {
+                day: Day::Push,
+                condition: Condition::Usual,
+            },
+        ),
+        record("b", 0, known),
+    ]);
+    let next = log.training().upcoming().expect("a set");
     assert_eq!(
         (next.exercise, next.load_g, next.reps, next.finding),
         (bench, 70_000, 8, false)
@@ -123,34 +121,47 @@ fn a_known_weight_is_lifted_at_once() {
 }
 
 #[test]
-fn a_session_open_while_the_plan_changes_goes_on_as_it_began() {
-    let mut training = Training::default();
-    training.apply(&Record {
-        id: "open".into(),
-        at: 0,
-        event: Event::Started { day: Day::Push },
-    });
-    let before = training.live.clone().expect("open");
-    training.apply(&planned(profile(2, Equipment::Body, &[])));
-    let live = training.live.as_ref().expect("still open");
-    assert_eq!((live.minutes(), live), (before.minutes(), &before));
-    assert!(live.minutes() > 0);
-    assert_eq!(
-        training.upcoming().map(|next| next.exercise),
-        Some(Exercise::BenchPress)
-    );
-}
-
-#[test]
 fn a_new_plan_keeps_the_loads_already_won() {
-    let mut log = Vec::new();
+    let mut log = Journal::default();
     let before = train(&mut log, 0, Feel::Hard);
-    let won = before.exercise(Exercise::BenchPress).expect("trained").clone();
+    let won = before.exercise(Exercise::BenchPress).expect("trained");
     let mut answers = profile(4, Equipment::Gym, &[]);
     answers.goal = Goal::Strength;
-    let mut training = before;
-    training.apply(&planned(answers));
+    let plan = Plan::make(&answers);
+    log.add([record("s", 9_000, Event::Planned { profile: answers, plan })]);
+    let training = log.training();
     let state = training.exercise(Exercise::BenchPress).expect("still there");
     assert_eq!((state.target.load_g, &state.mark), (won.target.load_g, &won.mark));
     assert_eq!((state.target.reps, training.cycle.step), (6, 1));
+}
+
+#[test]
+fn an_adaptation_moves_the_main_lifts_on_and_spares_what_hurts() {
+    let well = profile(3, Equipment::Gym, &[]);
+    let plan = Plan::make(&well);
+    let harder = plan.harder(&well).expect("a harder plan");
+    assert_eq!(harder.harder[0], (Exercise::Squat, Exercise::FrontSquat));
+    assert_eq!(harder.days[0].main_lift(), Some(Exercise::FrontSquat));
+    assert_eq!(harder.days[0].lifts[1..], plan.days[0].lifts[1..]);
+
+    let sore = profile(3, Equipment::Gym, &Area::ALL);
+    let spared = Plan::make(&sore);
+    let strains = |plan: &Plan| plan.lifts().any(|l| !l.exercise.strains().is_empty());
+    assert!(!spared.harder(&sore).is_some_and(|plan| strains(&plan)));
+
+    let own = Plan { own: true, ..plan };
+    assert_eq!(own.harder(&well), None);
+}
+
+#[test]
+fn harder_plans_come_to_an_end() {
+    for answers in every_profile() {
+        let mut plan = Plan::make(&answers);
+        let mut steps = 0;
+        while let Some(next) = plan.harder(&answers) {
+            plan = next;
+            steps += 1;
+            assert!(steps < 10, "{answers:?}");
+        }
+    }
 }

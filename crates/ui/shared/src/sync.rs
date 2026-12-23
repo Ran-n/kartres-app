@@ -1,0 +1,198 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/23 15:32:36.777347
++ Revised: 	2026/12/23 15:32:36.777347
+*/
+
+//! Keeping the device and the account the same: what was done here goes up, what other devices did comes down.
+//!
+//! It runs after everything logged but the sets of a session under way, and every few minutes. One round runs at a
+//! time; one asked for meanwhile follows it.
+
+use crate::{App, Prefs};
+use dioxus::prelude::*;
+use kartres_remote::{MOST_RECORDS, Preferences, Remote, RemoteError, Saved, Signed};
+use kartres_workout::Record;
+
+/// Seconds between two rounds nothing asked for.
+const EVERY_S: i64 = 300;
+
+/// Where syncing stands.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Sync {
+    /// Nothing is under way, and the last round went well.
+    #[default]
+    Done,
+    /// A round is under way.
+    Busy,
+    /// A round is under way, and another was asked for.
+    BusyAgain,
+    /// The server couldn't be reached.
+    Offline,
+    /// The server or the device refused something.
+    Failed,
+}
+
+impl App {
+    /// Where syncing stands.
+    #[must_use]
+    pub fn syncing(&self) -> ReadSignal<Sync> {
+        self.sync.into()
+    }
+
+    /// The records the account doesn't have yet.
+    #[must_use]
+    pub fn waiting(&self) -> usize {
+        self.outbox().len()
+    }
+
+    /// Asks for a round of syncing, without waiting for it.
+    pub fn send(self) {
+        dioxus::core::spawn_forever(async move { self.sync().await });
+    }
+
+    /// Asks for a round when it is time for one.
+    pub(crate) fn sync_in_time(self, now: i64) {
+        if now % EVERY_S == 0 && self.token().is_some() {
+            self.send();
+        }
+    }
+
+    /// Runs a round of syncing, or asks for one more after the one under way.
+    pub async fn sync(mut self) {
+        if matches!(*self.sync.peek(), Sync::Busy | Sync::BusyAgain) {
+            self.sync.set(Sync::BusyAgain);
+            return;
+        }
+        while let Some(token) = self.token() {
+            self.sync.set(Sync::Busy);
+            let ended = self.round(&token).await;
+            let again = *self.sync.peek() == Sync::BusyAgain;
+            self.sync.set(match &ended {
+                Ok(()) => Sync::Done,
+                Err(RemoteError::Offline) => Sync::Offline,
+                Err(_) => Sync::Failed,
+            });
+            match ended {
+                Err(err) if err.signed_out() => self.signed_out(&token),
+                Err(err) => tracing::warn!(%err, "syncing stopped"),
+                Ok(()) if again => continue,
+                Ok(()) => {}
+            }
+            return;
+        }
+    }
+
+    async fn round(self, token: &str) -> Result<(), RemoteError> {
+        let remote = Remote::default();
+        let signed = remote.signed(token);
+        self.push(&signed, token).await?;
+        self.pull(&signed, token).await?;
+        self.share_prefs(&signed, token).await?;
+        let account = signed.account().await?;
+        if self.is_still(token) {
+            self.change_account(|held| held.subscription = account.subscription);
+        }
+        Ok(())
+    }
+
+    async fn push(mut self, signed: &Signed<'_>, token: &str) -> Result<(), RemoteError> {
+        loop {
+            let mut next = self.outbox();
+            next.truncate(MOST_RECORDS);
+            if next.is_empty() {
+                return Ok(());
+            }
+            signed.push(&next).await?;
+            if !self.is_still(token) || !self.keep(|store| store.sent(&next)) {
+                return Ok(());
+            }
+        }
+    }
+
+    async fn pull(self, signed: &Signed<'_>, token: &str) -> Result<(), RemoteError> {
+        loop {
+            let cursor = self.account.peek().as_ref().map_or(0, |held| held.cursor);
+            let page = signed.pull(cursor).await?;
+            if !self.is_still(token) {
+                return Ok(());
+            }
+            let fresh = self.journal.peek().unknown(page.records);
+            if !self.receive(fresh) {
+                return Ok(());
+            }
+            if page.next != cursor {
+                self.change_account(|held| held.cursor = page.next);
+            }
+            if !page.more {
+                return Ok(());
+            }
+        }
+    }
+
+    /// Keeps what other devices did; answers whether the device could.
+    fn receive(mut self, fresh: Vec<Record>) -> bool {
+        if fresh.is_empty() {
+            return true;
+        }
+        let kept = self.keep(|store| store.receive(&fresh));
+        if kept {
+            self.journal.write().add(fresh);
+        }
+        kept
+    }
+
+    /// The settings follow the account. The last change wins, whichever device made it.
+    async fn share_prefs(self, signed: &Signed<'_>, token: &str) -> Result<(), RemoteError> {
+        let Some(held) = self.account.peek().clone() else {
+            return Ok(());
+        };
+        let mine = self.prefs.peek().clone();
+        let document = serde_json::to_value(&mine).unwrap_or_default();
+        let theirs = if held.changed {
+            None
+        } else {
+            Some(signed.preferences().await?)
+        };
+        if let Some(theirs) = theirs.filter(|t| t.revision > 0) {
+            if self.is_still(token) && *self.prefs.peek() == mine && theirs.revision != held.revision {
+                self.adopt_prefs(theirs);
+            }
+            return Ok(());
+        }
+        let mut revision = held.revision;
+        let saved = loop {
+            match signed.save_preferences(revision, &document).await? {
+                Saved::At(saved) => break saved,
+                Saved::Stale(theirs) => revision = theirs.revision,
+            }
+        };
+        if self.is_still(token) {
+            let same = *self.prefs.peek() == mine;
+            self.change_account(|held| {
+                held.revision = saved;
+                held.changed = !same;
+            });
+        }
+        Ok(())
+    }
+
+    fn adopt_prefs(mut self, theirs: Preferences) {
+        if let Some(document) = theirs.document {
+            self.prefs.set(Prefs::parse(&document.to_string()));
+            self.save_prefs();
+        }
+        self.change_account(|held| held.revision = theirs.revision);
+    }
+
+    /// Whether the account is still the one a round began with.
+    fn is_still(&self, token: &str) -> bool {
+        self.token().as_deref() == Some(token)
+    }
+
+    fn outbox(&self) -> Vec<Record> {
+        let store = self.store.peek();
+        let outbox = store.as_ref().map(kartres_storage::Store::outbox);
+        outbox.and_then(Result::ok).unwrap_or_default()
+    }
+}

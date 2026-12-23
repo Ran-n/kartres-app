@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.130884
-+ Revised: 	2026/12/23 07:49:42.130884
++ Revised: 	2026/12/23 15:31:07.352985
 */
 
 //! Where the app keeps its files.
@@ -66,4 +66,20 @@ fn system_dir() -> Result<PathBuf, PathError> {
     }
     let home = std::env::var_os("HOME").ok_or(PathError::NoHome)?;
     Ok(PathBuf::from(home).join(".local/share/kartres"))
+}
+
+/// A path in the person's downloads for a new file called `name`, numbered when there is one already. `None` when the
+/// system names no such folder.
+#[must_use]
+pub fn free_download(name: &str) -> Option<PathBuf> {
+    let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })?;
+    let dir = PathBuf::from(home).join("Downloads");
+    if !dir.is_dir() {
+        return None;
+    }
+    let (stem, kind) = name.rsplit_once('.').unwrap_or((name, ""));
+    let numbered = (2..1_000).map(|n| dir.join(format!("{stem} ({n}).{kind}")));
+    std::iter::once(dir.join(name))
+        .chain(numbered)
+        .find(|path| !path.exists())
 }

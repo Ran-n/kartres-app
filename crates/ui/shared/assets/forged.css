@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 13:36:51.653403
++ Revised: 	2026/12/23 15:31:18.333086
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -108,3 +108,32 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .about small{color:var(--mute);font-size:13px}
 @media(max-height:640px){.screen{gap:9px}.feels button{min-height:52px}.stepper .num{font-size:54px}.ring{width:200px}.ring .num{font-size:54px}h1{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.medal{animation:none}.ring .halo{animation:none}.ring .left{transition:none}}
+.check{text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.check:before{content:"";width:16px;height:16px;border:1px solid var(--mute);border-radius:3px;box-sizing:border-box}
+.check[aria-checked=true]{color:var(--ink)}
+.check[aria-checked=true]:before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--bg)}
+/* forms */
+.fields{display:grid;gap:16px}
+.field{display:grid;gap:4px;position:relative}
+.field>label{display:grid;gap:4px}
+.field input{font:inherit;font-size:19px;color:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:4px;min-height:52px;padding:0 14px;width:100%}
+.field input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+/* Edge draws an eye of its own beside ours */
+.field input::-ms-reveal{display:none}
+.field input[readonly]{background:none;color:var(--mute)}
+.field small{color:var(--mute);font-size:14px}
+.field>.quiet{position:absolute;right:4px;top:-10px}
+.wrong{color:var(--acc-ink);font-size:16px}
+.wrong:empty{display:none}
+.brand h1{font-size:64px}
+.link{text-align:center;display:grid;place-items:center}
+.code{font:600 25px/1.5 Grenze,serif;font-variant-numeric:lining-nums;letter-spacing:.06em;text-align:center;user-select:all;-webkit-user-select:all}
+.picks .act{justify-content:center;color:var(--ink)}
+.picks .act::before{content:none}
+.picks .act:not(.alt){color:var(--on)}
+.picks .act:disabled{color:var(--mute)}
+.picks .quiet::before{content:none}
+.picks{gap:12px}
+.picks>button:not(.act){margin-bottom:-12px}
+.plain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.said{padding:0 2px 14px}

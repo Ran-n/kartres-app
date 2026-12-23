@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.163846
-+ Revised: 	2026/12/23 07:49:40.163846
++ Revised: 	2026/12/23 15:30:52.839409
 */
 
 //! The cycle the mascot shows: steps won and lost, and the level a full one gives.
@@ -35,6 +35,8 @@ pub enum Move {
     Held,
     /// One step back.
     Slipped,
+    /// One step back past the start of the cycle: a level is lost.
+    Regressed,
 }
 
 impl Cycle {
@@ -49,9 +51,10 @@ impl Cycle {
     }
 
     /// Moves on by a session's outcome; `adapted` says the main exercises have met their rule. Only a session that
-    /// progressed can fill the cycle. The next cycle is expected to take as long as the one just filled.
+    /// progressed can fill the cycle. The next cycle is expected to take as long as the one just filled. At the start of a
+    /// cycle there is no step to lose: a decline then holds, unless what earned the level is itself lost.
     #[must_use]
-    pub fn advance(self, outcome: Outcome, adapted: Adapted) -> (Self, Move) {
+    pub fn advance(self, outcome: Outcome, adapted: Adapted, ground: Ground) -> (Self, Move) {
         match (outcome, adapted) {
             (Outcome::Progressed, Adapted::Yes) => (
                 Self {
@@ -79,6 +82,14 @@ impl Cycle {
                 },
                 Move::Slipped,
             ),
+            (Outcome::Declined, _) if self.level > 1 && ground == Ground::Lost => (
+                Self {
+                    level: self.level - 1,
+                    step: self.length - 1,
+                    ..self
+                },
+                Move::Regressed,
+            ),
             _ => (self, Move::Held),
         }
     }
@@ -91,4 +102,13 @@ pub enum Adapted {
     NotYet,
     /// All of them have.
     Yes,
+}
+
+/// Whether the lifter still has what earned the level they stand on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ground {
+    /// They do.
+    Kept,
+    /// A main exercise fell back under what earned it.
+    Lost,
 }

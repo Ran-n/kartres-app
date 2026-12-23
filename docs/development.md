@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 13:28:35.882704
++ Revised: 	2026/12/23 15:31:27.796820
 -->
 
 # Development
@@ -17,15 +17,21 @@ and, for the web test, [uv](https://docs.astral.sh/uv/) and Microsoft Edge.
 | Only format, lint and Rust tests | `bash packaging/ci.sh rust` |
 | Only the web walk-through, keeping its pictures | `bash packaging/ci.sh web --shots <folder>` |
 
+A debug build looks for the account server (`kartres-server`) at `http://127.0.0.1:8092`; `KARTRES_SERVER` sends it
+elsewhere, and on the web the `kartres-server` key of the page's `localStorage` does. A release build only talks to
+`api.kartres.breren.com`.
+
 `KARTRES_DATA_DIR` makes the desktop app keep its data in another folder. `KARTRES_HIDDEN_WINDOW=1` keeps a debug build's
 window off the screen.
 
 For Android, set `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`, then, in `crates/app/kartres`:
 `dx build --platform android --target x86_64-linux-android` for an emulator, `aarch64-linux-android` for a phone.
 
-The web walk-through (`tests/web/flow.py`) answers onboarding and trains a whole session in headless Edge, on a small
+The web walk-through (`tests/web/flow.py`) makes an account with a stand-in server (`tests/web/account_server.py`),
+answers onboarding and trains a whole session in headless Edge, on a small
 phone at night and a large one by day, both at the same time. The small one also makes a new plan with the body alone.
-It then shows onboarding and the main screens in every language. It fails on anything that overflows, on any browser
+It then signs in on a second device, starts without a connection, and shows onboarding, the account and the main screens
+in every language. It fails on anything that overflows, on any browser
 error, and when an open session is not found again after a reload.
 
 It ignores two complaints that only a debug build served without `dx` makes: the reload socket (`_dioxus`) and the

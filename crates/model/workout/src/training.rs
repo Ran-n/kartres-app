@@ -1,20 +1,27 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.514905
-+ Revised: 	2026/12/23 13:28:35.800190
++ Revised: 	2026/12/23 15:31:05.095193
 */
 
 //! Everything the log adds up to.
 
-use crate::plan::minutes;
-use crate::{Day, DayPlan, Event, Exercise, Lift, Plan, Profile, Record};
+use crate::session::upcoming;
+use crate::{
+    Cardio, Condition, Craft, Day, DayPlan, Event, Exercise, Lift, Live, Plan, Profile, Record, Session, Upcoming,
+    Weight,
+};
 use kartres_training::strength::{change_bp, session_estimate_g};
-use kartres_training::{Adapted, Cycle, Mark, Move, Outcome, Scheme, SetRecord, Target, score, time_off};
-use std::collections::{BTreeMap, BTreeSet};
+use kartres_training::{
+    Adapted, Cycle, Ground, Kit, Mark, Move, Outcome, Scheme, SetRecord, Strictness, Target, score, time_off,
+};
+use std::collections::BTreeMap;
 
 /// The steps expected of the first cycle for each training day: about the rep counts its main lift climbs through.
 const FIRST_CYCLE_PER_DAY: usize = 3;
 const DAY_S: i64 = 86_400;
+/// A session nothing was done in for this long is over: its person forgot to end it.
+const FORGOTTEN_S: i64 = 6 * 3_600;
 
 /// Where one exercise stands.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,54 +34,6 @@ pub struct ExerciseState {
     pub mark: Mark,
     /// Its heaviest set of the last session that had it.
     pub last: Option<SetRecord>,
-}
-
-/// A session under way.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Live {
-    /// The day trained.
-    pub day: Day,
-    /// When it began, in Unix seconds.
-    pub started_at: i64,
-    /// The sets done, in order.
-    pub sets: Vec<(Exercise, SetRecord)>,
-    lifts: Vec<(Lift, Target)>,
-}
-
-/// The set to do now.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Upcoming {
-    /// Its exercise.
-    pub exercise: Exercise,
-    /// How it is trained.
-    pub scheme: Scheme,
-    /// Whether its load is still being found.
-    pub finding: bool,
-    /// Which set of the exercise it is, from 1.
-    pub number: usize,
-    /// The load, in grams.
-    pub load_g: u32,
-    /// The reps.
-    pub reps: u32,
-}
-
-/// How a finished session went, for the screen that ends it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Summary {
-    /// The day trained.
-    pub day: Day,
-    /// How long it took, in minutes.
-    pub minutes: u32,
-    /// The sets done.
-    pub sets: usize,
-    /// What the mascot does.
-    pub movement: Move,
-    /// Where the mascot stood.
-    pub before: Cycle,
-    /// Where it stands now.
-    pub after: Cycle,
-    /// The exercise that changed most against its mark, with the change in basis points; `None` on a first session.
-    pub headline: Option<(Exercise, i64)>,
 }
 
 /// The state the log adds up to.
@@ -92,12 +51,21 @@ pub struct Training {
     pub next_day: Day,
     /// When the last session ended, in Unix seconds.
     pub last_at: Option<i64>,
-    /// The session under way.
-    pub live: Option<Live>,
-    /// How the last session went.
-    pub summary: Option<Summary>,
+    /// The sessions under way, in the order they began. There is more than one only when two devices train at once.
+    pub open: Vec<Live>,
+    /// Every finished session, in the order they ended.
+    pub past: Vec<Session>,
+    /// The body weights logged, oldest first.
+    pub weights: Vec<Weight>,
+    /// The cardio logged, oldest first.
+    pub cardio: Vec<Cardio>,
+    /// The person's own exercises, by their number.
+    pub crafts: BTreeMap<u64, Craft>,
+    /// The names of the person's own days, from every plan there was.
+    pub day_names: BTreeMap<u64, String>,
     exercises: BTreeMap<Exercise, ExerciseState>,
-    seen: BTreeSet<String>,
+    /// What earned each level gained, the latest last: the marks of the main lifts of its cycle.
+    earned: Vec<BTreeMap<Exercise, u32>>,
 }
 
 impl Default for Training {
@@ -109,10 +77,14 @@ impl Default for Training {
             sessions: 0,
             next_day: Day::Push,
             last_at: None,
-            live: None,
-            summary: None,
+            open: Vec::new(),
+            past: Vec::new(),
+            weights: Vec::new(),
+            cardio: Vec::new(),
+            crafts: BTreeMap::new(),
+            day_names: BTreeMap::new(),
             exercises: BTreeMap::new(),
-            seen: BTreeSet::new(),
+            earned: Vec::new(),
         };
         training.adopt(None, Plan::starter());
         training
@@ -120,32 +92,96 @@ impl Default for Training {
 }
 
 impl Training {
-    /// The state a whole log adds up to.
-    #[must_use]
-    pub fn replay<'a>(records: impl IntoIterator<Item = &'a Record>) -> Self {
-        let mut training = Self::default();
-        for record in records {
-            training.apply(record);
-        }
-        training
-    }
-
-    /// Adds one record. The same record twice changes nothing, and neither does a set or an end without a session.
-    pub fn apply(&mut self, record: &Record) {
-        if !self.seen.insert(record.id.clone()) {
-            return;
-        }
+    /// Moves the state on by one record. The records come in their order, each once: [`Journal`](crate::Journal) sees
+    /// to it. A set or an end whose session isn't open changes nothing.
+    pub(crate) fn apply(&mut self, record: &Record) {
+        let (id, at) = (&record.id, record.at);
         match &record.event {
             Event::Planned { profile, plan } => self.adopt(Some(profile.clone()), plan.clone()),
             Event::Known { exercise, load_g } => self.know(*exercise, *load_g),
-            Event::Started { day } => self.start(*day, record.at),
-            Event::Set { exercise, set } => {
-                if let Some(live) = &mut self.live {
-                    live.sets.push((*exercise, *set));
+            Event::Started { day, condition } => {
+                if let Some(live) = self.start(record, *day, *condition) {
+                    self.open.push(live);
                 }
             }
-            Event::Ended => self.end(record.at),
+            Event::Set { session, exercise, set } => self.did(session, (*exercise, *set), at),
+            Event::Ended { session } => self.end(session, at),
+            Event::Crafted(craft) => {
+                self.crafts.insert(craft.id, craft.clone());
+            }
+            Event::Weighed { grams } => self.weights.push(Weight {
+                id: id.clone(),
+                at,
+                grams: *grams,
+            }),
+            Event::Cardio {
+                activity,
+                minutes,
+                metres,
+            } => self.cardio.push(Cardio {
+                id: id.clone(),
+                at,
+                activity: *activity,
+                minutes: *minutes,
+                metres: *metres,
+            }),
+            // the journal leaves out what was taken back, and a later version's records wait for it
+            Event::Removed { .. } | Event::Newer(_) => {}
         }
+    }
+
+    /// The session under way: the last one begun.
+    #[must_use]
+    pub fn live(&self) -> Option<&Live> {
+        self.open.last()
+    }
+
+    /// The session under way with this id.
+    #[must_use]
+    pub fn open(&self, id: &str) -> Option<&Live> {
+        self.open.iter().find(|live| live.id == id)
+    }
+
+    /// The finished session with this id.
+    #[must_use]
+    pub fn session(&self, id: &str) -> Option<&Session> {
+        self.past.iter().rev().find(|session| session.id == id)
+    }
+
+    /// The sessions still open at `now` that their person forgot to end, with the moment each really ended.
+    #[must_use]
+    pub fn forgotten(&self, now: i64) -> Vec<(String, i64)> {
+        let over = self.open.iter().filter(|live| now - live.last_at > FORGOTTEN_S);
+        over.map(|live| (live.id.clone(), live.last_at)).collect()
+    }
+
+    /// What `exercise` is loaded with, the person's own ones too.
+    #[must_use]
+    pub fn kit(&self, exercise: Exercise) -> Kit {
+        let own = || match exercise {
+            Exercise::Own(id) => self.crafts.get(&id).map(|craft| craft.kit),
+            _ => None,
+        };
+        exercise.kit().or_else(own).unwrap_or(Kit::Machine)
+    }
+
+    /// The strength each session showed in `exercise`: its moment and its estimate in grams, oldest first.
+    #[must_use]
+    pub fn strength(&self, exercise: Exercise) -> Vec<(i64, u32)> {
+        let shown = |s: &Session| Some((s.ended_at, session_estimate_g(&s.sets_of(exercise))?));
+        self.past.iter().filter_map(shown).collect()
+    }
+
+    /// Every exercise ever trained, the ones done most first.
+    #[must_use]
+    pub fn trained(&self) -> Vec<Exercise> {
+        let mut times: BTreeMap<Exercise, usize> = BTreeMap::new();
+        for exercise in self.past.iter().flat_map(Session::exercises) {
+            *times.entry(exercise).or_default() += 1;
+        }
+        let mut trained: Vec<_> = times.into_iter().collect();
+        trained.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
+        trained.into_iter().map(|(exercise, _)| exercise).collect()
     }
 
     /// Where `exercise` stands; `None` when no plan has held it.
@@ -185,14 +221,12 @@ impl Training {
     /// The set to do now, or `None` when every set of the day is done or no session is under way.
     #[must_use]
     pub fn upcoming(&self) -> Option<Upcoming> {
-        let live = self.live.as_ref()?;
-        live.lifts
-            .iter()
-            .find_map(|(lift, target)| upcoming(lift, target, &live.sets_of(lift.exercise)))
+        self.live()?.upcoming()
     }
 
     /// Takes up `plan`. An exercise already trained keeps its load and its mark, with its reps brought into the new
-    /// range. An untouched first cycle is measured again for the new days.
+    /// range. An untouched first cycle is measured again for the new days, and the day that was next stays next when
+    /// the plan still has it.
     fn adopt(&mut self, profile: Option<Profile>, plan: Plan) {
         for Lift { exercise, scheme } in plan.lifts() {
             let state = self.exercises.entry(exercise).or_insert_with(|| ExerciseState {
@@ -209,7 +243,18 @@ impl Training {
         if self.cycle.level == 1 && self.cycle.step == 0 {
             self.cycle = Cycle::first(u32::try_from(plan.days.len() * FIRST_CYCLE_PER_DAY).unwrap_or(1));
         }
-        self.next_day = plan.days.first().map_or(self.next_day, |d| d.day);
+        if let Some(length) = plan.cycle {
+            self.cycle.length = length.max(self.cycle.step + 1);
+        }
+        let stays = self.sessions > 0 && plan.day(self.next_day).is_some();
+        if let Some(first) = plan.days.first().filter(|_| !stays) {
+            self.next_day = first.day;
+        }
+        for day in &plan.days {
+            if let (Day::Own(id), Some(name)) = (day.day, &day.name) {
+                self.day_names.insert(id, name.clone());
+            }
+        }
         self.profile = profile;
         self.plan = plan;
     }
@@ -220,113 +265,130 @@ impl Training {
             return;
         };
         state.target = Target::known(&state.scheme, load_g);
-        let live = self.live.iter_mut().flat_map(|live| &mut live.lifts);
+        let live = self.open.iter_mut().flat_map(|live| &mut live.lifts);
         for (_, target) in live.filter(|(lift, _)| lift.exercise == exercise) {
             *target = state.target;
         }
     }
 
-    fn start(&mut self, day: Day, at: i64) {
-        let Some(plan) = self.plan.day(day) else {
-            return;
-        };
-        let lifts = plan
-            .lifts
-            .iter()
-            .map(|lift| (*lift, self.target_at(lift, at)))
-            .collect();
-        self.summary = None;
-        self.live = Some(Live {
+    /// The session `record` begins; `None` when the plan doesn't have its day.
+    fn start(&self, record: &Record, day: Day, condition: Condition) -> Option<Live> {
+        let ready = |lift: &Lift| (*lift, self.target_at(lift, record.at));
+        Some(Live {
+            id: record.id.clone(),
             day,
-            started_at: at,
+            condition,
+            started_at: record.at,
+            last_at: record.at,
             sets: Vec::new(),
-            lifts,
-        });
+            lifts: self.plan.day(day)?.lifts.iter().map(ready).collect(),
+        })
     }
 
-    fn end(&mut self, at: i64) {
-        let Some(live) = self.live.take().filter(|live| !live.sets.is_empty()) else {
+    fn did(&mut self, session: &str, set: (Exercise, SetRecord), at: i64) {
+        if let Some(live) = self.open.iter_mut().find(|live| live.id == session) {
+            live.sets.push(set);
+            live.last_at = at;
+        }
+    }
+
+    fn end(&mut self, session: &str, at: i64) {
+        let Some(i) = self.open.iter().position(|live| live.id == session) else {
             return;
         };
-        let (outcomes, headline) = self.credit(&live);
+        let live = self.open.remove(i);
+        if live.sets.is_empty() {
+            return;
+        }
+        let credit = self.credit(&live);
         let before = self.cycle;
-        let (after, movement) = before.advance(score::session_outcome(&outcomes), self.main_lifts_adapted());
-        if movement == Move::Adapted {
-            self.exercises.values_mut().for_each(|state| state.target.tops = 0);
+        let (after, movement) = before.advance(score::session_outcome(&credit.outcomes), self.adapted(), credit.ground);
+        match movement {
+            Move::Adapted => {
+                self.exercises.values_mut().for_each(|state| state.target.tops = 0);
+                let mark = |e| Some((e, self.exercise(e)?.mark.credited_g));
+                self.earned.push(self.plan.main_lifts().filter_map(mark).collect());
+            }
+            Move::Regressed => {
+                self.earned.pop();
+            }
+            _ => {}
         }
         self.cycle = after;
         self.sessions += 1;
         self.next_day = self.plan.after(live.day).unwrap_or(live.day);
         self.last_at = Some(at);
-        let minutes = u32::try_from((at - live.started_at).max(0) / 60).unwrap_or(u32::MAX);
-        self.summary = Some(Summary {
+        self.past.push(Session {
+            id: live.id,
             day: live.day,
-            minutes,
-            sets: live.sets.len(),
+            condition: live.condition,
+            started_at: live.started_at,
+            ended_at: at,
+            sets: live.sets,
             movement,
             before,
             after,
-            headline,
+            headline: credit.headline,
         });
     }
 
-    /// Scores each exercise done and sets its next target; answers their outcomes and the biggest change.
-    fn credit(&mut self, live: &Live) -> (Vec<Outcome>, Option<(Exercise, i64)>) {
-        let mut outcomes = Vec::new();
-        let mut headline: Option<(Exercise, i64)> = None;
+    /// Scores each exercise done and sets its next target.
+    fn credit(&mut self, live: &Live) -> Credit {
+        let main: Vec<Exercise> = self.plan.main_lifts().collect();
+        let earned = self.earned.last();
+        let mut credit = Credit {
+            outcomes: Vec::new(),
+            headline: None,
+            ground: Ground::Kept,
+        };
         for (Lift { exercise, scheme }, target) in live.lifts.iter().copied() {
             let sets = live.sets_of(exercise);
             let (Some(estimate), Some(state)) = (session_estimate_g(&sets), self.exercises.get_mut(&exercise)) else {
                 continue;
             };
             let change = change_bp(state.mark.credited_g, estimate);
-            if state.mark.credited_g > 0 && headline.is_none_or(|(_, most)| change.abs() > most.abs()) {
-                headline = Some((exercise, change));
+            let most = |(_, most): (Exercise, i64)| change.abs() > most.abs();
+            if state.mark.credited_g > 0 && credit.headline.is_none_or(most) {
+                credit.headline = Some((exercise, change));
             }
-            outcomes.push(state.mark.score(estimate));
-            state.target = target.after(&scheme, &sets);
+            let rough = live.condition == Condition::Rough;
+            let lenient = rough || target.eased;
+            let strictness = if lenient { Strictness::Lenient } else { Strictness::Full };
+            let outcome = state.mark.score(estimate, strictness);
+            credit.outcomes.push(outcome);
+            let under = |mark: &u32| state.mark.credited_g < *mark;
+            let lost = earned.and_then(|marks| marks.get(&exercise)).is_none_or(under);
+            if outcome == Outcome::Declined && main.contains(&exercise) && lost {
+                credit.ground = Ground::Lost;
+            }
+            state.target = if rough {
+                target.after_rough(&scheme, &sets)
+            } else {
+                target.after(&scheme, &sets)
+            };
             state.last = sets.iter().max_by_key(|s| (s.load_g, s.reps)).copied();
         }
-        (outcomes, headline)
+        credit
     }
 
-    fn main_lifts_adapted(&self) -> Adapted {
-        let adapted = |e| self.exercise(e).is_some_and(|state| state.target.adapted());
-        if self.plan.main_lifts().all(adapted) {
-            Adapted::Yes
-        } else {
-            Adapted::NotYet
-        }
+    /// Whether the next session won fills the cycle: the person's own length does when they set one, and otherwise
+    /// every main lift having adapted.
+    fn adapted(&self) -> Adapted {
+        let ready = |e| {
+            self.exercise(e)
+                .is_some_and(|state| state.target.adapted(&state.scheme))
+        };
+        let full = match self.plan.cycle {
+            Some(length) => self.cycle.step + 1 >= length,
+            None => self.plan.main_lifts().all(ready),
+        };
+        if full { Adapted::Yes } else { Adapted::NotYet }
     }
 }
 
-/// The next set of `lift`, after the ones `done`; `None` when it is over.
-fn upcoming(lift: &Lift, target: &Target, done: &[SetRecord]) -> Option<Upcoming> {
-    let (load_g, reps) = target.next_set(&lift.scheme, done)?;
-    Some(Upcoming {
-        exercise: lift.exercise,
-        scheme: lift.scheme,
-        finding: target.finding,
-        number: done.len() + 1,
-        load_g,
-        reps,
-    })
-}
-
-impl Live {
-    /// About how long the whole session takes, in minutes. The plan may have changed since it began.
-    #[must_use]
-    pub fn minutes(&self) -> u32 {
-        minutes(self.lifts.iter().map(|(lift, _)| lift))
-    }
-
-    /// The sets of `exercise` done so far.
-    #[must_use]
-    pub fn sets_of(&self, exercise: Exercise) -> Vec<SetRecord> {
-        self.sets
-            .iter()
-            .filter(|(e, _)| *e == exercise)
-            .map(|(_, s)| *s)
-            .collect()
-    }
+/// What a session's exercises came to.
+struct Credit {
+    outcomes: Vec<Outcome>,
+    headline: Option<(Exercise, i64)>,
+    ground: Ground,
 }

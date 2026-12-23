@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.956890
-+ Revised: 	2026/12/23 13:14:38.155547
++ Revised: 	2026/12/23 15:30:50.949423
 */
 
 //! One language's texts.
 
-use crate::Questions;
+use crate::{Accounts, Questions};
 
 /// Every text, by where it shows. `{}` marks a value.
 #[derive(Debug)]
@@ -26,7 +26,7 @@ pub struct Strings {
     /// The kinds of training day, in the order of `kartres-workout`'s `Day`.
     pub days: [&'static str; 10],
     /// The exercises, in the order of `kartres-workout`'s `Exercise`.
-    pub exercises: [&'static str; 34],
+    pub exercises: [&'static str; 48],
     /// Which session of the cycle this is: its number.
     pub cycle_step: &'static str,
     /// Over the first exercise.
@@ -67,6 +67,10 @@ pub struct Strings {
     pub trained_yesterday: &'static str,
     /// Days since the last session.
     pub trained_days_ago: &'static str,
+    /// The switch that says today is a bad day.
+    pub rough: &'static str,
+    /// What that switch does.
+    pub rough_hint: &'static str,
     /// The button that starts the session.
     pub begin: &'static str,
     /// The button that goes back to an open session.
@@ -139,6 +143,8 @@ pub struct Strings {
     pub down_by: &'static str,
     /// An exercise that stayed the same.
     pub steady: &'static str,
+    /// After an adaptation, a harder exercise takes a main one's place: the new one, the old one.
+    pub harder: &'static str,
     /// Closes the finished session.
     pub done: &'static str,
     /// The settings.
@@ -177,4 +183,6 @@ pub struct Strings {
     pub not_saved: &'static str,
     /// Onboarding and the plan it makes.
     pub questions: Questions,
+    /// The account: making one, getting in, and what can be done with it.
+    pub accounts: Accounts,
 }

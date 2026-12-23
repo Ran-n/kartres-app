@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/23 13:36:51.626138
++ Revised: 	2026/12/23 15:31:13.882114
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
@@ -13,17 +13,18 @@ use about::About;
 use dioxus::prelude::*;
 use kartres_i18n::Lang;
 use kartres_ui_mascot::{Figure, Sound};
-use kartres_ui_shared::{App, MascotChoice, Rule, Theme};
+use kartres_ui_shared::{App, Fold, MascotChoice, Rule, Theme};
 
 /// The settings screen.
 #[component]
-pub fn Settings(on_back: EventHandler, on_replan: EventHandler) -> Element {
+pub fn Settings(on_back: EventHandler, on_replan: EventHandler, on_account: EventHandler) -> Element {
     let words = App::get().strings();
     rsx! {
         main { class: "screen",
             h1 { {words.settings} }
             Rule {}
             div { class: "menu",
+                AccountLine { on_account }
                 PlanLine { on_replan }
                 MascotLine {}
                 SoundLine {}
@@ -34,6 +35,28 @@ pub fn Settings(on_back: EventHandler, on_replan: EventHandler) -> Element {
             About {}
             div { class: "centre",
                 button { r#type: "button", class: "quiet", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
+            }
+        }
+    }
+}
+
+/// The account: touching it opens its own screen, or makes one.
+#[component]
+fn AccountLine(on_account: EventHandler) -> Element {
+    let app = App::get();
+    let words = app.strings().accounts;
+    let account = app.account();
+    let account = account.read();
+    let value = match account.as_ref() {
+        None => words.none,
+        Some(held) if held.token.is_none() => words.sign_in,
+        Some(held) => &held.username,
+    };
+    rsx! {
+        section {
+            button { r#type: "button", class: "line", onclick: move |_| on_account.call(()),
+                span { class: "name", {words.title} }
+                span { class: "value", {value} }
             }
         }
     }
@@ -100,7 +123,7 @@ fn ThemeLine() -> Element {
     let words = app.strings();
     let chosen = app.prefs().read().theme;
     rsx! {
-        Fold { name: words.theme, value: words.themes[chosen as usize],
+        Fold { name: words.theme, value: words.themes[chosen as usize].to_owned(),
             for (theme, label) in Theme::ALL.into_iter().zip(words.themes) {
                 button { key: "{label}", r#type: "button", aria_pressed: chosen == theme, onclick: move |_| app.set_prefs(|p| p.theme = theme), {label} }
             }
@@ -113,26 +136,9 @@ fn LanguageLine() -> Element {
     let app = App::get();
     let chosen = app.lang();
     rsx! {
-        Fold { name: app.strings().language, value: chosen.name(),
+        Fold { name: app.strings().language, value: chosen.name().to_owned(),
             for lang in Lang::ALL {
                 button { key: "{lang.code()}", r#type: "button", lang: lang.code(), aria_pressed: chosen == lang, onclick: move |_| app.set_prefs(|p| p.lang = Some(lang.code().into())), {lang.name()} }
-            }
-        }
-    }
-}
-
-/// A line that unfolds its choices.
-#[component]
-fn Fold(name: &'static str, value: &'static str, children: Element) -> Element {
-    let mut open = use_signal(|| false);
-    rsx! {
-        section {
-            button { r#type: "button", class: "line", aria_expanded: open(), onclick: move |_| open.toggle(),
-                span { class: "name", {name} }
-                span { class: "value", {value} }
-            }
-            if open() {
-                div { class: "picks", {children} }
             }
         }
     }

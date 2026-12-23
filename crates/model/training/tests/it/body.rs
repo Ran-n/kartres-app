@@ -1,20 +1,21 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.372170
-+ Revised: 	2026/12/23 13:14:42.372170
++ Revised: 	2026/12/23 15:30:57.158844
 */
 
 //! Exercises done with the body alone.
 
 use crate::set;
 use kartres_training::strength::session_estimate_g;
-use kartres_training::{Feel, Kit, Scheme, Target, time_off::after_time_off};
+use kartres_training::{Feel, Kit, Rules, Scheme, Target, time_off::after_time_off};
 
 const PUSH_UP: Scheme = Scheme {
     kit: Kit::Body,
     sets: 3,
     reps: (6, 15),
     rest_s: 90,
+    rules: Rules::USUAL,
 };
 
 fn at(reps: u32) -> Target {
@@ -58,9 +59,9 @@ fn the_reps_go_on_past_the_top_and_six_won_adapt() {
     for _ in 0..5 {
         target = target.after(&PUSH_UP, &[set(0, target.reps, target.reps, Feel::Solid); 3]);
     }
-    assert_eq!((target.reps, target.adapted()), (17, false));
+    assert_eq!((target.reps, target.adapted(&PUSH_UP)), (17, false));
     let next = target.after(&PUSH_UP, &[set(0, 17, 17, Feel::Solid); 3]);
-    assert_eq!((next.reps, next.adapted()), (18, true));
+    assert_eq!((next.reps, next.adapted(&PUSH_UP)), (18, true));
 }
 
 #[test]

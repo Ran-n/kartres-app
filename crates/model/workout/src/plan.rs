@@ -1,16 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:39.157423
-+ Revised: 	2026/12/23 13:28:35.772779
++ Revised: 	2026/12/23 15:31:03.946150
 */
 
 //! The plan: its training days in turn, and what each holds. Every day opens with its main lift, whose results decide
 //! the cycle. `make.rs` makes one from a person's answers.
 
+use crate::listed::listed;
 use crate::{Area, Exercise, Experience, Goal};
-use kartres_training::Scheme;
+use kartres_training::{Kit, Scheme};
 use serde::{Deserialize, Serialize};
 
+listed! {
 /// The kinds of training day. A plan holds each at most once. The names in the log are these: new ones go last.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -36,10 +38,6 @@ pub enum Day {
     /// The whole body, a third way.
     FullC,
 }
-
-impl Day {
-    /// How many there are: the texts hold a name for each, in this order.
-    pub const COUNT: usize = Self::FullC as usize + 1;
 }
 
 /// An exercise in a plan, and how it is trained there.
@@ -56,6 +54,9 @@ pub struct Lift {
 pub struct DayPlan {
     /// Which day it is.
     pub day: Day,
+    /// What the person calls it, when it is their own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// What is done, in order.
     pub lifts: Vec<Lift>,
 }
@@ -73,12 +74,22 @@ pub struct Swap {
 
 /// A whole plan. The log keeps it whole, not only the answers behind it, so a later version that makes other plans
 /// still reads the old sessions as they were.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Plan {
     /// The days, in the order they are trained; at least one.
     pub days: Vec<DayPlan>,
     /// What was changed for the parts that hurt.
+    #[serde(default)]
     pub swaps: Vec<Swap>,
+    /// The main lifts that just gave way to a harder one, from and to.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub harder: Vec<(Exercise, Exercise)>,
+    /// The sessions won that fill a cycle, when the person sets them; the results decide otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cycle: Option<u32>,
+    /// Whether the person wrote it: the app then never changes its exercises.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub own: bool,
 }
 
 impl Plan {
@@ -91,6 +102,7 @@ impl Plan {
         };
         let day = |day, exercises: [Exercise; 3]| DayPlan {
             day,
+            name: None,
             lifts: exercises.map(|e| e.lift(Goal::Muscle, Experience::New)).to_vec(),
         };
         Self {
@@ -99,7 +111,7 @@ impl Plan {
                 day(Day::Pull, [BarbellRow, LatPulldown, DumbbellCurl]),
                 day(Day::Legs, [Squat, RomanianDeadlift, CalfRaise]),
             ],
-            swaps: Vec::new(),
+            ..Self::default()
         }
     }
 
@@ -150,12 +162,11 @@ pub(crate) fn minutes<'a>(lifts: impl Iterator<Item = &'a Lift>) -> u32 {
 }
 
 impl Exercise {
-    /// The exercise as someone with this goal and experience trains it.
-    #[must_use]
-    pub fn lift(self, goal: Goal, experience: Experience) -> Lift {
+    /// One of the app's exercises as someone with this goal and experience trains it.
+    pub(crate) fn lift(self, goal: Goal, experience: Experience) -> Lift {
         Lift {
             exercise: self,
-            scheme: self.scheme(goal, experience),
+            scheme: self.scheme(self.kit().unwrap_or(Kit::Machine), goal, experience),
         }
     }
 }

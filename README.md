@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/23 13:14:35.793726
++ Revised: 	2026/12/23 15:30:46.796633
 -->
 
 <div align="center">
@@ -18,7 +18,7 @@ mascot does too.
 </div>
 
 > [!NOTE]
-> Early development. Onboarding, plans and the workout work. There are no releases, accounts or history yet. See the [changelog](CHANGELOG.md).
+> Early development. Accounts, onboarding, plans and the workout work. There are no releases or history yet. See the [changelog](CHANGELOG.md).
 
 ---
 
@@ -34,7 +34,7 @@ mascot does too.
 
 ## A session in Kartres
 
-1. The first time, six questions make your plan: what you train for, how many days, with what, and what hurts.
+1. The first time, you make an account, and six questions make your plan: what you train for, how many days, with what, and what hurts.
 2. **Today** shows the day's first exercise and what has changed since last time. Tap **Begin**.
 3. Do the set and tap **All 8 done**, or **Fewer** and how many you managed.
 4. Tap how it felt, from **Felt nothing** to **Almost couldn't**. The mascot's sound tells you how the set went.
@@ -45,8 +45,11 @@ mascot does too.
 
 ## Privacy and your data
 
-- **Your sessions stay on your device.** This version sends nothing over the network.
-- **There is no backup yet.** Uninstalling the Android app, or clearing the browser's data for the site, deletes them.
+- **Your training is kept in your account**, and follows you to any device. It asks for a username and a password, never an e-mail.
+- **It works without a connection.** What you train goes to your account once there is one.
+- **It is yours.** Settings › Account downloads all of it, or deletes it for good.
+
+The details are in the [privacy page](PRIVACY.md) ([en galego](PRIVACY.gl.md)).
 
 ---
 

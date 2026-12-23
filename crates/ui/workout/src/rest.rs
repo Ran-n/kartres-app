@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.070065
-+ Revised: 	2026/12/23 13:14:41.244060
++ Revised: 	2026/12/23 15:31:24.335948
 */
 
 //! The rest: a ring that empties and breathes. At zero it nudges once; it never pushes on by itself.
@@ -13,13 +13,20 @@ use dioxus::prelude::*;
 use kartres_i18n::{clock, fill};
 use kartres_ui_shared::words::{exercise_name, load_reps};
 use kartres_ui_shared::{App, Rule};
+use kartres_workout::Live;
 
 /// The ring's length, with a radius of 45.
 const RING: f64 = std::f64::consts::TAU * 45.0;
 
 /// The rest between two sets.
 #[component]
-pub fn Rest(until: i64, on_more: EventHandler, on_next: EventHandler, on_end: EventHandler) -> Element {
+pub fn Rest(
+    session: String,
+    until: i64,
+    on_more: EventHandler,
+    on_next: EventHandler,
+    on_end: EventHandler,
+) -> Element {
     let app = App::get();
     let words = app.strings();
     let over = use_memo(use_reactive!(|until| app.now() >= until));
@@ -28,7 +35,7 @@ pub fn Rest(until: i64, on_more: EventHandler, on_next: EventHandler, on_end: Ev
             kartres_ui_mascot::rest_is_over();
         }
     });
-    let began = app.training().read().live.as_ref().map_or(0, |live| live.started_at);
+    let began = app.training().read().open(&session).map_or(0, |live| live.started_at);
     rsx! {
         main { class: "screen",
             div { class: "top",
@@ -40,7 +47,7 @@ pub fn Rest(until: i64, on_more: EventHandler, on_next: EventHandler, on_end: Ev
             div { class: "grow" }
             Ring { until }
             div { class: "grow" }
-            NextSet {}
+            NextSet { session }
             if over() {
                 button { r#type: "button", class: "act", onclick: move |_| on_next.call(()), {words.begin} }
             } else {
@@ -81,16 +88,18 @@ fn Ring(until: i64) -> Element {
 
 /// The only set ahead that is ever shown: the very next one.
 #[component]
-fn NextSet() -> Element {
+fn NextSet(session: String) -> Element {
     let app = App::get();
     let words = app.strings();
-    let Some(next) = app.training().read().upcoming() else {
+    let training = app.training();
+    let training = training.read();
+    let Some(next) = training.open(&session).and_then(Live::upcoming) else {
         return rsx! {};
     };
     rsx! {
         div { class: "panel",
             div { class: "over", {words.next} }
-            strong { {fill(words.next_set, &[exercise_name(words, next.exercise), &next.number.to_string()])} }
+            strong { {fill(words.next_set, &[&exercise_name(words, &training, next.exercise), &next.number.to_string()])} }
             div { {load_reps(app.lang(), next.load_g, next.reps)} }
         }
     }

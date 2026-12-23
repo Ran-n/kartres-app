@@ -1,13 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:07.577606
-+ Revised: 	2026/12/23 13:36:51.833177
++ Revised: 	2026/12/23 15:31:29.180916
 */
 
 package dev.dioxus.main
 
+import android.content.ContentValues
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.addCallback
@@ -41,6 +44,7 @@ class MainActivity : WryActivity() {
     override fun onWebViewCreate(webView: WebView) {
         page = webView
         webView.addJavascriptInterface(bars, "KartresBars")
+        webView.addJavascriptInterface(Files(), "KartresFiles")
         ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
             val covered = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -89,5 +93,21 @@ class MainActivity : WryActivity() {
                 }
             }
         }
+    }
+
+    /** Files for the person to keep. */
+    inner class Files {
+        /** Saves `text` as `name` in Downloads; answers whether it could. */
+        @JavascriptInterface
+        fun save(name: String, text: String): Boolean = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val about = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, name) }
+                val place = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, about)!!
+                contentResolver.openOutputStream(place)!!.use { it.write(text.toByteArray()) }
+            } else {
+                // older phones let an app write only in its own folder without asking
+                getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)!!.resolve(name).writeText(text)
+            }
+        }.isSuccess
     }
 }

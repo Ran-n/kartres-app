@@ -1,25 +1,39 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.352731
-+ Revised: 	2026/12/23 13:14:40.581564
++ Revised: 	2026/12/23 15:31:22.304181
 */
 
 //! The names of days, exercises, feels and sore parts, and the lines built from them.
 
 use kartres_i18n::{Lang, Strings, fill, kilos};
 use kartres_training::{Feel, SetRecord};
-use kartres_workout::{Area, Day, Exercise};
+use kartres_workout::{Area, Day, Exercise, Training};
 
-/// A training day.
+/// A training day; the person's own by the name they gave it.
 #[must_use]
-pub fn day_name(words: &Strings, day: Day) -> &'static str {
-    words.days[day as usize]
+pub fn day_name(words: &Strings, training: &Training, day: Day) -> String {
+    if let Some(i) = day.index() {
+        return words.days[i].into();
+    }
+    let own = match day {
+        Day::Own(id) => training.day_names.get(&id).cloned(),
+        _ => None,
+    };
+    own.unwrap_or_else(|| "?".into())
 }
 
-/// An exercise.
+/// An exercise; the person's own by the name they gave it.
 #[must_use]
-pub fn exercise_name(words: &Strings, exercise: Exercise) -> &'static str {
-    words.exercises[exercise as usize]
+pub fn exercise_name(words: &Strings, training: &Training, exercise: Exercise) -> String {
+    if let Some(i) = exercise.index() {
+        return words.exercises[i].into();
+    }
+    let own = match exercise {
+        Exercise::Own(id) => training.crafts.get(&id).map(|craft| craft.name.clone()),
+        _ => None,
+    };
+    own.unwrap_or_else(|| "?".into())
 }
 
 /// How a set felt.
@@ -60,6 +74,6 @@ pub fn last_time(lang: Lang, last: &SetRecord) -> String {
 const _: () = {
     // a day or an exercise without a name in the texts would stop the app where it is shown
     let texts = Lang::En.strings();
-    assert!(texts.days.len() == Day::COUNT && texts.exercises.len() == Exercise::COUNT);
+    assert!(texts.days.len() == Day::ALL.len() && texts.exercises.len() == Exercise::ALL.len());
     assert!(texts.questions.areas.len() == Area::ALL.len());
 };

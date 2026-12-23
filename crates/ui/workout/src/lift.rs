@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.890818
-+ Revised: 	2026/12/23 13:36:51.743008
++ Revised: 	2026/12/23 15:31:23.658765
 */
 
 //! The set: its load and reps are the centre; the clock runs small in the corner.
@@ -34,7 +34,7 @@ pub fn Lift(
     rsx! {
         main { class: "screen",
             div { class: "top",
-                span { {exercise_name(words, draft.plan.exercise)} }
+                span { {exercise_name(words, &app.training().read(), draft.plan.exercise)} }
                 span { class: "clock", ClockFace {} {clock(seconds(draft.from, app.now()))} }
             }
             SetHead { number: draft.plan.number }
@@ -72,7 +72,7 @@ fn SetHead(number: usize) -> Element {
 fn Loads(draft: Draft, on_change: EventHandler<Draft>) -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
-    let step_g = draft.plan.scheme.kit.step_g();
+    let step_g = draft.plan.scheme.step_g();
     let load = move |step| {
         let load_g = match step {
             Step::Down => draft.load_g.saturating_sub(step_g).max(step_g),

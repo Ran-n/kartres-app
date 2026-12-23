@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.701586
-+ Revised: 	2026/12/23 13:36:51.710903
++ Revised: 	2026/12/23 15:31:23.398067
 */
 
 //! How the set felt: five steps, easiest on top. One tap answers.
@@ -21,7 +21,7 @@ pub fn Felt(draft: Draft, on_feel: EventHandler<Feel>, on_back: EventHandler) ->
     rsx! {
         main { class: "screen",
             div { class: "top",
-                span { {exercise_name(words, draft.plan.exercise)} }
+                span { {exercise_name(words, &app.training().read(), draft.plan.exercise)} }
                 span { {load_reps(app.lang(), draft.load_g, draft.reps)} }
             }
             h1 { {words.how_felt} }

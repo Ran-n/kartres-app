@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.129006
-+ Revised: 	2026/12/23 07:49:41.129006
++ Revised: 	2026/12/23 15:31:00.107532
 */
 
-use crate::set;
+use crate::{BENCH, set};
 use kartres_training::strength::{estimate_g, session_estimate_g};
-use kartres_training::{Feel, Kit, SetReward};
+use kartres_training::{Feel, Kit, Scheme, SetReward};
 
 #[test]
 fn the_estimate_is_epley_with_the_reserve_counted() {
@@ -34,9 +34,13 @@ fn the_reward_has_three_tiers() {
 
 #[test]
 fn loads_land_on_real_steps_and_always_move_when_asked() {
-    assert_eq!(Kit::Barbell.round(61_300), 62_500);
-    assert_eq!(Kit::Barbell.scale(60_000, 102), 62_500);
-    assert_eq!(Kit::Barbell.scale(60_000, 99), 57_500);
-    assert_eq!(Kit::Barbell.scale(60_000, 100), 60_000);
-    assert_eq!(Kit::Dumbbell.scale(2_000, 90), 2_000);
+    let dumbbell = Scheme {
+        kit: Kit::Dumbbell,
+        ..BENCH
+    };
+    assert_eq!(BENCH.round(61_300), 62_500);
+    assert_eq!(BENCH.scale(60_000, 102), 62_500);
+    assert_eq!(BENCH.scale(60_000, 99), 57_500);
+    assert_eq!(BENCH.scale(60_000, 100), 60_000);
+    assert_eq!(dumbbell.scale(2_000, 90), 2_000);
 }

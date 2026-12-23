@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.196493
-+ Revised: 	2026/12/23 07:49:41.196493
++ Revised: 	2026/12/23 15:31:01.026087
 */
 
 use crate::BENCH;
@@ -32,6 +32,7 @@ fn coming_back_is_lighter_and_at_the_bottom_of_the_range() {
         finding: false,
         fails: 0,
         tops: 1,
+        eased: false,
     };
     assert_eq!(after_time_off(&target, &BENCH, 10), target);
     let back = after_time_off(&target, &BENCH, 30);

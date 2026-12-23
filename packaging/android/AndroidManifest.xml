@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:08.065260
-+ Revised: 	2026/12/23 12:48:08.065260
++ Revised: 	2026/12/23 15:31:28.406081
 -->
 
 <!--
@@ -10,6 +10,7 @@
   - configChanges lists every change, because the Rust side can't survive the activity being made again: without it,
     the phone turning dark in the middle of a workout closed the app;
   - the DayNight theme, because the web view tells the page the system is dark only when the app's theme is.
+  Google's backup is off: the account keeps the training, and the key that signs in must not leave the phone.
   A permission is added here; the [android] tables of Dioxus.toml are not read any more.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -17,7 +18,7 @@
     <!-- a short buzz after each set, and when the rest is over -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <application android:hasCode="true" android:icon="@mipmap/ic_launcher"
+    <application android:hasCode="true" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:extractNativeLibs="true"
         android:allowNativeHeapPointerTagging="false"
         android:label="@string/app_name"

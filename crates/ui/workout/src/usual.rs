@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.518551
-+ Revised: 	2026/12/23 13:36:51.773063
++ Revised: 	2026/12/23 15:31:25.191763
 */
 
 //! Before the first set ever of an exercise: whether the person knows the weight they lift, and what it is.
@@ -19,7 +19,8 @@ const MOST_G: u32 = 500_000;
 /// Asks, and answers with the load in grams, or with `None` to find it set by set.
 #[component]
 pub fn Usual(plan: Upcoming, on_answer: EventHandler<Option<u32>>, on_end: EventHandler) -> Element {
-    let words = App::get().strings();
+    let app = App::get();
+    let words = app.strings();
     let mut knows = use_signal(|| false);
     if knows() {
         return rsx! {
@@ -28,7 +29,7 @@ pub fn Usual(plan: Upcoming, on_answer: EventHandler<Option<u32>>, on_end: Event
     }
     rsx! {
         main { class: "screen",
-            div { class: "top", span { {exercise_name(words, plan.exercise)} } }
+            div { class: "top", span { {exercise_name(words, &app.training().read(), plan.exercise)} } }
             h1 { {words.questions.know_weight} }
             Rule {}
             p { class: "mute", {fill(words.questions.know_hint, &[&plan.reps.to_string()])} }
@@ -45,21 +46,21 @@ pub fn Usual(plan: Upcoming, on_answer: EventHandler<Option<u32>>, on_end: Event
 fn Weight(plan: Upcoming, on_load: EventHandler<u32>, on_back: EventHandler) -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
-    let kit = plan.scheme.kit;
+    let scheme = plan.scheme;
     let mut typed = use_signal(|| kilos(lang, plan.load_g));
     let load_g = grams(&typed());
     let mut step = move |up: bool| {
         let now = load_g.unwrap_or(plan.load_g);
         let next = if up {
-            now + kit.step_g()
+            now + scheme.step_g()
         } else {
-            now.saturating_sub(kit.step_g())
+            now.saturating_sub(scheme.step_g())
         };
-        typed.set(kilos(lang, kit.round(next.min(MOST_G))));
+        typed.set(kilos(lang, scheme.round(next.min(MOST_G))));
     };
     rsx! {
         main { class: "screen",
-            div { class: "top", span { {exercise_name(words, plan.exercise)} } }
+            div { class: "top", span { {exercise_name(words, &app.training().read(), plan.exercise)} } }
             h1 { {words.questions.usual} }
             Rule {}
             div { class: "grow" }

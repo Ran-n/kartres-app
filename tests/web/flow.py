@@ -2,13 +2,15 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 13:47:58.849329
+Revised: 2026/12/23 15:31:29.643782
 
-Answer onboarding, then train a whole session in the real web build, in headless Edge, and check what a person would see.
+Make an account, answer onboarding and train a whole session in the real web build, in headless Edge, and check what a
+person would see. The account server is a stand-in (`account_server.py`).
 
 Usage: uv run --with playwright python -I tests/web/flow.py <built public folder> [--shots DIR]
 It checks: no sideways or vertical overflow on a small and a large phone, no errors on the console, the mascot's frame
-playing at the end, an open session found again after a reload, the log kept, the plan made again from Settings with the
+playing at the end, an open session found again after a reload, the log sent to the account and found on a second
+device, a start without a connection, the plan made again from Settings with the
 body alone, and every language and theme.
 """
 
@@ -16,12 +18,19 @@ import argparse
 import functools
 import http.server
 import re
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from playwright.sync_api import ConsoleMessage, Page, expect, sync_playwright
+from playwright.sync_api import Browser, ConsoleMessage, Page, expect, sync_playwright
 
+sys.path.insert(0, str(Path(__file__).parent))
+
+from account_server import serve_accounts  # noqa: E402  (`python -I` leaves this folder out)
+
+PASSWORD = "correct horse battery"
+WAITING = "() => Object.keys(localStorage).some(k => k.startsWith('kartres-outbox-'))"
 SIZES = {"small": (360, 640), "large": (412, 915)}
 LANGS = ["Galego", "English", "Español", "Português", "Français", "Deutsch", "Esperanto"]
 OVERFLOW = """() => { const s = document.querySelector('.screen'), d = document.documentElement;
@@ -49,9 +58,10 @@ def serve(folder: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
 
 
 def speaks(message: ConsoleMessage) -> bool:
-    """Whether a console line is the app's own complaint: not dx's reload socket, nor the missing tab icon."""
+    """Whether a console line is the app's own complaint: not dx's reload socket, the missing tab
+    icon, nor the browser's note of an answer that says no."""
     text = f"{message.text} {message.location.get('url', '')}"
-    return message.type in ("error", "warning") and "_dioxus" not in text and "favicon.ico" not in text
+    return message.type in ("error", "warning") and "_dioxus" not in text and "favicon.ico" not in text and "/v1/" not in text
 
 
 class Walk:
@@ -78,6 +88,61 @@ class Walk:
     def tap(self, name: str) -> None:
         """Tap a button by its name."""
         self.page.get_by_role("button", name=name, exact=True).click()
+
+
+def register(walk: Walk) -> None:
+    """Make an account, after one try with a weak password, and keep its recovery code."""
+    page = walk.page
+    expect(page.get_by_role("button", name="Create an account")).to_be_visible(timeout=20_000)
+    walk.look("welcome")
+    walk.tap("Create an account")
+    page.get_by_label("Username").fill(f"walker-{walk.name}")
+    page.get_by_label("Password").fill("short")
+    walk.look("register")
+    walk.tap("Create an account")
+    expect(page.get_by_role("alert")).to_contain_text("10 to 128")
+    walk.look("register-weak")
+    page.get_by_label("Password").fill(PASSWORD)
+    walk.tap("Create an account")
+    expect(page.get_by_role("heading", name="Keep this code")).to_be_visible()
+    page.reload()
+    expect(page.get_by_role("heading", name="Keep this code")).to_be_visible(timeout=20_000)
+    walk.look("code")
+    walk.tap("I’ve kept it")
+
+
+def second_device(walk: Walk, page: Page) -> None:
+    """Sign in somewhere else, find the training there, and sign out."""
+    other = Walk(page, walk.name, walk.shots)
+    other.tap("I have an account")
+    page.get_by_label("Username").fill(f"walker-{walk.name}")
+    page.get_by_label("Password").fill("not the password")
+    other.look("sign-in")
+    other.tap("Sign in")
+    expect(page.get_by_role("alert")).to_contain_text("is wrong")
+    page.get_by_label("Password").fill(PASSWORD)
+    other.tap("Sign in")
+    expect(page.get_by_role("heading", name="Pull day")).to_be_visible(timeout=20_000)
+    page.locator(".icon").click()
+    page.get_by_role("button", name="Account").click()
+    expect(page.get_by_text("Everything is saved")).to_be_visible()
+    page.get_by_role("button", name="Devices 2").click()
+    expect(page.get_by_text("this one")).to_be_visible()
+    other.look("account", scrolls=True)
+    page.get_by_role("button", name="Sign out", exact=True).click()
+    page.locator(".picks .act").last.click()
+    expect(page.get_by_role("button", name="Create an account")).to_be_visible()
+    left = page.evaluate("Object.keys(localStorage).filter(k => /record|outbox|account/.test(k))")
+    if left:
+        walk.failures.append(f"{walk.name}: signing out left {left}")
+
+
+def without_connection(walk: Walk, page: Page) -> None:
+    """Begin with the server out of reach."""
+    expect(page.get_by_role("button", name="Start now")).to_be_visible(timeout=20_000)
+    Walk(page, walk.name, walk.shots).look("welcome-offline")
+    page.get_by_role("button", name="Start now").click()
+    expect(page.get_by_role("heading", name="What do you train for?")).to_be_visible()
 
 
 def onboard(walk: Walk) -> None:
@@ -228,7 +293,7 @@ def asked(walk: Walk) -> None:
     for lang in LANGS:
         page.locator(".line").last.click()
         walk.tap(lang)
-        page.locator(".line").first.click()
+        page.locator(".line").nth(1).click()
         for step in range(5):
             walk.look(f"ask{step}-{lang}")
             page.locator(".act" if step == 4 else ".feels button").first.click()
@@ -237,31 +302,69 @@ def asked(walk: Walk) -> None:
             page.locator(".quiet").click()
 
 
-def run(url: str, shots: Path | None) -> list[str]:
+def account_in(walk: Walk) -> None:
+    """Show the account's screens in every language, then delete the account."""
+    page = walk.page
+    for lang in LANGS:
+        page.locator(".line").last.click()
+        walk.tap(lang)
+        page.locator(".line").first.click()
+        for i in range(page.locator(".line").count()):
+            if i != 2:  # downloads the data
+                page.locator(".line").nth(i).click()
+        walk.look(f"account-{lang}", scrolls=True)
+        page.locator("[data-back]").click()
+    page.locator(".line").last.click()
+    walk.tap("English")
+    page.locator(".line").first.click()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Download my data").click()
+    if "walker" not in download.value.path().read_text(encoding="utf-8"):
+        walk.failures.append(f"{walk.name}: the download holds no account")
+    page.get_by_role("button", name="Delete account").click()
+    page.get_by_label("Password").fill(PASSWORD)
+    page.locator(".picks .act").click()
+    expect(page.get_by_role("button", name="Create an account")).to_be_visible()
+
+
+def run(urls: tuple[str, str], shots: Path | None) -> list[str]:
     """Walk both phones at the same time, night on one and day on the other."""
     with ThreadPoolExecutor() as pool:
-        walks = [pool.submit(walk_phone, url, shots, name, scheme) for name, scheme in zip(SIZES, ("dark", "light"), strict=True)]
+        walks = [pool.submit(walk_phone, urls, shots, name, scheme) for name, scheme in zip(SIZES, ("dark", "light"), strict=True)]
         return [failure for walk in walks for failure in walk.result()]
 
 
-def walk_phone(url: str, shots: Path | None, name: str, scheme: str) -> list[str]:
-    """Walk one phone, in a browser of its own."""
+def phone(browser: Browser, urls: tuple[str, str], name: str, scheme: str) -> Page:
+    """Open the app on a phone that has never had it, with its account server at the second address."""
     width, height = SIZES[name]
+    context = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, locale="en-GB")
+    context.add_init_script(f"try {{ localStorage.setItem('kartres-server', '{urls[1]}'); }} catch {{}}")
+    page = context.new_page()
+    page.goto(urls[0])
+    return page
+
+
+def walk_phone(urls: tuple[str, str], shots: Path | None, name: str, scheme: str) -> list[str]:
+    """Walk one phone, in a browser of its own."""
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge", args=["--mute-audio"])
-        page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme, locale="en-GB")
+        page = phone(browser, urls, name, scheme)
         walk = Walk(page, name, shots)
         page.on("pageerror", lambda e: walk.failures.append(f"{name}: {e}"))
         page.on("console", lambda m: speaks(m) and walk.failures.append(f"{name}: {m.text}"))
-        page.goto(url)
+        register(walk)
         onboard(walk)
         train(walk)
+        page.wait_for_function(f"!({WAITING})()", timeout=10_000)
         kept = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('kartres-record-')).length")
         if kept < 10:
             walk.failures.append(f"{name}: only {kept} records kept")
+        second_device(walk, phone(browser, urls, name, scheme))
+        without_connection(walk, phone(browser, (urls[0], "http://127.0.0.1:9"), name, scheme))
         if name == "small":
             body_only(walk)
         languages(walk)
+        account_in(walk)
         browser.close()
     return walk.failures
 
@@ -275,10 +378,12 @@ def main() -> None:
     if args.shots:
         args.shots.mkdir(parents=True, exist_ok=True)
     server, url = serve(args.build)
+    accounts, account_url = serve_accounts()
     try:
-        failures = run(url, args.shots)
+        failures = run((url, account_url), args.shots)
     finally:
         server.shutdown()
+        accounts.shutdown()
     lines = [re.sub(r"\s+", " ", f)[:300] for f in dict.fromkeys(failures)]
     if lines:
         raise SystemExit("\n".join(lines))

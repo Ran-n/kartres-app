@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.722380
-+ Revised: 	2026/12/23 13:14:38.821352
++ Revised: 	2026/12/23 15:30:56.473183
 */
 
 //! What time away does to the next session. It is applied when the app opens, to the session already kept ready.
@@ -39,7 +39,7 @@ pub fn after_time_off(target: &Target, scheme: &Scheme, days_away: u32) -> Targe
             ..*target
         },
         Some(percent) => Target {
-            load_g: scheme.kit.scale(target.load_g, percent),
+            load_g: scheme.scale(target.load_g, percent),
             reps: scheme.reps.0,
             ..*target
         },

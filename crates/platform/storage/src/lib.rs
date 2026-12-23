@@ -1,10 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.425324
-+ Revised: 	2026/12/23 07:49:42.425324
++ Revised: 	2026/12/23 15:31:09.398045
 */
 
-//! What the app keeps on the device: the journal (one workout record a line, only ever added to) and the settings.
+//! What the app keeps on the device: the journal (one workout record a line, only ever added to), the account signed
+//! in and the settings. A record made here waits in the outbox until the server has it, and then moves to the journal.
 //! Files on the desktop and on Android; the browser's own storage on the web. The records' meaning is
 //! `kartres-workout`'s business.
 

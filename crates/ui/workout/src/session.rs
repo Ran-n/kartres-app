@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.159993
-+ Revised: 	2026/12/23 13:14:41.424914
++ Revised: 	2026/12/23 15:31:24.770488
 */
 
 //! The session's loop: which of its screens shows, and what each answer leads to.
@@ -10,7 +10,7 @@ use crate::{felt::Felt, lift::Fewer, lift::Lift, rest::Rest, usual::Usual};
 use dioxus::prelude::*;
 use kartres_training::{Feel, Kit, SetRecord};
 use kartres_ui_shared::App;
-use kartres_workout::{Event, Experience, Training, Upcoming};
+use kartres_workout::{Event, Experience, Live, Training, Upcoming};
 
 /// The step of the loop on screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -85,16 +85,17 @@ pub fn seconds(from: i64, to: i64) -> u32 {
     u32::try_from((to - from).max(0)).unwrap_or(u32::MAX)
 }
 
-/// A session under way, from its next set to its end.
+/// The session under way with this id, from its next set to its end.
 #[component]
-pub fn Session(on_end: EventHandler) -> Element {
+pub fn Session(id: ReadSignal<String>, on_end: EventHandler) -> Element {
     let app = App::get();
     let mut rested_from = use_signal(|| None::<i64>);
-    let first = app.training().peek().upcoming();
+    let upcoming = move || app.training().peek().open(&id.peek()).and_then(Live::upcoming);
+    let first = use_hook(upcoming);
     let mut phase = use_signal(|| first.map_or(Phase::Lift, |plan| opening(&app.training().peek(), &plan)));
     let mut draft = use_signal(|| first.map(|plan| Draft::new(plan, kartres_clock::now_unix(), 0)));
     let end = move |()| {
-        app.log(Event::Ended);
+        app.end(&id.peek());
         on_end.call(());
     };
     // every set was done before the app was closed: only the end is missing
@@ -118,6 +119,7 @@ pub fn Session(on_end: EventHandler) -> Element {
     let felt = move |feel: Feel| {
         let set = current.record(feel);
         app.log(Event::Set {
+            session: id.peek().clone(),
             exercise: current.plan.exercise,
             set,
         });
@@ -126,7 +128,7 @@ pub fn Session(on_end: EventHandler) -> Element {
         }
         let now = kartres_clock::now_unix();
         rested_from.set(Some(now));
-        if app.training().peek().upcoming().is_none() {
+        if upcoming().is_none() {
             return end(());
         }
         phase.set(Phase::Rest {
@@ -136,10 +138,9 @@ pub fn Session(on_end: EventHandler) -> Element {
     let lift_again = move |()| {
         let now = kartres_clock::now_unix();
         let rest_s = rested_from().map_or(0, |from| seconds(from, now));
-        let training = app.training();
-        let next = training.peek().upcoming();
+        let next = upcoming();
         draft.set(next.map(|plan| Draft::new(plan, now, rest_s)));
-        phase.set(next.map_or(Phase::Lift, |plan| opening(&training.peek(), &plan)));
+        phase.set(next.map_or(Phase::Lift, |plan| opening(&app.training().peek(), &plan)));
     };
     let usual = move |load_g: Option<u32>| {
         let now = kartres_clock::now_unix();
@@ -149,7 +150,7 @@ pub fn Session(on_end: EventHandler) -> Element {
                 load_g,
             });
         }
-        let next = app.training().peek().upcoming();
+        let next = upcoming();
         draft.set(next.map(|plan| Draft::new(plan, now, current.rest_s)));
         phase.set(Phase::Lift);
     };
@@ -167,7 +168,7 @@ pub fn Session(on_end: EventHandler) -> Element {
             Felt { draft: current, on_feel: felt, on_back: move |()| phase.set(Phase::Lift) }
         },
         Phase::Rest { until } => rsx! {
-            Rest { until, on_more: move |()| phase.set(Phase::Rest { until: until.max(kartres_clock::now_unix()) + 30 }), on_next: lift_again, on_end: end }
+            Rest { session: id(), until, on_more: move |()| phase.set(Phase::Rest { until: until.max(kartres_clock::now_unix()) + 30 }), on_next: lift_again, on_end: end }
         },
     }
 }

@@ -1,21 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.416154
-+ Revised: 	2026/12/23 13:14:38.604420
++ Revised: 	2026/12/23 15:30:54.541866
 */
 
 //! Double progression: reps climb to the top of the range, then the load goes up and the reps start again. With the
 //! body alone there is no load to add, so the reps go on climbing (`body.rs`).
 
-use crate::{Feel, Kit, SetRecord};
+use crate::{Feel, Kit, Rules, SetRecord};
 use serde::{Deserialize, Serialize};
 
-/// Failed sessions in a row that bring the load down.
-pub(crate) const FAILS_TO_DELOAD: u32 = 2;
 /// The load a deload leaves, in percent.
 pub(crate) const DELOAD_PERCENT: u32 = 90;
-/// Times the top of the range must be reached, with no failure between, for the exercise to have adapted.
-const TOPS_TO_ADAPT: u32 = 2;
 /// The most sets spent finding a first load.
 pub(crate) const FINDING_SETS: usize = 6;
 
@@ -30,6 +26,9 @@ pub struct Scheme {
     pub reps: (u32, u32),
     /// The rest between sets, in seconds.
     pub rest_s: u32,
+    /// How it climbs, adapts and backs off.
+    #[serde(default, skip_serializing_if = "Rules::usual")]
+    pub rules: Rules,
 }
 
 /// What to lift next, and how near the exercise is to having adapted.
@@ -45,6 +44,8 @@ pub struct Target {
     pub fails: u32,
     /// Times the top of the range was reached since the last failure or adaptation.
     pub tops: u32,
+    /// Whether the load was brought down and has not climbed since: such a session never counts as a decline.
+    pub eased: bool,
 }
 
 impl Target {
@@ -52,7 +53,7 @@ impl Target {
     #[must_use]
     pub fn known(scheme: &Scheme, load_g: u32) -> Self {
         Self {
-            load_g: scheme.kit.round(load_g),
+            load_g: scheme.round(load_g),
             finding: false,
             ..Self::unknown(scheme)
         }
@@ -67,13 +68,14 @@ impl Target {
             finding: true,
             fails: 0,
             tops: 0,
+            eased: false,
         }
     }
 
     /// Whether the exercise has met its adaptation rule.
     #[must_use]
-    pub const fn adapted(&self) -> bool {
-        self.tops >= TOPS_TO_ADAPT
+    pub const fn adapted(&self, scheme: &Scheme) -> bool {
+        self.tops >= scheme.rules.tops
     }
 
     /// The next set of this session, given the sets already done: its load and reps, or `None` when it is over.
@@ -92,9 +94,9 @@ impl Target {
             return None;
         }
         Some(match (last.met(), last.feel) {
-            (true, Feel::Nothing) => (scheme.kit.scale(last.load_g, 105), last.target),
+            (true, Feel::Nothing) => (scheme.scale(last.load_g, 105), last.target),
             (true, _) => (last.load_g, last.target),
-            (false, _) if last.reps < scheme.reps.0 => (scheme.kit.scale(last.load_g, 95), scheme.reps.0),
+            (false, _) if last.reps < scheme.reps.0 => (scheme.scale(last.load_g, 95), scheme.reps.0),
             (false, _) => (last.load_g, last.reps),
         })
     }
@@ -112,7 +114,7 @@ impl Target {
             return None;
         }
         let percent = if last.met() { percent } else { 90 };
-        Some((scheme.kit.scale(last.load_g, percent), self.reps))
+        Some((scheme.scale(last.load_g, percent), self.reps))
     }
 
     /// The target of the next session, from this one's sets.
@@ -137,11 +139,23 @@ impl Target {
         }
     }
 
+    /// The target of the next session after one trained on a rough day: what was won is kept, what was lost is not.
+    #[must_use]
+    pub fn after_rough(&self, scheme: &Scheme, sets: &[SetRecord]) -> Self {
+        let next = self.after(scheme, sets);
+        let lighter = next.load_g < self.load_g || (scheme.kit == Kit::Body && next.reps < self.reps);
+        if !self.finding && (next.fails > self.fails || lighter) {
+            *self
+        } else {
+            next
+        }
+    }
+
     fn found(&self, scheme: &Scheme, sets: &[SetRecord], last: &SetRecord) -> Self {
         let heaviest = sets.iter().filter(|s| s.met()).map(|s| s.load_g).max();
         let settled = !last.met() || last.feel >= Feel::Hard;
         Self {
-            load_g: heaviest.unwrap_or(scheme.kit.scale(last.load_g, 90)),
+            load_g: heaviest.unwrap_or(scheme.scale(last.load_g, 90)),
             finding: !settled,
             ..*self
         }
@@ -149,19 +163,20 @@ impl Target {
 
     fn failed(&self, scheme: &Scheme) -> Self {
         let fails = self.fails + 1;
-        if fails < FAILS_TO_DELOAD {
+        if fails < scheme.rules.fails {
             return Self {
                 fails,
                 tops: 0,
                 ..*self
             };
         }
-        let load_g = scheme.kit.scale(self.load_g, DELOAD_PERCENT);
+        let load_g = scheme.scale(self.load_g, DELOAD_PERCENT);
         Self {
             load_g,
             reps: scheme.reps.0,
             fails: 0,
             tops: 0,
+            eased: true,
             ..*self
         }
     }
@@ -176,12 +191,13 @@ impl Target {
                 ..*self
             };
         }
-        let load_g = scheme.kit.scale(self.load_g, 102);
+        let load_g = scheme.scale(self.load_g, 102);
         Self {
             load_g,
             reps: scheme.reps.0,
             fails: 0,
             tops: self.tops + 1,
+            eased: false,
             ..*self
         }
     }

@@ -1,22 +1,27 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/23 13:14:41.821512
++ Revised: 	2026/12/23 15:31:26.161195
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
 
 use dioxus::prelude::*;
+use kartres_remote::Remote;
+use kartres_ui_account::{Code, Manage, Welcome};
 use kartres_ui_mascot::Mascot;
 use kartres_ui_onboarding::{Onboarding, Waking, Week};
 use kartres_ui_settings::Settings;
 use kartres_ui_shared::{App, Look, use_bars};
 use kartres_ui_workout::{Session, SessionEnd, Today};
-use kartres_workout::{Event, Plan, Profile};
+use kartres_workout::{Condition, Event, Plan, Profile};
 
 /// The screen shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Screen {
+    Welcome,
+    Code,
+    Account,
     Onboarding,
     Waking,
     Week,
@@ -35,8 +40,9 @@ pub fn Shell() -> Element {
     let staged = use_memo(move || matches!(screen(), Screen::End | Screen::Waking));
     use_ticker(app);
     use_bars(staged.into());
+    let mut session = use_signal(String::new);
     let finished = move |()| {
-        let done = app.training().peek().summary.is_some();
+        let done = app.training().peek().session(&session.peek()).is_some();
         screen.set(if done { Screen::End } else { Screen::Today });
     };
     let planned = move |profile: Profile| {
@@ -44,16 +50,22 @@ pub fn Shell() -> Element {
         app.log(Event::Planned { profile, plan });
         screen.set(Screen::Waking);
     };
-    let begin = move |()| {
-        kartres_ui_mascot::wake();
-        // a session left open goes on: the new plan starts with the next one
-        if app.training().peek().live.is_none() {
-            let day = app.training().peek().next_day;
-            app.log(Event::Started { day });
-        }
+    // a session left open goes on: a new plan starts with the next one
+    let mut begin = move |condition: Condition| {
+        let day = app.training().peek().next_day;
+        session.set(app.begin(day, condition));
         screen.set(Screen::Session);
     };
     // the questions can be left only when there is a plan to go back to
+    let mut home = move || screen.set(first_screen(app));
+    let reach = use_reach(app);
+    // an account is wanted as soon as the server can be reached, but never in the middle of something
+    use_effect(move || {
+        if reach() == Reach::There && app.account().read().is_none() && *screen.peek() == Screen::Today {
+            screen.set(Screen::Welcome);
+        }
+    });
+    let start = (reach() == Reach::Away).then(|| EventHandler::new(move |()| screen.set(after_account(app))));
     let leave = app
         .training()
         .read()
@@ -69,27 +81,72 @@ pub fn Shell() -> Element {
             }
             Mascot { away: !staged() }
             match screen() {
+                Screen::Welcome => rsx! { Welcome { on_in: move |()| home(), start, on_back: app.account().read().is_some().then(|| EventHandler::new(move |()| screen.set(Screen::Account))) } },
+                Screen::Code => rsx! { Code { on_kept: move |()| screen.set(after_account(app)) } },
+                Screen::Account => rsx! { Manage { on_back: move |()| screen.set(Screen::Settings), on_out: move |()| home(), sign_in: move |()| screen.set(Screen::Welcome) } },
                 Screen::Onboarding => rsx! { Onboarding { on_done: planned, on_back: leave } },
                 Screen::Waking => rsx! { Waking { on_done: move |()| screen.set(Screen::Week) } },
-                Screen::Week => rsx! { Week { on_begin: begin, on_later: move |()| screen.set(Screen::Today) } },
-                Screen::Today => rsx! { Today { on_begin: move |()| screen.set(Screen::Session), on_settings: move |()| screen.set(Screen::Settings) } },
-                Screen::Session => rsx! { Session { on_end: finished } },
-                Screen::End => rsx! { SessionEnd { on_done: move |()| screen.set(Screen::Today) } },
-                Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), on_replan: move |()| screen.set(Screen::Onboarding) } },
+                Screen::Week => rsx! { Week { on_begin: move |()| { kartres_ui_mascot::wake(); begin(Condition::Usual) }, on_later: move |()| screen.set(Screen::Today) } },
+                Screen::Today => rsx! { Today { on_begin: begin, on_settings: move |()| screen.set(Screen::Settings) } },
+                Screen::Session => rsx! { Session { id: session, on_end: finished } },
+                Screen::End => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::Today) } },
+                Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), on_replan: move |()| screen.set(Screen::Onboarding), on_account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
             }
         }
     }
 }
 
-/// The questions come first, except in a session left open by a version that never asked them.
+/// The account comes first, and then its recovery code until it is kept. A device used before without an account goes
+/// on: it is asked again once the server can be reached.
 fn first_screen(app: App) -> Screen {
-    let training = app.training();
-    let training = training.peek();
-    if training.profile.is_none() && training.live.is_none() {
+    let account = app.account();
+    let waits = account.peek().as_ref().map(|held| held.recovery_code.is_some());
+    match waits {
+        Some(true) => Screen::Code,
+        None if app.training().peek().profile.is_none() => Screen::Welcome,
+        _ => after_account(app),
+    }
+}
+
+/// The questions come next, unless there is a plan already.
+fn after_account(app: App) -> Screen {
+    if app.training().peek().profile.is_none() {
         Screen::Onboarding
     } else {
         Screen::Today
     }
+}
+
+/// Whether the server can be reached.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reach {
+    Unknown,
+    There,
+    Away,
+}
+
+impl From<bool> for Reach {
+    fn from(there: bool) -> Self {
+        if there { Self::There } else { Self::Away }
+    }
+}
+
+/// Seconds between two tries at reaching the server.
+const TRY_EVERY_S: i64 = 30;
+
+/// Looks for the server while there is no account.
+fn use_reach(app: App) -> Signal<Reach> {
+    let mut reach = use_signal(|| Reach::Unknown);
+    let turn = use_memo(move || app.account().read().is_none().then(|| app.now() / TRY_EVERY_S));
+    use_effect(move || {
+        if turn().is_some() {
+            spawn(async move {
+                let there = Remote::default().offer().await.is_ok();
+                reach.set(there.into());
+            });
+        }
+    });
+    reach
 }
 
 /// Moves the app's time on every second, on the page's own timer: it is the one timer every target has.

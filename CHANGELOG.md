@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 13:36:51.503350
++ Revised: 	2026/12/23 15:30:45.888576
 -->
 
 # Changelog
@@ -27,6 +27,20 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Body-weight exercises, which progress in reps.
 - Question before the first set of an exercise, for people who have trained before: the weight they usually lift, or finding it set by set.
 - "Your plan" in Settings, to answer the questions again without losing the weights already won. A session left open goes on as it began.
+- Accounts with a username, a password and a recovery code: making one, signing in, recovering, changing the password, seeing and signing out devices, downloading everything and deleting it.
+- Training and settings kept in the account and brought to every device signed in. The app can be started and used without a connection, and sends what was trained later.
+- Privacy page, in English and Galician.
+- Harder variations of the main lifts after each adaptation, named at the session's end.
+- Levels lost when the lifts that earned them fall back, confirmed over two sessions.
+- "Rough day" switch before a session: it can win a step but never lose one.
+- Fourteen more exercises.
+- Sessions left open for six hours end by themselves at their last set.
+
+### Changed
+
+- Sets and ends now name their session in the log, and records are replayed by their moment and id, so two devices with the same records always agree. Logs of earlier builds are not read.
+- Sessions after a deload never count as a decline.
+- Google's backup of the Android app is off: the account keeps the training.
 
 ### Fixed
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.943675
-+ Revised: 	2026/12/23 07:49:40.943675
++ Revised: 	2026/12/23 15:30:58.907126
 */
 
 use crate::{BENCH, set};
@@ -13,6 +13,7 @@ const KNOWN: Target = Target {
     finding: false,
     fails: 0,
     tops: 0,
+    eased: false,
 };
 
 fn three(load_g: u32, reps: u32, target: u32, feel: Feel) -> [kartres_training::SetRecord; 3] {
@@ -60,8 +61,8 @@ fn the_top_of_the_range_twice_is_an_adaptation() {
         tops: 1,
         ..KNOWN
     };
-    assert!(!top.adapted());
-    assert!(top.after(&BENCH, &three(60_000, 10, 10, Feel::Solid)).adapted());
+    assert!(!top.adapted(&BENCH));
+    assert!(top.after(&BENCH, &three(60_000, 10, 10, Feel::Solid)).adapted(&BENCH));
 }
 
 #[test]

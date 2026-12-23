@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.203440
-#+ Revised: 	2026/12/23 13:14:35.687858
+#+ Revised: 	2026/12/23 15:30:46.356256
 # ------------------------------------------------------------------------------
 
 # Kartres: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -24,8 +24,10 @@ kartres-i18n = { path = "crates/model/i18n" }
 kartres-android = { path = "crates/platform/android" }
 kartres-clock = { path = "crates/platform/clock" }
 kartres-paths = { path = "crates/platform/paths" }
+kartres-remote = { path = "crates/platform/remote" }
 kartres-storage = { path = "crates/platform/storage" }
 kartres-ui-shared = { path = "crates/ui/shared" }
+kartres-ui-account = { path = "crates/ui/account" }
 kartres-ui-mascot = { path = "crates/ui/mascot" }
 kartres-ui-workout = { path = "crates/ui/workout" }
 kartres-ui-onboarding = { path = "crates/ui/onboarding" }
@@ -40,6 +42,7 @@ jni = "0.21"
 web-sys = "0.3"
 jiff = "0.2"
 sys-locale = { version = "0.3", features = ["js"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 uuid = { version = "1", features = ["v7", "js"] }
 
 [workspace.lints.rust]

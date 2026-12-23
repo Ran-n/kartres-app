@@ -1,0 +1,49 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/23 15:31:33.378822
++ Revised: 	2026/12/23 15:31:33.378822
+-->
+
+# Que garda Kartres de ti
+
+En vigor dende o 23 de decembro de 2026, para a aplicación Kartres en Android, Windows e a web, e o seu servidor de
+contas. Tamén en [inglés](PRIVACY.md).
+
+Kartres non ten anuncios, nin estatísticas de uso, nin rastrexo, e non lle vende nin lle dá os teus datos a ninguén.
+
+## Na túa conta, no servidor
+
+- O teu nome de usuario, e unha pegada do contrasinal e do código de recuperación. Ningún dos dous se pode volver ler.
+- Os nomes dos aparellos con sesión aberta, como «Kartres on Android», e cando se usou cada un por última vez.
+- O que adestras e apuntas: as respostas sobre o teu obxectivo, a túa experiencia e onde che doe, os plans, as series e
+  como as sentiches, e o peso corporal e o cardio se os apuntas. Parte disto fala da túa saúde. Só se garda para
+  devolvercho nos teus aparellos.
+- Os axustes, como o tema e a mascota.
+- Se te subscribes: se tes a subscrición, ata cando, e o número de cliente que che dá Stripe. Págase na páxina de Stripe,
+  así que nin a túa tarxeta nin o teu nome chegan a Kartres. A [política de Stripe](https://stripe.com/privacy) di o que
+  garda ela.
+
+Non se piden nin correo, nin nome, nin idade, nin lugar. Para que ninguén adiviñe contrasinais, o servidor conta os
+intentos errados por enderezo de rede durante un día como moito, e só na memoria.
+
+O servidor lévao o desenvolvedor, na Unión Europea. O tráfico pasa por Cloudflare, cifrado.
+
+## No teu aparello
+
+O mesmo adestramento e axustes, para que a aplicación funcione sen conexión, e a chave que mantén a sesión aberta. Ao
+pechar a sesión bórranse o adestramento e a chave.
+
+## Que podes facer
+
+En Axustes › Conta:
+
+- **Descargar os meus datos** dáche todo o que ten o servidor, nun ficheiro.
+- **Borrar a conta** bórrao todo do servidor e do aparello no momento, e remata a subscrición de pago. As copias de
+  seguridade cifradas do servidor consérvano 30 días máis como moito.
+
+Sen conta, nada sae do teu aparello.
+
+## Dúbidas
+
+Escribe a [ran.hash@proton.me](mailto:ran.hash@proton.me). Se cres que se tratan mal os teus datos, tamén podes
+reclamar ante a autoridade de protección de datos do teu país (en España, a [AEPD](https://www.aepd.es)).

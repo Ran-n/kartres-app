@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 13:36:51.803137
++ Revised: 	2026/12/23 15:31:27.079499
 -->
 
 # Design decisions
@@ -15,10 +15,11 @@ target, which lets the mascots' SVG, CSS and Web Audio run as they were designed
 - `crates/model/` holds the rules: `training` (the engine), `workout` (the log and its state), `i18n` (the texts).
   No Dioxus, no clock, no storage.
 - `crates/ui/` holds the screens. They read the state from `App` and change it only through it.
-- `crates/platform/` holds what differs per target: the clock, the data folder, the store, the Android bridge.
+- `crates/platform/` holds what differs per target: the clock, the data folder, the store, the account server's client,
+  the Android bridge.
 
-`app` may use everything; `ui` uses `model` and `platform`; `model` uses only `model`. `platform/storage` also uses
-`model/workout`, because it stores that crate's records.
+`app` may use everything; `ui` uses `model` and `platform`; `model` uses only `model`. `platform/storage` and `platform/remote`
+also use `model/workout`, because they keep and send that crate's records.
 
 ## The engine is integer arithmetic
 
@@ -31,6 +32,21 @@ Each started session, finished set and ended session is one record with an id ma
 cycle and an open session are rebuilt from the records. So a session survives the app being closed, a record received
 twice changes nothing, and syncing means exchanging records. Files hold one JSON record a line; the browser holds one
 `localStorage` key a record. Browsers give a site about 5 MB there, which should hold years of training.
+
+`Journal` replays the records by their moment and then their id, whatever order they arrive in, so two devices with the
+same records always show the same training. A set and an end name their session, whose id is its first record's: two
+devices training at once don't mix. A record of a kind this version doesn't know is kept as it came and skipped.
+`tests/it/journal.rs` holds the exact lines; a change that breaks one breaks people's history.
+
+## The outbox
+
+A record made on the device goes to `outbox.jsonl` (`kartres-outbox-` keys in a browser) in one write, and moves to the
+journal once the server has it. Stopping at any point leaves a record in both places at worst, which counts once. A
+round of syncing sends the outbox, then asks for what came after the last cursor. It runs when a session begins or ends
+and every five minutes, never between sets.
+
+A device holds one account's training. When the server ends its session, only the same account can sign in again;
+signing out clears the device, after asking when something hasn't reached the account.
 
 ## Results are compared with a mark
 
@@ -81,6 +97,17 @@ Onboarding's answers and the plan made from them are one record. The plan could 
 later version may make a different one, and old sessions must still read as they were. A log without that record is
 read with the push, pull and legs plan the first version had. Taking up a new plan keeps the load and the mark of
 every exercise already trained.
+
+## Rules Pro mode can change
+
+A `Scheme` carries its own step, tops and fails (`rules.rs`), and a `Plan` its own cycle length. They are written to the
+log only when changed.
+
+## Losing a level
+
+Each level remembers the marks of the main lifts that earned it. It is lost when, with no step left to lose, a main lift
+declines (two sessions in a row) and stands under that mark. A rough day, or a load the engine itself brought down, can
+never count as a decline.
 
 ## How a plan is made
 

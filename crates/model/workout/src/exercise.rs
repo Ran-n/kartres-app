@@ -1,15 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.475907
-+ Revised: 	2026/12/23 13:14:42.475907
++ Revised: 	2026/12/23 15:31:01.917230
 */
 
 //! The exercises: what each is loaded with, how it is trained for a goal, and which parts of the body it strains.
 
+use crate::listed::listed;
 use crate::{Area, Experience, Goal};
-use kartres_training::{Kit, Scheme};
+use kartres_training::{Kit, Rules, Scheme};
 use serde::{Deserialize, Serialize};
 
+listed! {
 /// Every exercise a plan can hold. The names in the log are these, so they never change, and new ones go last.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -49,6 +51,21 @@ pub enum Exercise {
     GluteBridge,
     SingleLegBridge,
     SingleLegCalfRaise,
+    FrontSquat,
+    PausedBenchPress,
+    PendlayRow,
+    Deadlift,
+    BulgarianSplitSquat,
+    DeficitPushUp,
+    ArcherPushUp,
+    PistolSquat,
+    FeetUpRow,
+    PullUp,
+    Dip,
+    LegExtension,
+    ReverseFly,
+    CableFly,
+}
 }
 
 /// How much of the body an exercise moves, which sets its rest, its sets and its reps.
@@ -63,51 +80,67 @@ enum Size {
 }
 
 impl Exercise {
-    /// How many there are: the texts hold a name for each, in this order.
-    pub const COUNT: usize = Self::SingleLegCalfRaise as usize + 1;
-
-    /// What it is loaded with.
+    /// What it is loaded with; `None` for one of the person's own, whose [`Craft`] says it.
     #[must_use]
-    pub const fn kit(self) -> Kit {
-        match self {
-            Self::BenchPress | Self::BarbellRow | Self::Squat | Self::RomanianDeadlift | Self::HipThrust => {
-                Kit::Barbell
-            }
+    pub const fn kit(self) -> Option<Kit> {
+        if self.is_bodyweight() {
+            return Some(Kit::Body);
+        }
+        Some(match self {
+            Self::Own(_) => return None,
+            Self::BenchPress
+            | Self::BarbellRow
+            | Self::Squat
+            | Self::RomanianDeadlift
+            | Self::HipThrust
+            | Self::FrontSquat
+            | Self::PausedBenchPress
+            | Self::PendlayRow
+            | Self::Deadlift => Kit::Barbell,
             Self::TricepsPushdown
             | Self::LatPulldown
             | Self::CalfRaise
             | Self::LegPress
             | Self::LegCurl
             | Self::ChestPress
-            | Self::SeatedRow => Kit::Machine,
-            Self::ShoulderPress
-            | Self::DumbbellCurl
-            | Self::InclinePress
-            | Self::LateralRaise
-            | Self::DumbbellRow
-            | Self::HammerCurl
-            | Self::GobletSquat
-            | Self::SplitSquat
-            | Self::DumbbellDeadlift
-            | Self::FloorPress
-            | Self::OverheadExtension
-            | Self::DumbbellCalfRaise => Kit::Dumbbell,
+            | Self::SeatedRow
+            | Self::LegExtension
+            | Self::CableFly => Kit::Machine,
+            _ => Kit::Dumbbell,
+        })
+    }
+
+    const fn is_bodyweight(self) -> bool {
+        matches!(
+            self,
             Self::PushUp
-            | Self::PikePushUp
-            | Self::DiamondPushUp
-            | Self::InvertedRow
-            | Self::BackExtension
-            | Self::BodySquat
-            | Self::ReverseLunge
-            | Self::GluteBridge
-            | Self::SingleLegBridge
-            | Self::SingleLegCalfRaise => Kit::Body,
-        }
+                | Self::PikePushUp
+                | Self::DiamondPushUp
+                | Self::InvertedRow
+                | Self::BackExtension
+                | Self::BodySquat
+                | Self::ReverseLunge
+                | Self::GluteBridge
+                | Self::SingleLegBridge
+                | Self::SingleLegCalfRaise
+                | Self::DeficitPushUp
+                | Self::ArcherPushUp
+                | Self::PistolSquat
+                | Self::FeetUpRow
+                | Self::PullUp
+                | Self::Dip
+        )
     }
 
     const fn size(self) -> Size {
         match self {
-            Self::BenchPress | Self::BarbellRow | Self::Squat => Size::Big,
+            Self::BenchPress
+            | Self::BarbellRow
+            | Self::Squat
+            | Self::FrontSquat
+            | Self::PausedBenchPress
+            | Self::PendlayRow
+            | Self::Deadlift => Size::Big,
             Self::TricepsPushdown
             | Self::DumbbellCurl
             | Self::CalfRaise
@@ -117,7 +150,10 @@ impl Exercise {
             | Self::OverheadExtension
             | Self::DumbbellCalfRaise
             | Self::BackExtension
-            | Self::SingleLegCalfRaise => Size::Small,
+            | Self::SingleLegCalfRaise
+            | Self::LegExtension
+            | Self::ReverseFly
+            | Self::CableFly => Size::Small,
             _ => Size::Compound,
         }
     }
@@ -126,34 +162,84 @@ impl Exercise {
     #[must_use]
     pub const fn strains(self) -> &'static [Area] {
         match self {
-            Self::BenchPress | Self::InclinePress | Self::PushUp => &[Area::Shoulders, Area::Wrists],
-            Self::PikePushUp | Self::DiamondPushUp => &[Area::Shoulders, Area::Elbows, Area::Wrists],
-            Self::ShoulderPress | Self::LateralRaise => &[Area::Shoulders],
-            Self::OverheadExtension => &[Area::Shoulders, Area::Elbows],
+            Self::BenchPress | Self::InclinePress | Self::PushUp | Self::PausedBenchPress | Self::DeficitPushUp => {
+                &[Area::Shoulders, Area::Wrists]
+            }
+            Self::PikePushUp | Self::DiamondPushUp | Self::ArcherPushUp => {
+                &[Area::Shoulders, Area::Elbows, Area::Wrists]
+            }
+            Self::ShoulderPress | Self::LateralRaise | Self::ReverseFly | Self::CableFly => &[Area::Shoulders],
+            Self::OverheadExtension | Self::Dip | Self::PullUp => &[Area::Shoulders, Area::Elbows],
             Self::TricepsPushdown | Self::HammerCurl => &[Area::Elbows],
             Self::DumbbellCurl => &[Area::Elbows, Area::Wrists],
-            Self::BarbellRow | Self::RomanianDeadlift | Self::DumbbellDeadlift | Self::BackExtension => {
-                &[Area::LowerBack]
-            }
-            Self::Squat => &[Area::LowerBack, Area::Knees],
-            Self::LegPress | Self::GobletSquat | Self::SplitSquat | Self::BodySquat | Self::ReverseLunge => {
-                &[Area::Knees]
-            }
+            Self::BarbellRow
+            | Self::RomanianDeadlift
+            | Self::DumbbellDeadlift
+            | Self::BackExtension
+            | Self::PendlayRow
+            | Self::Deadlift => &[Area::LowerBack],
+            Self::Squat | Self::FrontSquat => &[Area::LowerBack, Area::Knees],
+            Self::LegPress
+            | Self::GobletSquat
+            | Self::SplitSquat
+            | Self::BodySquat
+            | Self::ReverseLunge
+            | Self::BulgarianSplitSquat
+            | Self::PistolSquat
+            | Self::LegExtension => &[Area::Knees],
             _ => &[],
         }
     }
 
-    /// How it is trained by someone with this goal and experience.
+    /// The next harder way of doing it, with the same equipment; `None` when more load is all there is.
     #[must_use]
-    pub fn scheme(self, goal: Goal, experience: Experience) -> Scheme {
-        let (kit, size) = (self.kit(), self.size());
+    pub const fn harder(self) -> Option<Self> {
+        Some(match self {
+            Self::Squat => Self::FrontSquat,
+            Self::BenchPress => Self::PausedBenchPress,
+            Self::ChestPress => Self::BenchPress,
+            Self::BarbellRow => Self::PendlayRow,
+            Self::SeatedRow => Self::DumbbellRow,
+            Self::RomanianDeadlift => Self::Deadlift,
+            Self::LegCurl => Self::RomanianDeadlift,
+            Self::GobletSquat => Self::SplitSquat,
+            Self::LegPress | Self::SplitSquat => Self::BulgarianSplitSquat,
+            Self::PushUp => Self::DeficitPushUp,
+            Self::DeficitPushUp => Self::ArcherPushUp,
+            Self::BodySquat => Self::ReverseLunge,
+            Self::ReverseLunge => Self::PistolSquat,
+            Self::GluteBridge => Self::SingleLegBridge,
+            Self::InvertedRow => Self::FeetUpRow,
+            _ => return None,
+        })
+    }
+
+    /// How someone with this goal and experience trains it, loaded with `kit`.
+    #[must_use]
+    pub const fn scheme(self, kit: Kit, goal: Goal, experience: Experience) -> Scheme {
+        let size = self.size();
         Scheme {
             kit,
             sets: sets(size, experience),
             reps: reps(kit, size, goal),
             rest_s: rest_s(kit, size, goal),
+            rules: Rules::USUAL,
         }
     }
+}
+
+/// An exercise of the person's own.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Craft {
+    /// Its number, made at random; [`Exercise::Own`] carries it.
+    pub id: u64,
+    /// Its name.
+    pub name: String,
+    /// What it is loaded with.
+    pub kit: Kit,
+    /// The parts of the body it strains.
+    #[serde(default)]
+    pub strains: Vec<Area>,
 }
 
 const fn sets(size: Size, experience: Experience) -> usize {
