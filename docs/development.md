@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/24 00:47:06.923986
++ Revised: 	2026/12/24 01:09:02.380832
 -->
 
 # Development
@@ -19,6 +19,9 @@ on Windows 10, starting it from a script has crashed the whole PC.
 | Only format, lint and Rust tests | `bash packaging/ci.sh rust` |
 | Only the Python scripts' lint | `bash packaging/ci.sh scripts` |
 | Only the web walk-through, keeping its pictures | `bash packaging/ci.sh web --shots <folder>` |
+
+Run every check before each push to `main`: GitHub runs them only for pull requests, or by hand with
+`gh workflow run ci.yml --ref <branch>`.
 
 A debug build looks for the account server (`kartres-server`) at `http://127.0.0.1:8092`; `KARTRES_SERVER` sends it
 elsewhere, and on the web the `kartres-server` key of the page's `localStorage` does. A release build only talks to
@@ -101,7 +104,7 @@ To release:
 
 1. Set `version` in `Cargo.toml` and give the changelog's section its number and date.
 2. Run `bash packaging/ci.sh`, `tests/desktop/letters.py`, `tests/desktop/update.py` and `tests/android/units.py`, commit, and push the commit and the tag `vX.Y.Z` to every
-   remote. The workflow runs the checks, builds and tries the Windows files, and drafts a release.
+   remote. The workflow builds and tries the Windows files, and drafts a release.
 3. From the tag's checkout, build the Android packages. Install one over the last release on an emulator.
 4. Download the draft's files into `dist/`. For each, run `b3sum --check` on its `.b3` and
    `gh attestation verify <file> -R Ran-n/kartres-app`: never sign one that fails.

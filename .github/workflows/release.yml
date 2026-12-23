@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 17:48:29.405682
-#+ Revised: 	2026/12/23 18:56:08.391372
+#+ Revised: 	2026/12/24 01:03:44.324015
 # ------------------------------------------------------------------------------
 
 # A tag vX.Y.Z builds, tries and drafts the release "Kartres X.Y.Z" with the Windows files and the web one, their .b3
@@ -17,13 +17,8 @@ on:
 permissions: {}  # each job names what it needs
 
 jobs:
-  checks:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yml
-
   build:
-    needs: checks
+    # The checks passed on the maintainer's PC: its pre-push hook refuses a tag they didn't pass.
     runs-on: windows-latest
     permissions:
       contents: write      # the draft release and its files
