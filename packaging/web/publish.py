@@ -2,24 +2,25 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:56:04.993035
-Revised: 2026/12/23 18:23:04.954850
+Revised: 2026/12/23 18:56:09.723964
 
-Put the built web release (target/web-site) on its site: the `pages` branch of the GitHub repository, as its only
+Put the web release on its site, from the very zip that was released: the `pages` branch of the GitHub repository, as its only
 commit, since a built site needs no history. GitHub Pages serves that branch at the address in DOMAIN.
 
-Usage: python packaging/web/publish.py      (after packaging/web/build.py, from the release's tag)
+Usage: python packaging/web/publish.py dist/kartres-X.Y.Z-web.zip
+
+Once, before the first time: turn GitHub Pages on for that branch, with the domain (docs/development.md, "Releases").
 """
 
 import logging
 import re
-import shutil
 import subprocess
+import sys
 import tempfile
-import tomllib
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SITE = ROOT / "target" / "web-site"
 DOMAIN = "kartres.breren.com"
 _log = logging.getLogger("packaging.web.publish")
 
@@ -33,16 +34,19 @@ def git(folder: Path, *arguments: str) -> str:
 
 
 def main() -> None:
-    """Publish the site, if it is this version's."""
-    version = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
-    page = (SITE / "index.html").read_text(encoding="utf-8")
-    built = re.search(r'<meta name="kartres-version" content="([^"]+)">', page)
-    if built is None or built.group(1) != version:
-        raise SystemExit(f"{SITE} isn't version {version}: run packaging/web/build.py")
+    """Publish the zip named."""
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
     remote = git(ROOT, "remote", "get-url", "github")
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder) / "site"
-        shutil.copytree(SITE, work)
+        with zipfile.ZipFile(sys.argv[1]) as release:
+            release.extractall(work)
+        page = (work / "index.html").read_text(encoding="utf-8")
+        built = re.search(r'<meta name="kartres-version" content="([^"]+)">', page)
+        if built is None:
+            raise SystemExit(f"{sys.argv[1]} isn't a web release")
+        version = built.group(1)
         (work / "CNAME").write_text(f"{DOMAIN}\n", encoding="utf-8")
         (work / ".nojekyll").touch()
         git(work, "init", "-q", "-b", "pages")

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 17:33:56.894501
-#+ Revised: 	2026/12/23 18:23:16.852750
+#+ Revised: 	2026/12/23 18:56:09.815643
 # ------------------------------------------------------------------------------
 
 # The Python scripts under packaging/ and tests/: `uvx ruff check` and `uvx ruff format`.
@@ -13,9 +13,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF100"]
 
 # the scripts put their own folders on sys.path, so these top-level modules are ours
 [lint.isort]
-known-first-party = ["account_server", "appended_assets", "build", "look", "release_env", "release_files", "sdk_level", "signing", "test_installer", "veteran"]
+known-first-party = ["account_server", "appended_assets", "build", "forge", "look", "release_env", "release_files", "sdk_level", "signing", "test_installer", "veteran"]
 
 # they import from packaging/ after putting it on sys.path
 [lint.per-file-ignores]
 "packaging/*/build.py" = ["E402"]
-"tests/*/*.py" = ["E402"]
+"tests/**/*.py" = ["E402"]

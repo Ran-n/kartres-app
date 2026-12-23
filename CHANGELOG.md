@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 18:40:58.119993
++ Revised: 	2026/12/23 18:56:08.632918
 -->
 
 # Changelog
@@ -45,7 +45,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Web release, which opens without a connection once visited and can be added to a phone's home screen.
 - App icon: the wheel, part of the way through its cycle.
 - Release workflow, and scripts that build, sign and publish every file on the three forges.
-- Tests of the installer, of an update in the real Windows app, and of the web release without its host.
+- Tests of the installer, of an update in the real Windows and Android apps, and of the web release without its host.
 
 ### Changed
 
@@ -58,6 +58,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 - Privacy page saying the server's backups were encrypted and kept for 30 days: they are kept for 14 and only the service can read them.
 - White flash while the Android and Windows apps started.
+- Wide white scrollbar on Windows: it is thin and takes the colours of the theme.
 - Android app closing when a system setting changed while it was open, such as the phone going dark.
 - Android's Back closing the app with a crash; it now goes back one screen, or leaves the app in the background.
 - "As the system" theme staying light on a dark Android phone.

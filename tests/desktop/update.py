@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/23 18:23:18.720070
+Revised: 2026/12/23 18:56:09.973443
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
@@ -16,31 +16,27 @@ Usage: uv run --no-project --with blake3 --with playwright python tests/desktop/
 (--built: use the last run's two builds)
 """
 
-import functools
-import http.server
-import json
 import os
 import shutil
 import socket
 import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 
 from playwright.sync_api import Page, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path += [str(ROOT / "packaging"), str(ROOT / "packaging" / "windows")]
+sys.path += [str(ROOT / "packaging"), str(ROOT / "packaging" / "windows"), str(ROOT / "tests")]
 from appended_assets import append
 from build import find_iscc, pack
-from release_files import version, write_checksum
+from forge import NEWER, Forge, new_key
+from release_files import version
 from test_installer import clean_up, record, uninstall, wait_until
 
 APP = ROOT / "crates" / "app" / "kartres"
 BUILT = ROOT / "target" / "dx" / "kartres" / "debug" / "windows" / "app"
 SCRATCH = ROOT / "target" / "update-test"
-NEWER = "9.9.9"
 
 
 def free_port() -> int:
@@ -60,61 +56,14 @@ def build(of: str) -> None:
     append(program, BUILT / "assets")
 
 
-def sign_tool(*arguments: str) -> str:
-    """`kartres-sign`, built as the newer version so that it takes its files."""
-    command = ["cargo", "run", "--quiet", "--package", "kartres-sign", "--", *arguments]
-    env = os.environ | {"KARTRES_TEST_VERSION": NEWER}
-    return subprocess.run(command, cwd=ROOT, check=True, env=env, capture_output=True, text=True).stdout
-
-
-def new_key(name: str) -> str:
-    """A key for this run; gives its public half."""
-    secret = SCRATCH / f"{name}.key"
-    secret.unlink(missing_ok=True)
-    return sign_tool("keygen", str(secret)).splitlines()[1]
-
-
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    """Serves the release without a line per request."""
-
-    def log_message(self, *_args: object) -> None:
-        """Say nothing."""
-
-
-class Forge:
-    """The newer version's release, served as GitHub and GitLab describe one."""
-
-    def __init__(self) -> None:
-        """Put the newer portable program and installer up, each with its checksum."""
-        self.folder = SCRATCH / "forge"
-        self.folder.mkdir()
-        names = [f"kartres-{NEWER}-windows-x86_64-{form}.exe" for form in ("portable", "setup")]
-        self.files = [self.folder / name for name in names]
-        shutil.copyfile(SCRATCH / f"{NEWER}.exe", self.files[0])
-        pack(find_iscc(), self.files[0], (NEWER, self.files[1]))
-        for file in self.files:
-            write_checksum(file)
-        handler = functools.partial(Quiet, directory=str(self.folder))
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.address = f"http://127.0.0.1:{self.server.server_port}"
-        self.describe()
-
-    def describe(self) -> None:
-        """What the two forges answer."""
-        names = [file.name + ending for file in self.files for ending in ("", ".b3", ".minisig")]
-        links = [{"name": name, "browser_download_url": f"{self.address}/{name}"} for name in names]
-        github = {"tag_name": f"v{NEWER}", "html_url": f"{self.address}/page", "assets": links}
-        (self.folder / "github").write_text(json.dumps(github), encoding="utf-8")
-        assets = {"links": [{"name": name, "url": f"{self.address}/{name}"} for name in names]}
-        gitlab = {"tag_name": f"v{NEWER}", "_links": {"self": f"{self.address}/page"}, "assets": assets}
-        (self.folder / "gitlab").write_text(json.dumps(gitlab), encoding="utf-8")
-
-    def sign(self, key: str) -> None:
-        """Sign both files with one of this run's keys."""
-        for file in self.files:
-            file.with_name(file.name + ".minisig").unlink(missing_ok=True)
-        sign_tool("sign", str(SCRATCH / f"{key}.key"), *map(str, self.files))
+def newer_release() -> Forge:
+    """The newer version's portable program and installer, on a forge."""
+    folder = SCRATCH / "forge"
+    folder.mkdir()
+    portable, setup = (folder / f"kartres-{NEWER}-windows-x86_64-{form}.exe" for form in ("portable", "setup"))
+    shutil.copyfile(SCRATCH / f"{NEWER}.exe", portable)
+    pack(find_iscc(), portable, (NEWER, setup))
+    return Forge([portable, setup])
 
 
 class Copy:
@@ -129,7 +78,7 @@ class Copy:
             "KARTRES_DATA_DIR": str(self.data),
             "KARTRES_UPDATE_DIR": str(self.data / "downloads"),
             "KARTRES_RELEASE_TARGET": "windows-x86_64",
-            "KARTRES_UPDATE_SOURCES": f"{forge.address}/github|{forge.address}/gitlab",
+            "KARTRES_UPDATE_SOURCES": forge.sources,
             "KARTRES_UPDATE_KEY": key,
             "KARTRES_SERVER": "http://127.0.0.1:9",
             "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={self.port}",
@@ -228,14 +177,15 @@ def main() -> None:
     if "--built" not in sys.argv[1:]:
         build(NEWER)
         build(version())
-    key, forge, copies = new_key("release"), Forge(), []
-    new_key("stranger")
+    ours, stranger = SCRATCH / "release.key", SCRATCH / "stranger.key"
+    key, forge, copies = new_key(ours), newer_release(), []
+    new_key(stranger)
     try:
         with sync_playwright() as playwright:
-            forge.sign("stranger")
+            forge.sign(stranger)
             copies.append(Copy(place_portable("refused"), forge, key))
             check_refusal(playwright, copies[-1])
-            forge.sign("release")
+            forge.sign(ours)
             copies.append(Copy(place_portable("portable"), forge, key))
             check_update(playwright, copies[-1], "portable")
             copies.append(Copy(install(), forge, key))

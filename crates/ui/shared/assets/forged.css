@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 18:24:08.915242
++ Revised: 	2026/12/23 18:56:08.964871
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -22,6 +22,7 @@ h2{font-size:24px}
 .mute{color:var(--mute);font-size:15px}
 p{margin:0}
 ::selection{background:var(--acc);color:var(--on)}
+*{scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
 .centre{text-align:center}
 .grow{flex:1}
 .gain{color:var(--acc-ink);font-weight:600}

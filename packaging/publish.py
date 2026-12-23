@@ -2,12 +2,13 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:48:29.206472
-Revised: 2026/12/23 18:22:57.749732
+Revised: 2026/12/23 18:56:09.601172
 
 Publish a release on the three forges from the files on this computer, each with its `.b3` and `.minisig` beside it.
 
-GitHub's draft, which the release workflow made, gets the files it lacks and goes public last, because the app asks
-GitHub and GitLab for the latest version and must find every file there. Files already up are left alone, so it can be
+GitHub's draft, which the release workflow made, gets the files it lacks and goes public once GitLab holds them all too,
+because the app asks both for the latest version and must find every file there. Codeberg comes after: the app never asks
+it, and its storage may be full. Files already up are left alone, so it can be
 run again after a failure. Every forge must list every file at its size, or it stops.
 
 Usage: python packaging/publish.py --repo kartres-app --tag v1.2.3 --title "Kartres 1.2.3" --notes notes.md FILE...
@@ -159,9 +160,10 @@ def main() -> None:
     if missing := [file.name for file in files if not file.is_file()]:
         raise SystemExit(f"missing: {missing}")
     github = GitHub(args)
-    for forge in (github, GitLab(args), Codeberg(args)):
-        fill(forge, files)
+    fill(github, files)
+    fill(GitLab(args), files)
     github.open()
+    fill(Codeberg(args), files)
     _log.info("%s is out", args.title)
 
 

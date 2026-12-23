@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 18:24:19.287655
++ Revised: 	2026/12/23 18:56:09.222630
 -->
 
 # Development
@@ -57,6 +57,7 @@ The APK is `target/dx/kartres/debug/android/app/app/build/outputs/apk/debug/app-
 The updater has a test in the real Windows app: `uv run --no-project --with blake3 --with playwright python
 tests/desktop/update.py` builds two versions, serves the newer one from this computer, and lets a portable and an
 installed copy update themselves. It refuses to run where Kartres is installed.
+`tests/android/update.py emulator-5580` does the same with the Android app, on the emulator named.
 
 Other walks through the Windows and Android apps go by hand, over the web view's debug port:
 
@@ -76,7 +77,8 @@ from one place, `ReleaseFile` in `crates/platform/updater/src/target.rs`; `cargo
 | The `release` workflow, on a tag | `…-windows-x86_64-setup.exe`, `…-windows-x86_64-portable.exe`, `…-web.zip` |
 | The maintainer's computer | `…-android-universal.apk`, and one for each of `arm64-v8a`, `armeabi-v7a` and `x86_64` |
 
-The build scripts work the same on any Windows computer:
+Running the workflow by hand on `main` rehearses it all but the draft. The build scripts work the same on any Windows
+computer:
 
 ```sh
 uv run --no-project --with blake3 python packaging/windows/build.py                    # needs Inno Setup 6
@@ -100,8 +102,10 @@ To release:
 5. `uv run --no-project --with blake3 python packaging/release_files.py sign dist/*.exe dist/*.apk dist/*.zip`
 6. `python packaging/release_notes.py vX.Y.Z notes.md`, then
    `python packaging/publish.py --repo kartres-app --tag vX.Y.Z --title "Kartres X.Y.Z" --notes notes.md dist/*.exe dist/*.apk dist/*.zip`.
-   GitHub's draft goes public last, once the three forges hold every file.
-7. `python packaging/web/publish.py` puts `target/web-site` on the site.
+   GitHub's draft goes public once GitLab holds every file too: the app asks those two. Codeberg comes last.
+7. `python packaging/web/publish.py dist/kartres-X.Y.Z-web.zip` puts that zip on the site. The site itself was made once,
+   with `gh api -X POST repos/Ran-n/kartres-app/pages -f 'source[branch]=pages' -f 'source[path]=/'`, and its domain and
+   HTTPS set in the repository's Pages settings.
 
 ### Keys
 
