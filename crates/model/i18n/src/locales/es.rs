@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.408172
-+ Revised: 	2026/12/23 16:27:02.930877
++ Revised: 	2026/12/23 16:42:56.207644
 */
 
 //! Spanish.
 
-use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
@@ -265,6 +265,38 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilómetros, si lo sabes",
         km: "{} km",
         rough: "día malo",
+    },
+    pro: ProWords {
+        title: "Modo Pro",
+        hint: "El primer ejercicio de cada día decide el ciclo. Los demás siguen sus resultados.",
+        paste: "Pegar el plan de un entrenador",
+        paste_hint: "Una línea para cada día, y luego un ejercicio por línea con sus series y repeticiones, así:",
+        read: "Leer",
+        unread: "No se encontró ningún ejercicio. Cada uno necesita series y repeticiones, como 4x8.",
+        read_ok: "Revísalo y guarda.",
+        day_name: "Nombre del día",
+        new_day: "Día {}",
+        add_day: "Añadir un día",
+        remove_day: "Quitar este día",
+        add_exercise: "Añadir un ejercicio",
+        new_exercise: "Crear uno tuyo",
+        exercise_name: "Nombre del ejercicio",
+        kit: "Con qué se carga",
+        kits: ["Barra", "Mancuernas", "Máquina o polea", "Cuerpo"],
+        strains: "Carga",
+        up: "Subir",
+        sets: "Series",
+        from: "Repeticiones desde",
+        to: "hasta",
+        rest: "Descanso (s)",
+        step: "Añadir (kg)",
+        tops: "Topes para adaptarse",
+        fails: "Fallos para aflojar",
+        cycle: "Sesiones ganadas por ciclo",
+        cycle_hint: "Déjalo vacío y deciden tus resultados.",
+        save: "Guardar la rutina",
+        reserve: "repeticiones de reserva",
+        reserves: ["5+", "4", "3", "1–2", "0"],
     },
     shop: ShopWords {
         title: "Suscripción",

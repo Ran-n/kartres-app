@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.203440
-#+ Revised: 	2026/12/23 16:27:02.655076
+#+ Revised: 	2026/12/23 16:42:55.936993
 # ------------------------------------------------------------------------------
 
 # Kartres: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -30,6 +30,7 @@ kartres-ui-shared = { path = "crates/ui/shared" }
 kartres-ui-account = { path = "crates/ui/account" }
 kartres-ui-history = { path = "crates/ui/history" }
 kartres-ui-mascot = { path = "crates/ui/mascot" }
+kartres-ui-pro = { path = "crates/ui/pro" }
 kartres-ui-shop = { path = "crates/ui/shop" }
 kartres-ui-workout = { path = "crates/ui/workout" }
 kartres-ui-onboarding = { path = "crates/ui/onboarding" }

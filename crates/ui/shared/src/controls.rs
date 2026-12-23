@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.275147
-+ Revised: 	2026/12/23 15:31:20.828731
++ Revised: 	2026/12/23 16:42:56.835992
 */
 
 //! The controls more than one screen uses.
@@ -9,6 +9,15 @@
 use crate::App;
 use dioxus::prelude::*;
 use kartres_i18n::Lang;
+
+/// Shows a screen from its top again whenever `view`, the part of it shown, changes: the same page stays, scrolled where
+/// the last part left it.
+pub fn use_top<T: PartialEq + 'static>(view: Signal<T>) {
+    use_effect(move || {
+        view.read();
+        document::eval("document.querySelector('.screen')?.scrollTo(0, 0);");
+    });
+}
 
 /// The bronze rule under a heading.
 #[component]

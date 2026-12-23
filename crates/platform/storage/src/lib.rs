@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.425324
-+ Revised: 	2026/12/23 15:31:09.398045
++ Revised: 	2026/12/23 16:42:56.642278
 */
 
 //! What the app keeps on the device: the journal (one workout record a line, only ever added to), the account signed
@@ -48,6 +48,13 @@ pub fn new_record(at: i64, event: Event) -> Record {
         at,
         event,
     }
+}
+
+/// A number for something the person made, never the same twice. It fits in the 53 bits a JSON number keeps exactly.
+#[must_use]
+pub fn new_number() -> u64 {
+    // the last 62 bits of a version 7 id are random
+    uuid::Uuid::now_v7().as_u64_pair().1 & ((1 << 53) - 1)
 }
 
 /// The records in `text`, one a line. A line that is not a record (a write cut short) is skipped and logged: one bad

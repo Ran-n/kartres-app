@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 16:27:03.444225
++ Revised: 	2026/12/23 16:42:56.783658
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -167,3 +167,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .figures button[aria-pressed=true] img{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px var(--glow)}
 .picks .swatch::before{background:var(--swatch);border-color:var(--swatch);width:13px;height:13px}
 .picks .swatch[aria-pressed=true]::before{background:var(--swatch);border-color:var(--ink)}
+/* Pro mode */
+.day{gap:14px}
+.day .quiet{justify-self:start;padding:0}
+.lift{border-bottom:1px solid var(--line)}
+.lift .line{min-height:52px;padding:10px 0}
+.lift .name{font-size:21px}
+.lift .value{white-space:nowrap}
+.numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:10px}
+.numbers .field{align-content:end}
+.field textarea{font:inherit;font-size:17px;color:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:12px 14px;width:100%;resize:vertical}
+.field textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.example{font:inherit;color:var(--ink);margin:0;padding-left:14px;border-left:2px solid var(--bronze);white-space:pre-wrap}
+.reserve{margin-left:auto;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}
+p.reserve{margin:0;text-align:right}

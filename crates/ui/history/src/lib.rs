@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:04.639217
-+ Revised: 	2026/12/23 16:27:04.639217
++ Revised: 	2026/12/23 16:42:56.682349
 */
 
 //! What was done, in a carved list: sessions, strength, levels, body weight and cardio. Touching a line opens it.
@@ -16,7 +16,7 @@ mod weight;
 
 use dioxus::prelude::*;
 use kartres_i18n::{fill, kilos};
-use kartres_ui_shared::{App, Rule};
+use kartres_ui_shared::{App, Rule, use_top};
 
 /// What is open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +34,7 @@ pub fn History(on_back: EventHandler, on_play: EventHandler<String>) -> Element 
     let app = App::get();
     let words = app.strings();
     let mut view = use_signal(|| None::<View>);
+    use_top(view);
     let title = match view() {
         None => words.history.title,
         Some(View::Sessions) => words.history.sessions,
@@ -47,7 +48,7 @@ pub fn History(on_back: EventHandler, on_play: EventHandler<String>) -> Element 
         None => on_back.call(()),
     };
     rsx! {
-        main { key: "{title}", class: "screen",
+        main { class: "screen",
             // over the lists, which can be long
             div { class: "top",
                 button { r#type: "button", class: "quiet", "data-back": "", onclick: back, {words.back} }

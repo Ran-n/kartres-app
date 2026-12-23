@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 16:27:03.983960
+Revised: 2026/12/23 16:42:57.226484
 
 Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check what a
 person would see. The account server is a stand-in (`account_server.py`).
@@ -180,6 +180,86 @@ def history(walk: Walk, page: Page) -> None:
     old.look("history-cardio", scrolls=True)
 
 
+COACH = """Torso
+Bench press 4x6-8 2 min 70 kg
+Sled push 3x20 45 s
+
+Legs
+Squat 5x5
+Leg curl 3x12"""
+
+
+def subscribe(walk: Walk, page: Page) -> None:
+    """Meet the lock, pay on the page that opens, and dress the mascot in what it gave."""
+    old = Walk(page, walk.name, walk.shots)
+    old.failures = walk.failures
+    page.locator("[data-back]").click()
+    page.locator("[data-back]").click()
+    page.get_by_role("button", name=SETTINGS).click()
+    old.tap("Oak")
+    expect(page.get_by_text("€2.99 a month")).to_be_visible()
+    old.look("shop", scrolls=True)
+    with page.expect_popup():
+        old.tap("Subscribe")
+    expect(page.get_by_text("Subscribed")).to_be_visible(timeout=15_000)
+    expect(page.get_by_text("It renews on 15 Jan 2099.")).to_be_visible()
+    old.look("shop-on", scrolls=True)
+    page.locator("[data-back]").click()
+    old.tap("Oak")
+    for line, choice in (("Mascot’s colour", "Jade"), ("Level shown", "Ogham strokes"), ("Numerals", "I, II, III")):
+        page.get_by_role("button", name=line).click()
+        old.tap(choice)
+    old.look("settings-paid", scrolls=True)
+
+
+def pro(walk: Walk, page: Page) -> None:
+    """Paste a coach's plan, change it, add an exercise of one's own, and train it."""
+    old = Walk(page, walk.name, walk.shots)
+    old.failures = walk.failures
+    page.get_by_role("button", name="Pro mode").click()
+    expect(page.locator(".day")).to_have_count(5)
+    old.look("pro", scrolls=True)
+    old.tap("Paste a coach’s plan")
+    page.get_by_role("textbox").fill("nothing here")
+    old.tap("Read it")
+    expect(page.get_by_role("alert")).to_be_visible()
+    page.get_by_role("textbox").fill(COACH)
+    old.look("pro-paste", scrolls=True)
+    old.tap("Read it")
+    expect(page.locator(".day")).to_have_count(2)
+    page.get_by_role("button", name="Bench press 4 × 6–8").click()
+    page.get_by_label("Sets").fill("2")
+    page.get_by_label("Add (kg)").fill("1,25")
+    page.get_by_label("Tops to adapt").fill("1")
+    page.get_by_label("Fails to ease off").click()
+    expect(page.get_by_role("button", name="Bench press 2 × 6–8")).to_be_visible()
+    old.look("pro-numbers", scrolls=True)
+    page.get_by_role("button", name="Add an exercise").first.click()
+    old.look("pro-pick", scrolls=True)
+    if page.evaluate("document.querySelector('.screen').scrollTop"):
+        walk.failures.append(f"{walk.name}: the exercises to choose from don't start at the top")
+    old.tap("Make one of your own")
+    page.get_by_role("textbox").fill("Tyre flip")
+    old.tap("Body")
+    old.look("pro-make", scrolls=True)
+    old.tap("Add an exercise")
+    expect(page.get_by_role("button", name="Tyre flip")).to_be_visible()
+    old.tap("Save the routine")
+    expect(page.get_by_role("heading", name="Torso")).to_be_visible()
+    expect(page.get_by_text("70 kg × 6")).to_be_visible()
+    old.look("pro-today")
+    old.tap("Begin")
+    old.tap("More weight")
+    expect(page.get_by_text("71.25", exact=True)).to_be_visible()
+    old.tap("All 6 done")
+    old.look("pro-felt")
+    finish(page)
+    page.wait_for_timeout(2_200)
+    old.picture("pro-end")
+    old.tap("Done")
+    expect(page.get_by_role("heading", name="Legs")).to_be_visible()
+
+
 def without_connection(walk: Walk, page: Page) -> None:
     """Begin with the server out of reach."""
     expect(page.get_by_role("button", name="Start now")).to_be_visible(timeout=20_000)
@@ -336,7 +416,7 @@ def asked(walk: Walk) -> None:
     for lang in LANGS:
         page.locator(".line").last.click()
         walk.tap(lang)
-        page.locator(".line").nth(1).click()
+        page.locator(".line").nth(2).click()
         for step in range(5):
             walk.look(f"ask{step}-{lang}")
             page.locator(".act" if step == 4 else ".feels button").first.click()
@@ -404,7 +484,10 @@ def walk_phone(urls: tuple[str, str], accounts: Accounts, shots: Path | None, na
             walk.failures.append(f"{name}: only {kept} records kept")
         second_device(walk, phone(browser, urls, name, scheme))
         veteran(accounts, f"walker-{name}", f"veteran-{name}", PASSWORD)
-        history(walk, phone(browser, urls, name, scheme))
+        lifter = phone(browser, urls, name, scheme)
+        history(walk, lifter)
+        subscribe(walk, lifter)
+        pro(walk, lifter)
         without_connection(walk, phone(browser, (urls[0], "http://127.0.0.1:9"), name, scheme))
         if name == "small":
             body_only(walk)

@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/23 16:27:02.826718
++ Revised: 	2026/12/23 16:42:56.022426
 */
 
 //! German.
 
-use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -281,6 +281,38 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilometer, falls bekannt",
         km: "{} km",
         rough: "schlechter Tag",
+    },
+    pro: ProWords {
+        title: "Pro-Modus",
+        hint: "Die erste Übung jedes Tages entscheidet über den Zyklus. Die anderen folgen ihren Ergebnissen.",
+        paste: "Plan eines Trainers einfügen",
+        paste_hint: "Eine Zeile je Tag, dann je Zeile eine Übung mit Sätzen und Wiederholungen, so:",
+        read: "Einlesen",
+        unread: "Keine Übung gefunden. Jede braucht Sätze und Wiederholungen, etwa 4x8.",
+        read_ok: "Prüf es und speichere dann.",
+        day_name: "Name des Tages",
+        new_day: "Tag {}",
+        add_day: "Tag hinzufügen",
+        remove_day: "Diesen Tag entfernen",
+        add_exercise: "Übung hinzufügen",
+        new_exercise: "Eigene anlegen",
+        exercise_name: "Name der Übung",
+        kit: "Belastet mit",
+        kits: ["Langhantel", "Kurzhanteln", "Maschine oder Kabel", "Körper"],
+        strains: "Belastet",
+        up: "Nach oben",
+        sets: "Sätze",
+        from: "Wiederholungen von",
+        to: "bis",
+        rest: "Pause (s)",
+        step: "Mehr je Schritt (kg)",
+        tops: "Höchstwerte bis zur Anpassung",
+        fails: "Fehlversuche bis zur Entlastung",
+        cycle: "Gewonnene Einheiten je Zyklus",
+        cycle_hint: "Leer lassen, dann entscheiden deine Ergebnisse.",
+        save: "Routine speichern",
+        reserve: "Wiederholungen übrig",
+        reserves: ["5+", "4", "3", "1–2", "0"],
     },
     shop: ShopWords {
         title: "Abo",

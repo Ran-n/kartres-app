@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/23 15:31:13.882114
++ Revised: 	2026/12/23 16:42:56.729680
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
@@ -23,6 +23,7 @@ pub fn Settings(
     replan: EventHandler,
     account: EventHandler,
     subscription: EventHandler,
+    pro: EventHandler,
 ) -> Element {
     let words = App::get().strings();
     rsx! {
@@ -33,6 +34,7 @@ pub fn Settings(
                 AccountLine { on_account: account }
                 SubscriptionLine { on_open: subscription }
                 PlanLine { on_replan: replan }
+                ProLine { on_open: pro }
                 MascotLine {}
                 looks::Paid { on_locked: subscription }
                 SoundLine {}
@@ -94,6 +96,21 @@ fn PlanLine(on_replan: EventHandler) -> Element {
             button { r#type: "button", class: "line", onclick: move |_| on_replan.call(()),
                 span { class: "name", {words.plan} }
                 span { class: "value", {words.replan} }
+            }
+        }
+    }
+}
+
+/// Pro mode: touching it opens the routine, or says how to get it.
+#[component]
+fn ProLine(on_open: EventHandler) -> Element {
+    let app = App::get();
+    let words = app.strings();
+    rsx! {
+        section {
+            button { r#type: "button", class: "line", onclick: move |_| on_open.call(()),
+                span { class: "name", {words.pro.title} }
+                span { class: "value", {if app.training().read().plan.own { words.on } else { "" }} }
             }
         }
     }

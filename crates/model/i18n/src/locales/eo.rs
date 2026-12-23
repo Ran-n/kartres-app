@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/23 16:27:02.896032
++ Revised: 	2026/12/23 16:42:56.115736
 */
 
 //! Esperanto.
 
-use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundo", "Mardo", "Merkredo", "Ĵaŭdo", "Vendredo", "Sabato", "Dimanĉo"],
@@ -273,6 +273,38 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilometroj, se vi scias",
         km: "{} km",
         rough: "malbona tago",
+    },
+    pro: ProWords {
+        title: "Porreĝimo",
+        hint: "La unua ekzerco de ĉiu tago decidas la ciklon. La aliaj sekvas siajn rezultojn.",
+        paste: "Alglui planon de trejnisto",
+        paste_hint: "Unu linio por ĉiu tago, poste po unu ekzerco en linio kun serioj kaj ripetoj, jene:",
+        read: "Legi",
+        unread: "Neniu ekzerco trovita. Ĉiu bezonas seriojn kaj ripetojn, kiel 4x8.",
+        read_ok: "Kontrolu ĝin kaj konservu.",
+        day_name: "Nomo de la tago",
+        new_day: "Tago {}",
+        add_day: "Aldoni tagon",
+        remove_day: "Forigi ĉi tiun tagon",
+        add_exercise: "Aldoni ekzercon",
+        new_exercise: "Krei propran",
+        exercise_name: "Nomo de la ekzerco",
+        kit: "Ŝarĝata per",
+        kits: ["Stango", "Manpeziloj", "Maŝino aŭ kablo", "Korpo"],
+        strains: "Ŝarĝas",
+        up: "Supren",
+        sets: "Serioj",
+        from: "Ripetoj de",
+        to: "ĝis",
+        rest: "Ripozo (s)",
+        step: "Aldoni (kg)",
+        tops: "Suproj por adaptiĝi",
+        fails: "Malsukcesoj ĝis malpezigo",
+        cycle: "Gajnitaj trejnadoj en ciklo",
+        cycle_hint: "Lasu malplena, kaj viaj rezultoj decidos.",
+        save: "Konservi la rutinon",
+        reserve: "ripetoj restantaj",
+        reserves: ["5+", "4", "3", "1–2", "0"],
     },
     shop: ShopWords {
         title: "Abono",

@@ -1,22 +1,22 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.811277
-+ Revised: 	2026/12/23 16:27:03.079109
++ Revised: 	2026/12/23 16:42:56.512027
 */
 
 //! Numbers as each language writes them.
 
 use crate::Lang;
 
-/// Grams as kilos, with a decimal only when there is one: `62.5`, `60`.
+/// Grams as kilos, with only the decimals there are, two at most: `60`, `62.5`, `71.25`.
 #[must_use]
 pub fn kilos(lang: Lang, grams: u32) -> String {
-    let (whole, tenths) = (grams / 1_000, grams % 1_000 / 100);
-    if tenths == 0 {
-        whole.to_string()
-    } else {
-        format!("{whole}{}{tenths}", lang.decimal_mark())
+    let (whole, hundredths) = (grams / 1_000, grams % 1_000 / 10);
+    if hundredths == 0 {
+        return whole.to_string();
     }
+    let decimals = format!("{hundredths:02}");
+    format!("{whole}{}{}", lang.decimal_mark(), decimals.trim_end_matches('0'))
 }
 
 /// Basis points as a percentage without its sign: 312 is `3.1`.

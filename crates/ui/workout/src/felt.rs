@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.701586
-+ Revised: 	2026/12/23 15:31:23.398067
++ Revised: 	2026/12/23 16:42:56.966968
 */
 
 //! How the set felt: five steps, easiest on top. One tap answers.
@@ -18,6 +18,8 @@ use kartres_ui_shared::{App, Rule};
 pub fn Felt(draft: Draft, on_feel: EventHandler<Feel>, on_back: EventHandler) -> Element {
     let app = App::get();
     let words = app.strings();
+    // people who write their own routine think in reps in reserve
+    let own = app.training().read().plan.own;
     rsx! {
         main { class: "screen",
             div { class: "top",
@@ -25,6 +27,9 @@ pub fn Felt(draft: Draft, on_feel: EventHandler<Feel>, on_back: EventHandler) ->
                 span { {load_reps(app.lang(), draft.load_g, draft.reps)} }
             }
             h1 { {words.how_felt} }
+            if own {
+                p { class: "mute reserve", {words.pro.reserve} }
+            }
             Rule {}
             div { class: "grow" }
             div { class: "feels",
@@ -32,6 +37,9 @@ pub fn Felt(draft: Draft, on_feel: EventHandler<Feel>, on_back: EventHandler) ->
                     button { key: "{feel as usize}", r#type: "button", onclick: move |_| on_feel.call(feel),
                         FeelDisc { feel }
                         span { {feel_name(words, feel)} }
+                        if own {
+                            span { class: "reserve", {words.pro.reserves[feel as usize]} }
+                        }
                     }
                 }
             }

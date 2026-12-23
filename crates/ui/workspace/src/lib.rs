@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/23 16:27:03.782672
++ Revised: 	2026/12/23 16:42:57.055614
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
@@ -12,6 +12,7 @@ use kartres_ui_account::{Code, Manage, Welcome};
 use kartres_ui_history::History;
 use kartres_ui_mascot::Mascot;
 use kartres_ui_onboarding::{Onboarding, Waking, Week};
+use kartres_ui_pro::Pro;
 use kartres_ui_settings::Settings;
 use kartres_ui_shared::{App, Look, use_bars};
 use kartres_ui_shop::Subscription;
@@ -32,6 +33,7 @@ enum Screen {
     End,
     Settings,
     Subscription,
+    Pro,
     History,
     Replay,
 }
@@ -98,7 +100,8 @@ pub fn Shell() -> Element {
                 Screen::History => rsx! { History { on_back: move |()| screen.set(Screen::Today), on_play: move |id| { kartres_ui_mascot::wake(); session.set(id); screen.set(Screen::Replay) } } },
                 Screen::Replay => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::History) } },
                 Screen::Subscription => rsx! { Subscription { on_back: move |()| screen.set(Screen::Settings), on_account: move |()| screen.set(Screen::Welcome) } },
-                Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), replan: move |()| screen.set(Screen::Onboarding), subscription: move |()| screen.set(Screen::Subscription), account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
+                Screen::Pro => rsx! { Pro { on_back: move |()| screen.set(Screen::Settings), on_saved: move |()| screen.set(Screen::Today) } },
+                Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), replan: move |()| screen.set(Screen::Onboarding), subscription: move |()| screen.set(Screen::Subscription), pro: move |()| screen.set(if app.subscribed() { Screen::Pro } else { Screen::Subscription }), account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
             }
         }
     }

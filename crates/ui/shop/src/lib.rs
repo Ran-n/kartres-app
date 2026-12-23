@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:51.188007
-+ Revised: 	2026/12/23 16:33:51.188007
++ Revised: 	2026/12/23 16:42:56.922812
 */
 
 //! The subscription: what it gives and costs, or until when it runs. It is paid and cancelled on Stripe's own pages,
@@ -69,7 +69,7 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
             p { class: "mute", {shop.free} }
             div { class: "grow" }
             p { class: "wrong", role: "alert", {wrong} }
-            if open() {
+            if open() && !subscribed {
                 p { class: "mute centre", role: "status", {shop.finish} }
             }
             if !subscribed {

@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.489528
-+ Revised: 	2026/12/23 16:27:02.965343
++ Revised: 	2026/12/23 16:42:56.336819
 */
 
 //! French.
 
-use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
@@ -270,6 +270,38 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilomètres, si tu sais",
         km: "{} km",
         rough: "mauvais jour",
+    },
+    pro: ProWords {
+        title: "Mode Pro",
+        hint: "Le premier exercice de chaque jour décide du cycle. Les autres suivent leurs résultats.",
+        paste: "Coller le plan d’un coach",
+        paste_hint: "Une ligne par jour, puis un exercice par ligne avec ses séries et répétitions, comme ceci :",
+        read: "Lire",
+        unread: "Aucun exercice trouvé. Chacun a besoin de ses séries et répétitions, comme 4x8.",
+        read_ok: "Vérifie, puis enregistre.",
+        day_name: "Nom du jour",
+        new_day: "Jour {}",
+        add_day: "Ajouter un jour",
+        remove_day: "Retirer ce jour",
+        add_exercise: "Ajouter un exercice",
+        new_exercise: "Créer le tien",
+        exercise_name: "Nom de l’exercice",
+        kit: "Chargé avec",
+        kits: ["Barre", "Haltères", "Machine ou poulie", "Corps"],
+        strains: "Sollicite",
+        up: "Monter",
+        sets: "Séries",
+        from: "Répétitions de",
+        to: "à",
+        rest: "Repos (s)",
+        step: "Ajouter (kg)",
+        tops: "Hauts pour s’adapter",
+        fails: "Échecs avant d’alléger",
+        cycle: "Séances gagnées par cycle",
+        cycle_hint: "Laisse vide et tes résultats décident.",
+        save: "Enregistrer la routine",
+        reserve: "répétitions en réserve",
+        reserves: ["5+", "4", "3", "1–2", "0"],
     },
     shop: ShopWords {
         title: "Abonnement",

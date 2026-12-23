@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 16:27:02.613461
++ Revised: 	2026/12/23 16:42:55.860072
 -->
 
 # Changelog
@@ -30,6 +30,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Accounts with a username, a password and a recovery code: making one, signing in, recovering, changing the password, seeing and signing out devices, downloading everything and deleting it.
 - Training and settings kept in the account and brought to every device signed in. The app can be started and used without a connection, and sends what was trained later.
 - History: every session with its sets, the strength of each exercise over time, the levels won and lost with the mascot's moment to see again, body weight and cardio. Entries can be removed.
+- Pro mode: routines of the person's own with every number to set, their own exercises, a coach's plan pasted as text, a cycle of a chosen length, and the reps in reserve beside how a set felt.
 - Subscription, paid on Stripe's page: eight more mascots, the mascot's colour, Roman numerals and three more ways to show the level.
 - Privacy page, in English and Galician.
 - Harder variations of the main lifts after each adaptation, named at the session's end.

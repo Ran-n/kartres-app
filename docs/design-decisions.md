@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 15:31:27.079499
++ Revised: 	2026/12/23 16:42:57.129356
 -->
 
 # Design decisions
@@ -62,7 +62,8 @@ it are drawn inside it, as part of the animation, and a tap anywhere leaves.
 
 The file was carried over from the demo once and then changed (settings come from `window.KARTRES` instead of
 `localStorage`, only the chosen mascot is built, the page's own controls are gone). It is not generated, so a change to
-a mascot in the demo has to be made here too. The other mascots' code is in the file but can't be chosen yet.
+a mascot in the demo has to be made here too. Settings
+shows the subscription's mascots as pictures that `packaging/mascot_pictures.py` draws from the same code.
 
 ## One timer
 
@@ -102,6 +103,18 @@ every exercise already trained.
 
 A `Scheme` carries its own step, tops and fails (`rules.rs`), and a `Plan` its own cycle length. They are written to the
 log only when changed.
+
+## Pro plans belong to the person
+
+A plan the person wrote carries `own`, and its days are `Day::Own` with a name of their own: the engine trains it, but
+never swaps its exercises after an adaptation. When a subscription ends the routine stays and only writing it closes. The
+mascot goes back to a free look, and the choice waits in the settings.
+
+## Reading a coach's text
+
+`import.rs` reads one exercise a line, its name followed by `sets x reps`, or a table's columns; any other line is a day.
+Names are matched in all seven languages, without accents. An exercise nobody knows is made, loaded as on a machine. The
+draft is always shown before it is saved, so a wrong reading costs nothing.
 
 ## Losing a level
 

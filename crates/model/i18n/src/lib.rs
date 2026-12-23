@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.933852
-+ Revised: 	2026/12/23 16:27:02.736305
++ Revised: 	2026/12/23 16:42:55.980822
 */
 
 //! Every text the app shows, in every launch language. A language is one [`Strings`], so a missing text does not
@@ -12,6 +12,7 @@ mod history;
 mod lang;
 mod locales;
 mod numbers;
+mod pro;
 mod questions;
 mod shop;
 mod strings;
@@ -20,6 +21,7 @@ pub use accounts::Accounts;
 pub use history::HistoryWords;
 pub use lang::Lang;
 pub use numbers::{MOST_G, clock, grams, kilos, percent};
+pub use pro::ProWords;
 pub use questions::Questions;
 pub use shop::ShopWords;
 pub use strings::Strings;

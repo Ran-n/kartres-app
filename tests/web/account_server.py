@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 15:32:38.319872
-Revised: 2026/12/23 16:27:03.944480
+Revised: 2026/12/23 16:42:57.185646
 
 A stand-in for the account server, for the web walk: accounts, records and settings, kept in memory.
 
@@ -52,6 +52,7 @@ class Accounts:
         self.lock = threading.Lock()
         self.accounts: dict[str, Account] = {}
         self.tokens: dict[str, Account] = {}
+        self.address = ""
 
     def enter(self, account: Account) -> dict[str, Any]:
         """Sign a device in."""
@@ -88,7 +89,15 @@ class Accounts:
         """Answer what needs no token; `None` when it does need one."""
         match method, path:
             case "GET", "/v1/subscription/offer":
-                return 200, {"available": False, "amount": 299, "currency": "eur", "interval": "month"}
+                return 200, {"available": True, "amount": 299, "currency": "eur", "interval": "month"}
+            case "GET", str() if path.startswith("/pay/"):
+                self.accounts[path.removeprefix("/pay/")].subscription = {
+                    "active": True,
+                    "until": "2099-01-15T12:00:00Z",
+                    "renews": True,
+                    "source": "stripe",
+                }
+                return 200, {}
             case "POST", "/v1/accounts":
                 return self.register(body)
             case "POST", "/v1/sessions":
@@ -114,6 +123,8 @@ class Accounts:
             case "GET", "/v1/sessions":
                 devices = [t for t, a in self.tokens.items() if a is account]
                 return 200, {"sessions": [{"device_name": "Kartres in a browser", "current": t == token} for t in devices]}
+            case "POST", "/v1/subscription/checkout":
+                return 200, {"url": f"{self.address}/pay/{account.username}"}
             case "POST", "/v1/records":
                 known = {r["id"] for r in account.records}
                 fresh = [r for r in body["records"] if r["id"] not in known]
@@ -182,5 +193,6 @@ def serve_accounts() -> tuple[http.server.ThreadingHTTPServer, str, Accounts]:
     accounts = Accounts()
     handler = type("Handler", (Handler,), {"accounts": accounts})
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    accounts.address = f"http://127.0.0.1:{server.server_port}"
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server, f"http://127.0.0.1:{server.server_port}", accounts
+    return server, accounts.address, accounts

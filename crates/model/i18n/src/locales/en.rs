@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.240283
-+ Revised: 	2026/12/23 16:27:02.862417
++ Revised: 	2026/12/23 16:42:56.063751
 */
 
 //! English.
 
-use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -282,11 +282,43 @@ pub const STRINGS: Strings = Strings {
         km: "{} km",
         rough: "rough day",
     },
+    pro: ProWords {
+        title: "Pro mode",
+        hint: "The first exercise of each day decides the cycle. The rest follow their own results.",
+        paste: "Paste a coach’s plan",
+        paste_hint: "A line for each day, then an exercise a line with its sets and reps, like this:",
+        read: "Read it",
+        unread: "No exercise found. Each needs its sets and reps, like 4x8.",
+        read_ok: "Check it, then save.",
+        day_name: "Name of the day",
+        new_day: "Day {}",
+        add_day: "Add a day",
+        remove_day: "Remove this day",
+        add_exercise: "Add an exercise",
+        new_exercise: "Make one of your own",
+        exercise_name: "Name of the exercise",
+        kit: "Loaded with",
+        kits: ["Barbell", "Dumbbells", "Machine or cable", "Body"],
+        strains: "Hard on",
+        up: "Move up",
+        sets: "Sets",
+        from: "Reps from",
+        to: "to",
+        rest: "Rest (s)",
+        step: "Add (kg)",
+        tops: "Tops to adapt",
+        fails: "Fails to ease off",
+        cycle: "Sessions won in a cycle",
+        cycle_hint: "Leave it empty and your results decide.",
+        save: "Save the routine",
+        reserve: "reps left",
+        reserves: ["5+", "4", "3", "1–2", "0"],
+    },
     shop: ShopWords {
         title: "Subscription",
         pitch: [
             "Eight more mascots, each with its own sounds",
-            "Your accent colour, Roman numerals and three more ways to show your level",
+            "The mascot’s colour, Roman numerals and three more ways to show your level",
             "Pro mode: your own exercises and routines, and your coach’s plan",
         ],
         free: "Training, the plans, your history and two mascots stay free.",

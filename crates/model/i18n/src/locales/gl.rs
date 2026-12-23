@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.554052
-+ Revised: 	2026/12/23 16:27:03.002242
++ Revised: 	2026/12/23 16:42:56.408333
 */
 
 //! Galician.
 
-use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo"],
@@ -265,6 +265,38 @@ pub const STRINGS: Strings = Strings {
         how_far: "Quilómetros, se o sabes",
         km: "{} km",
         rough: "día malo",
+    },
+    pro: ProWords {
+        title: "Modo Pro",
+        hint: "O primeiro exercicio de cada día decide o ciclo. Os demais seguen os seus resultados.",
+        paste: "Pegar o plan dun adestrador",
+        paste_hint: "Unha liña para cada día, e logo un exercicio por liña coas series e repeticións, así:",
+        read: "Ler",
+        unread: "Non se atopou ningún exercicio. Cada un precisa as series e repeticións, como 4x8.",
+        read_ok: "Bótalle un ollo e garda.",
+        day_name: "Nome do día",
+        new_day: "Día {}",
+        add_day: "Engadir un día",
+        remove_day: "Quitar este día",
+        add_exercise: "Engadir un exercicio",
+        new_exercise: "Crear un teu",
+        exercise_name: "Nome do exercicio",
+        kit: "Con que se carga",
+        kits: ["Barra", "Halteres", "Máquina ou polea", "Corpo"],
+        strains: "Carga",
+        up: "Subir",
+        sets: "Series",
+        from: "Repeticións dende",
+        to: "ata",
+        rest: "Descanso (s)",
+        step: "Engadir (kg)",
+        tops: "Topes para adaptarse",
+        fails: "Fallos para afrouxar",
+        cycle: "Sesións gañadas por ciclo",
+        cycle_hint: "Déixao baleiro e deciden os teus resultados.",
+        save: "Gardar a rutina",
+        reserve: "repeticións de reserva",
+        reserves: ["5+", "4", "3", "1–2", "0"],
     },
     shop: ShopWords {
         title: "Subscrición",

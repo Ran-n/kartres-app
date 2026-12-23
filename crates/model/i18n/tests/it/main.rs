@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.029982
-+ Revised: 	2026/12/23 16:27:03.284740
++ Revised: 	2026/12/23 16:42:56.596495
 */
 
 //! The texts and the numbers in every language.
@@ -68,6 +68,10 @@ fn numbers_follow_the_language() {
         ("62.5".into(), "62,5".into())
     );
     assert_eq!(kilos(Lang::En, 60_000), "60");
+    assert_eq!(
+        (kilos(Lang::En, 71_250), kilos(Lang::En, 60_050)),
+        ("71.25".into(), "60.05".into())
+    );
     assert_eq!(
         (percent(Lang::En, -312), percent(Lang::En, 300)),
         ("3.1".into(), "3".into())
