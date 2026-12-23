@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:28.139619
-+ Revised: 	2026/12/23 18:22:28.139619
++ Revised: 	2026/12/23 20:49:26.508917
 */
 
 //! What the app uses: this copy's own way to update, from the check to the restart. A copy the installer put in place
@@ -12,10 +12,7 @@ mod android;
 mod record;
 #[cfg_attr(target_os = "android", expect(dead_code, reason = "Android installs APKs itself"))]
 mod setup;
-#[cfg_attr(
-    all(target_os = "android", not(debug_assertions)),
-    expect(dead_code, reason = "Android installs APKs itself")
-)]
+#[cfg(not(target_os = "android"))]
 mod swap;
 
 use std::io;
