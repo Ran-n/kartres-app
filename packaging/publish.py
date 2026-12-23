@@ -6,10 +6,10 @@ Revised: 2026/12/23 18:56:09.601172
 
 Publish a release on the three forges from the files on this computer, each with its `.b3` and `.minisig` beside it.
 
-GitHub's draft, which the release workflow made, gets the files it lacks and goes public once GitLab holds them all too,
-because the app asks both for the latest version and must find every file there. Codeberg comes after: the app never asks
-it, and its storage may be full. Files already up are left alone, so it can be
-run again after a failure. Every forge must list every file at its size, or it stops.
+GitHub's draft, which the release workflow made, gets the files it lacks and goes public once GitLab holds them all
+too, because the app asks both for the latest version and must find every file there. Codeberg comes after: the app
+never asks it, and its storage may be full. Files already up are left alone, so it can be run again after a failure.
+Every forge must list every file at its size, or it stops.
 
 Usage: python packaging/publish.py --repo kartres-app --tag v1.2.3 --title "Kartres 1.2.3" --notes notes.md FILE...
 Needs `gh` and `glab` signed in, curl, and CODEBERG_TOKEN.

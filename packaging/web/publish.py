@@ -4,8 +4,8 @@ Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:56:04.993035
 Revised: 2026/12/23 18:56:09.723964
 
-Put the web release on its site, from the very zip that was released: the `pages` branch of the GitHub repository, as its only
-commit, since a built site needs no history. GitHub Pages serves that branch at the address in DOMAIN.
+Put the web release on its site, from the very zip that was released: the `pages` branch of the GitHub repository, as
+its only commit, since a built site needs no history. GitHub Pages serves that branch at the address in DOMAIN.
 
 Usage: python packaging/web/publish.py dist/kartres-X.Y.Z-web.zip
 
