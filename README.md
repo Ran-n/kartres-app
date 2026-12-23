@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/23 07:49:38.354730
++ Revised: 	2026/12/23 09:11:43.619435
 -->
 
 <div align="center">
@@ -46,6 +46,7 @@ mascot does too.
 ## Privacy and your data
 
 - **Your sessions stay on your device.** This version sends nothing over the network.
+- **There is no backup yet.** Uninstalling the Android app, or clearing the browser's data for the site, deletes them.
 
 ---
 

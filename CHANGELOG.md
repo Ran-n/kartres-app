@@ -20,3 +20,4 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Sessions kept on the device and found again when the app is closed half way.
 - Settings for language, theme, mascot and sound, and an About section.
 - Galician, English, Spanish, Portuguese, French, German and Esperanto.
+- Development guide sections on building for Android and driving the Windows and Android apps, and a README note that there is no backup yet.

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 08:00:46.649315
++ Revised: 	2026/12/23 09:11:43.558041
 -->
 
 # Design decisions
@@ -30,7 +30,7 @@ digit. Loads are grams, reserves are tenths of a rep, changes are basis points. 
 Each started session, finished set and ended session is one record with an id made on the device. Loads, marks, the
 cycle and an open session are rebuilt from the records. So a session survives the app being closed, a record received
 twice changes nothing, and syncing means exchanging records. Files hold one JSON record a line; the browser holds one
-`localStorage` key a record.
+`localStorage` key a record. Browsers give a site about 5 MB there, which should hold years of training.
 
 ## Results are compared with a mark
 
@@ -44,7 +44,16 @@ keeps its styles apart from the app's. It stays mounted during a workout, out of
 set are the mascot's own. At the session's end the frame becomes the whole screen: the result's word and the line under
 it are drawn inside it, as part of the animation, and a tap anywhere leaves.
 
+The file was carried over from the demo once and then changed (settings come from `window.KARTRES` instead of
+`localStorage`, only the chosen mascot is built, the page's own controls are gone). It is not generated, so a change to
+a mascot in the demo has to be made here too. The other mascots' code is in the file but can't be chosen yet.
+
 ## One timer
 
 The page's timer ticks the app's time once a second (`use_ticker` in `crates/ui/workspace`). Every target has a page;
 they do not share any other timer.
+
+## Fonts
+
+Grenze and Spectral are bundled, because the app works offline. Both were checked to have every letter the seven
+languages need, Esperanto's included; check the same before changing a font or adding a language.
