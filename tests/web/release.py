@@ -5,7 +5,8 @@ Created: 2026/12/23 17:49:06.779003
 Revised: 2026/12/23 18:23:20.359374
 
 Open the web release (target/web-site) as a visitor would, in Playwright's own Chromium: it draws its first screen on
-the page's own colour, day and night, with its icon and no error; then its host goes away and it opens again.
+the page's own colour and with its styles, day and night, with its icon and no error. Then its host goes away and it
+opens again.
 
 Usage: uv run --no-project --with playwright python tests/web/release.py [--shots DIR]
 """
@@ -20,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 from flow import serve
 
+# counts the frames in which a button is there with the browser's own look
+UNSTYLED = """window.unstyled = 0; (function look() {
+  const button = document.querySelector('button');
+  if (button && getComputedStyle(button).borderTopStyle === 'outset') window.unstyled += 1;
+  requestAnimationFrame(look); })()"""
 BACKGROUND = {"dark": "rgb(27, 26, 25)", "light": "rgb(228, 223, 213)"}
 
 
@@ -31,12 +37,15 @@ def visit(browser: Browser, scheme: str, shots: Path | None) -> list[str]:
     page.on("pageerror", lambda error: wrong.append(f"{scheme}: {error}"))
     page.on("requestfailed", lambda r: r.url.startswith(url) and wrong.append(f"{scheme}: {r.url} failed"))
     page.route("**/*.wasm", lambda route: (page.wait_for_timeout(500), route.continue_()))
+    page.add_init_script(UNSTYLED)
     page.goto(url, wait_until="commit")
     page.wait_for_function("document.documentElement && document.readyState !== 'loading'")
     colour = page.evaluate("getComputedStyle(document.documentElement).backgroundColor")
     if colour != BACKGROUND[scheme]:
         wrong.append(f"{scheme}: the page is {colour} before the app is drawn")
     drawn(page)
+    if frames := page.evaluate("window.unstyled"):
+        wrong.append(f"{scheme}: {frames} frames without styles on the first visit")
     if shots:
         page.screenshot(path=str(shots / f"release-{scheme}.png"))
     page.wait_for_function("navigator.serviceWorker.ready.then(() => true)")
@@ -44,6 +53,8 @@ def visit(browser: Browser, scheme: str, shots: Path | None) -> list[str]:
     server.server_close()
     page.reload()
     drawn(page)
+    if frames := page.evaluate("window.unstyled"):
+        wrong.append(f"{scheme}: {frames} frames without styles")
     context.close()
     return wrong
 

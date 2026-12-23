@@ -10,17 +10,21 @@ It builds the app twice in debug (as it is, and as 9.9.9), told whom to ask and 
 an Android app gets no environment. The app finds 9.9.9 by itself, Android wants a permission first and then asks the
 person, and the new version says so once it is opened.
 
-Usage: uv run --no-project --with blake3 python tests/android/update.py emulator-5580 [--built]
+Usage: uv run --no-project --with blake3 --with websockets python tests/android/update.py emulator-5580 [--built]
 Needs ANDROID_HOME, NDK_HOME and JAVA_HOME. It takes only an emulator, and removes the app from it at the end.
 """
 
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
+
+from websockets.sync.client import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path += [str(ROOT / "packaging"), str(ROOT / "tests")]
@@ -95,21 +99,52 @@ class Phone:
         """Open the app from the launcher."""
         self.adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
 
+    def ask(self, script: str) -> object:
+        """What a script says in the app's page, through its web view's debug port; None while there is no page."""
+        process = self.adb("shell", "pidof", PACKAGE).strip()
+        self.adb("forward", f"tcp:{PORT + 1}", f"localabstract:webview_devtools_remote_{process}")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PORT + 1}/json", timeout=5) as told:
+                address = json.load(told)[0]["webSocketDebuggerUrl"]
+            with connect(address, open_timeout=5) as page:
+                asked = {"expression": script, "returnByValue": True, "userGesture": True}
+                page.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": asked}))
+                return json.loads(page.recv(timeout=10))["result"]["result"].get("value")
+        except OSError, IndexError, TimeoutError:
+            return None
+
+    def reads(self, news: str, seconds: int = 60) -> None:
+        """Wait for the app's message to say `news`."""
+        deadline, said = time.monotonic() + seconds, None
+        while time.monotonic() < deadline:
+            said = self.ask("document.querySelector('.news p')?.textContent")
+            if said == news:
+                return
+            time.sleep(1)
+        self.picture("failed")
+        raise SystemExit(f"the app never said {news!r}, but {said!r}")
+
+    def press(self, button: str) -> None:
+        """Press a button of the app's message."""
+        found = f"[...document.querySelectorAll('.news button')].find(b => b.textContent === {json.dumps(button)})"
+        if not self.ask(f"(() => {{ const b = {found}; b?.click(); return !!b; }})()"):
+            raise SystemExit(f"the app's message has no {button!r}")
+
 
 def walk(phone: Phone) -> None:
     """Update the app that is open."""
-    phone.wait_for(rf"Kartres {NEWER} is available\.", 150)
+    phone.reads(f"Kartres {NEWER} is available.", 150)
     phone.picture("offered")
-    phone.tap("Update")
-    # Android's own screen for the permission is open now; it is given from here, and Back returns to the app
-    time.sleep(5)
+    phone.press("Update")
+    # Android's own screen for the permission opens; it is given from here, and Back returns to the app
+    phone.wait_for("Install unknown apps", 180)
     phone.picture("permission")
     phone.adb("shell", "appops", "set", PACKAGE, "REQUEST_INSTALL_PACKAGES", "allow")
     phone.adb("shell", "input", "keyevent", "BACK")
-    phone.wait_for("Allow Kartres to install apps, then press Update again\\.")
+    phone.reads("Allow Kartres to install apps, then press Update again.")
     phone.picture("allow")
-    phone.tap("Hide")
-    phone.tap("Update")
+    phone.press("Hide")
+    phone.press("Update")
     phone.wait_for(".*update this app.*|.*Update this app.*|.*update to this.*")
     phone.picture("confirm")
     phone.tap("Update|UPDATE")
@@ -118,7 +153,7 @@ def walk(phone: Phone) -> None:
         time.sleep(1)
     time.sleep(5)
     phone.open()
-    phone.wait_for(rf"Updated to Kartres {NEWER}\.")
+    phone.reads(f"Updated to Kartres {NEWER}.")
     phone.picture("updated")
 
 
@@ -147,6 +182,7 @@ def main() -> None:
     finally:
         phone.adb("uninstall", PACKAGE)
         phone.adb("reverse", "--remove", f"tcp:{PORT}")
+        phone.adb("forward", "--remove", f"tcp:{PORT + 1}")
         forge.server.shutdown()
     print("the Android app updates itself")
 

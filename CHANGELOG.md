@@ -58,6 +58,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 - Privacy page saying the server's backups were encrypted and kept for 30 days: they are kept for 14 and only the service can read them.
 - White flash while the Android and Windows apps started.
+- First screen shown for a moment without its styles on a cold start.
 - Wide white scrollbar on Windows: it is thin and takes the colours of the theme.
 - Android app closing when a system setting changed while it was open, such as the phone going dark.
 - Android's Back closing the app with a crash; it now goes back one screen, or leaves the app in the background.

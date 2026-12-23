@@ -50,6 +50,8 @@ jobs:
       - run: uv run --no-project --with blake3 python packaging/windows/build.py
       - run: uv run --no-project python packaging/windows/test_installer.py
       - run: uv run --no-project --with blake3 --with pillow python packaging/web/build.py
+      - run: uv run --no-project --with playwright playwright install --only-shell chromium
+      - run: uv run --no-project --with playwright python tests/web/release.py
       - name: the checksums hold and the files are all there
         run: |
           cd dist

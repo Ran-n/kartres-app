@@ -4,19 +4,20 @@
 + Revised: 	2026/12/23 07:49:43.459796
 */
 
-//! The stylesheet and the fonts, for the page's head.
+//! The stylesheet and the fonts.
 
 use crate::font_faces;
 use dioxus::prelude::*;
 
 const STYLE: &str = include_str!("../assets/forged.css");
 
-/// Puts the Forged look on the page.
+/// Puts the Forged look on the page. It goes first in the app: the styles are part of the same drawing as the first
+/// screen, while what `document::Style` adds to the head comes after it, and the screen shows without them for a moment.
 #[component]
 pub fn Look() -> Element {
     rsx! {
-        document::Style { {font_faces()} }
-        document::Style { {STYLE} }
+        style { {font_faces()} }
+        style { {STYLE} }
         document::Meta { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }
     }
 }
