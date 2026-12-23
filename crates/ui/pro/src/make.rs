@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.874125
-+ Revised: 	2026/12/23 16:42:57.874125
++ Revised: 	2026/12/23 22:26:54.457442
 */
 
 //! Making an exercise of one's own.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use kartres_storage::new_number;
 use kartres_training::Kit;
-use kartres_ui_shared::App;
+use kartres_ui_shared::{App, TextLine, use_typed};
 use kartres_workout::{Area, Craft};
 
 /// The kinds of load, as the texts list them.
@@ -19,7 +19,7 @@ const KITS: [Kit; 4] = [Kit::Barbell, Kit::Dumbbell, Kit::Machine, Kit::Body];
 #[component]
 pub fn Make(on_made: EventHandler<Craft>) -> Element {
     let words = App::get().strings();
-    let mut name = use_signal(String::new);
+    let name = use_typed(String::new);
     let mut kit = use_signal(|| 0_usize);
     let mut strains = use_signal(Vec::<Area>::new);
     let mut toggle = move |area: Area| {
@@ -42,7 +42,7 @@ pub fn Make(on_made: EventHandler<Craft>) -> Element {
         form { class: "fields", onsubmit: submit,
             label { class: "field",
                 span { class: "over", {words.pro.exercise_name} }
-                input { autocomplete: "off", maxlength: 60, value: "{name}", oninput: move |event| name.set(event.value()) }
+                TextLine { typed: name, maxlength: 60 }
             }
             div { role: "group", aria_label: words.pro.kit,
                 div { class: "over", {words.pro.kit} }
@@ -60,7 +60,7 @@ pub fn Make(on_made: EventHandler<Craft>) -> Element {
                     }
                 }
             }
-            button { r#type: "submit", class: "act", disabled: name.read().trim().is_empty(), {words.pro.add_exercise} }
+            button { r#type: "submit", class: "act", disabled: name.get().trim().is_empty(), {words.pro.add_exercise} }
         }
     }
 }

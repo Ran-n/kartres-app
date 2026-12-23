@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.518551
-+ Revised: 	2026/12/23 16:27:03.691665
++ Revised: 	2026/12/23 22:26:55.234210
 */
 
 //! Before the first set ever of an exercise: whether the person knows the weight they lift, and what it is.
@@ -10,7 +10,7 @@ use crate::quit::Quit;
 use dioxus::prelude::*;
 use kartres_i18n::{MOST_G, fill, grams, kilos};
 use kartres_ui_shared::words::exercise_name;
-use kartres_ui_shared::{App, Rule};
+use kartres_ui_shared::{App, Rule, TextLine, use_typed};
 use kartres_workout::Upcoming;
 
 /// Asks, and answers with the load in grams, or with `None` to find it set by set.
@@ -44,16 +44,16 @@ fn Weight(plan: Upcoming, on_load: EventHandler<u32>, on_back: EventHandler) -> 
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
     let scheme = plan.scheme;
-    let mut typed = use_signal(|| kilos(lang, plan.load_g));
-    let load_g = grams(&typed());
-    let mut step = move |up: bool| {
+    let typed = use_typed(|| kilos(lang, plan.load_g));
+    let load_g = grams(&typed.get());
+    let step = move |up: bool| {
         let now = load_g.unwrap_or(plan.load_g);
         let next = if up {
             now + scheme.step_g()
         } else {
             now.saturating_sub(scheme.step_g())
         };
-        typed.set(kilos(lang, scheme.round(next.min(MOST_G))));
+        typed.replace(kilos(lang, scheme.round(next.min(MOST_G))));
     };
     rsx! {
         main { class: "screen",
@@ -65,9 +65,8 @@ fn Weight(plan: Upcoming, on_load: EventHandler<u32>, on_back: EventHandler) -> 
                 div { class: "stepper",
                     button { r#type: "button", aria_label: words.less_load, onclick: move |_| step(false), "−" }
                     label {
-                        input { class: "num", inputmode: "decimal", autocomplete: "off", enterkeyhint: "done", size: "4", aria_label: words.questions.usual, value: "{typed}",
-                            onfocus: move |_| { document::eval("document.activeElement?.select?.()"); },
-                            oninput: move |event| typed.set(event.value()),
+                        TextLine { typed, on_enter: move |()| { document::eval("document.activeElement?.select?.()"); },
+                            class: "num", inputmode: "decimal", enterkeyhint: "done", size: 4, aria_label: words.questions.usual,
                         }
                         div { class: "unit", {words.kg} }
                     }

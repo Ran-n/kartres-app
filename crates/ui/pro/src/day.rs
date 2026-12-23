@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.630327
-+ Revised: 	2026/12/23 16:42:57.630327
++ Revised: 	2026/12/23 22:26:54.416352
 */
 
 //! A day of the routine: its name, and its exercises with their numbers.
@@ -11,12 +11,20 @@ use crate::number::Number;
 use dioxus::prelude::*;
 use kartres_i18n::{grams, kilos};
 use kartres_training::{Kit, Scheme};
-use kartres_ui_shared::App;
+use kartres_ui_shared::{App, TextLine, use_typed};
 
 /// The day at `at`.
 #[component]
 pub fn Day(draft: Signal<Draft>, at: usize, on_add: EventHandler) -> Element {
     let words = App::get().strings().pro;
+    let name = use_typed(|| {
+        draft
+            .peek()
+            .days
+            .get(at)
+            .and_then(|day| day.name.clone())
+            .unwrap_or_default()
+    });
     let shown = draft.read();
     let Some(day) = shown.days.get(at) else {
         return rsx! {};
@@ -25,7 +33,7 @@ pub fn Day(draft: Signal<Draft>, at: usize, on_add: EventHandler) -> Element {
         section { class: "panel day",
             label { class: "field",
                 span { class: "over", {words.day_name} }
-                input { autocomplete: "off", maxlength: 40, value: day.name.clone(), oninput: move |event| draft.write().days[at].name = Some(event.value()) }
+                TextLine { typed: name, on_type: move |name| draft.write().days[at].name = Some(name), maxlength: 40 }
             }
             for (i, lift) in day.lifts.iter().enumerate() {
                 LiftLine { key: "{lift.exercise:?}", draft, day: at, at: i }
@@ -109,19 +117,19 @@ fn Numbers(scheme: Scheme, on_change: EventHandler<Scheme>) -> Element {
 fn StepField(step_g: u32, on_set: EventHandler<u32>) -> Element {
     let app = App::get();
     let lang = app.lang();
-    let mut typed = use_signal(|| kilos(lang, step_g));
-    let leave = move |_| {
+    let typed = use_typed(|| kilos(lang, step_g));
+    let leave = move |()| {
         let given = grams(&typed.peek()).filter(|&g| g >= 100);
         match given {
             Some(given) if given != step_g => on_set.call(given),
             Some(_) => {}
-            None => typed.set(kilos(lang, step_g)),
+            None => typed.replace(kilos(lang, step_g)),
         }
     };
     rsx! {
         label { class: "field",
             span { class: "over", {app.strings().pro.step} }
-            input { inputmode: "decimal", autocomplete: "off", value: "{typed}", oninput: move |event| typed.set(event.value()), onblur: leave }
+            TextLine { typed, on_leave: leave, inputmode: "decimal" }
         }
     }
 }

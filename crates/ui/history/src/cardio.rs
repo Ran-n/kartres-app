@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:04.340506
-+ Revised: 	2026/12/23 16:27:04.340506
++ Revised: 	2026/12/23 22:26:54.286972
 */
 
 //! Cardio: what was done today, and before.
@@ -10,8 +10,8 @@ use crate::Empty;
 use crate::remove::Remove;
 use dioxus::prelude::*;
 use kartres_i18n::{Lang, fill, grams, kilos};
-use kartres_ui_shared::App;
 use kartres_ui_shared::words::short_date;
+use kartres_ui_shared::{App, TextLine, use_typed};
 use kartres_workout::{Activity, Cardio, Event};
 
 /// The entries listed.
@@ -24,17 +24,17 @@ pub fn CardioLog() -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings().history);
     let mut activity = use_signal(|| 0_usize);
-    let mut minutes = use_signal(String::new);
-    let mut distance = use_signal(String::new);
+    let minutes = use_typed(String::new);
+    let distance = use_typed(String::new);
     let read = use_memo(move || {
         let long: u32 = minutes
-            .read()
+            .get()
             .trim()
             .parse()
             .ok()
             .filter(|m| (1..=MOST_MINUTES).contains(m))?;
         // a kilometre has as many metres as a kilo has grams
-        let far = distance.read();
+        let far = distance.get();
         let far = if far.trim().is_empty() { Some(0) } else { grams(&far) };
         Some((long, far?))
     });
@@ -46,8 +46,8 @@ pub fn CardioLog() -> Element {
             minutes: long,
             metres,
         });
-        minutes.set(String::new());
-        distance.set(String::new());
+        minutes.replace(String::new());
+        distance.replace(String::new());
     };
     let training = app.training();
     let done = &training.read().cardio;
@@ -64,11 +64,11 @@ pub fn CardioLog() -> Element {
             div { class: "pair",
                 label { class: "field",
                     span { class: "over", {words.how_long} }
-                    input { inputmode: "numeric", autocomplete: "off", value: "{minutes}", oninput: move |event| minutes.set(event.value()) }
+                    TextLine { typed: minutes, inputmode: "numeric" }
                 }
                 label { class: "field",
                     span { class: "over", {words.how_far} }
-                    input { inputmode: "decimal", autocomplete: "off", value: "{distance}", oninput: move |event| distance.set(event.value()) }
+                    TextLine { typed: distance, inputmode: "decimal" }
                 }
             }
             button { r#type: "submit", class: "act", disabled: read().is_none(), {words.save} }

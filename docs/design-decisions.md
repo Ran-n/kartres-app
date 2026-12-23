@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 18:24:18.535220
++ Revised: 	2026/12/23 22:26:55.372734
 -->
 
 # Design decisions
@@ -69,6 +69,13 @@ shows the subscription's mascots as pictures that `packaging/mascot_pictures.py`
 
 The page's timer ticks the app's time once a second (`use_ticker` in `crates/ui/workspace`). Every target has a page;
 they do not share any other timer.
+
+## The page holds what is typed
+
+On Windows and Android the app and its page are two programs: a letter reaches the app a moment after it is typed, and a
+`value` drawn from the app's copy comes back later still, undoing the letters typed meanwhile. So no `input` has a `value`.
+`TextLine` gives its first text once and then only listens. When the app has to change the text, `Typed::replace` draws a
+new field in the old one's place, because the page ignores a first value once something was typed.
 
 ## Fonts
 

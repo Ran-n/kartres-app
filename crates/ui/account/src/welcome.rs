@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:26.498044
-+ Revised: 	2026/12/23 15:32:26.498044
++ Revised: 	2026/12/23 22:26:54.225242
 */
 
 //! The first screen: an account is made, entered or recovered. Without a connection the app can be used at once.
@@ -10,7 +10,7 @@ use crate::field::{Field, Secret};
 use crate::refusal::refusal;
 use dioxus::prelude::*;
 use kartres_i18n::Lang;
-use kartres_ui_shared::{App, Door, Language, Rule};
+use kartres_ui_shared::{App, Door, Language, Rule, use_typed};
 
 /// Where the privacy pages are: one in Galician, and the English one for every other language.
 const PRIVACY: [&str; 2] = [
@@ -89,9 +89,9 @@ fn Entry(
     let app = App::get();
     let words = app.strings().accounts;
     let fixed = held.is_some();
-    let username = use_signal(|| held.unwrap_or_default());
-    let password = use_signal(String::new);
-    let code = use_signal(String::new);
+    let username = use_typed(|| held.unwrap_or_default());
+    let password = use_typed(String::new);
+    let code = use_typed(String::new);
     let mut busy = use_signal(|| false);
     let mut wrong = use_signal(String::new);
     let submit = move |event: FormEvent| async move {
@@ -104,9 +104,9 @@ fn Entry(
         let door = match way {
             Way::New => Door::New,
             Way::Known => Door::Known,
-            Way::Recovery => Door::Recovery(code()),
+            Way::Recovery => Door::Recovery(code.peek()),
         };
-        match app.enter(door, username(), password()).await {
+        match app.enter(door, username.peek(), password.peek()).await {
             Ok(()) => on_in.call(()),
             Err(err) => {
                 let mismatch = if way == Way::Recovery {
@@ -124,7 +124,7 @@ fn Entry(
         Way::Known => (words.sign_in, words.sign_in),
         Way::Recovery => (words.forgot, words.recover),
     };
-    let ready = !username.read().trim().is_empty() && !password.read().is_empty();
+    let ready = !username.get().trim().is_empty() && !password.get().is_empty();
     rsx! {
         main { class: "screen",
             div { class: "top",

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:05.066786
-+ Revised: 	2026/12/23 16:27:05.066786
++ Revised: 	2026/12/23 22:26:54.368524
 */
 
 //! Body weight: today's, and how it went.
@@ -11,8 +11,8 @@ use crate::chart::{Chart, Point};
 use crate::remove::Remove;
 use dioxus::prelude::*;
 use kartres_i18n::{grams, kilos};
-use kartres_ui_shared::App;
 use kartres_ui_shared::words::short_date;
+use kartres_ui_shared::{App, TextLine, use_typed};
 use kartres_workout::Event;
 
 /// The entries listed.
@@ -24,7 +24,7 @@ pub fn BodyWeight() -> Element {
     let (lang, words) = (app.lang(), app.strings().history);
     let training = app.training();
     let last = training.peek().weights.last().map(|w| kilos(lang, w.grams));
-    let mut typed = use_signal(|| last.unwrap_or_default());
+    let typed = use_typed(|| last.unwrap_or_default());
     let submit = move |event: FormEvent| {
         event.prevent_default();
         if let Some(grams) = grams(&typed.peek()) {
@@ -41,9 +41,9 @@ pub fn BodyWeight() -> Element {
         form { class: "fields", onsubmit: submit,
             label { class: "field",
                 span { class: "over", {words.weigh} " (kg)" }
-                input { inputmode: "decimal", autocomplete: "off", value: "{typed}", oninput: move |event| typed.set(event.value()) }
+                TextLine { typed, inputmode: "decimal" }
             }
-            button { r#type: "submit", class: "act", disabled: grams(&typed.read()).is_none(), {words.save} }
+            button { r#type: "submit", class: "act", disabled: grams(&typed.get()).is_none(), {words.save} }
         }
         if weights.is_empty() {
             Empty {}
