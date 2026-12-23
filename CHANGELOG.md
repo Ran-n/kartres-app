@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 22:26:53.901003
++ Revised: 	2026/12/23 23:07:00.569798
 -->
 
 # Changelog
@@ -48,7 +48,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Android on 32-bit ARM phones, through a patched copy of Dioxus's asset crate.
 - App icon: the wheel, part of the way through its cycle.
 - Release workflow, which can be rehearsed without a tag, and scripts that build, sign and publish every file on the three forges.
-- Tests of the installer, of an update in the real Windows and Android apps, of fast typing on Windows, and of the web release without its host.
+- Tests of the installer, of an update in the real Windows and Android apps, of fast typing on Windows, of the crates that touch the system on Android itself, and of the web release without its host.
 
 ### Changed
 
@@ -67,6 +67,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Android's Back closing the app with a crash; it now goes back one screen, or leaves the app in the background.
 - "As the system" theme staying light on a dark Android phone.
 - Mascot glows drawn grey instead of red on Android 14's web view.
+- Training never saved on Android, whose Rust has no file locks.
 - Letters lost when typing fast on Windows and Android, unseen in a hidden password.
 - Page called "Dioxus app" by screen readers on Windows and Android.
 - Warnings in the Android log at every start about update leftovers it can't have.

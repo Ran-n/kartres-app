@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 22:27:02.941428
++ Revised: 	2026/12/23 23:07:00.603960
 -->
 
 # Development
@@ -62,6 +62,8 @@ tests/desktop/update.py` builds two versions, serves the newer one from this com
 installed copy update themselves. It refuses to run where Kartres is installed.
 `tests/android/update.py emulator-5580` does the same with the Android app, on the emulator named.
 `tests/desktop/letters.py`, run the same way, types fast in the Windows app and expects every letter there.
+`uv run --no-project python tests/android/units.py emulator-5580` runs the tests of the storage and updater crates on
+Android itself, where Rust lacks some of what a computer has.
 
 Other walks through the Windows and Android apps go by hand, over the web view's debug port:
 
@@ -98,7 +100,7 @@ processor (`… build.py x86_64`) builds only its package.
 To release:
 
 1. Set `version` in `Cargo.toml` and give the changelog's section its number and date.
-2. Run `bash packaging/ci.sh`, `tests/desktop/letters.py` and `tests/desktop/update.py`, commit, and push the commit and the tag `vX.Y.Z` to every
+2. Run `bash packaging/ci.sh`, `tests/desktop/letters.py`, `tests/desktop/update.py` and `tests/android/units.py`, commit, and push the commit and the tag `vX.Y.Z` to every
    remote. The workflow runs the checks, builds and tries the Windows files, and drafts a release.
 3. From the tag's checkout, build the Android packages. Install one over the last release on an emulator.
 4. Download the draft's files into `dist/`. For each, run `b3sum --check` on its `.b3` and

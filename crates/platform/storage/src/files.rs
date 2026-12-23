@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.332485
-+ Revised: 	2026/12/23 15:31:08.761543
++ Revised: 	2026/12/23 23:08:01.241258
 */
 
 //! The store as files in the app's data folder: `journal.jsonl` for the records the server has, `outbox.jsonl` for the
@@ -13,6 +13,7 @@ use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 const JOURNAL: &str = "journal.jsonl";
 const OUTBOX: &str = "outbox.jsonl";
@@ -159,12 +160,28 @@ impl Store {
         Ok(())
     }
 
-    /// Keeps a second window of the app out while the records are being written; it lets go when dropped.
-    fn lock(&self) -> Result<File, StoreError> {
+    /// Keeps the rest of the app, and a second copy of it, out while the records are being written.
+    fn lock(&self) -> Result<Lock, StoreError> {
+        let here = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
         let file = File::create(self.dir.join("lock"))?;
-        file.lock()?;
-        Ok(file)
+        match file.lock() {
+            // Rust has no file locks on Android, where only one copy of an app ever runs
+            Err(err) if err.kind() != ErrorKind::Unsupported => Err(err.into()),
+            _ => Ok(Lock {
+                _file: file,
+                _here: here,
+            }),
+        }
     }
+}
+
+/// Held by whoever in this copy of the app is writing records.
+static WRITING: Mutex<()> = Mutex::new(());
+
+/// The right to write records, given back when dropped.
+struct Lock {
+    _file: File,
+    _here: MutexGuard<'static, ()>,
 }
 
 /// Adds `records` to a journal, on the disk when this returns. They start on a line of their own even after a write cut
@@ -267,6 +284,25 @@ mod tests {
         let second = weighed(2);
         store.append(&second).expect("kept");
         assert_eq!(store.records().expect("a journal"), [first, second]);
+    }
+
+    #[test]
+    fn writers_at_the_same_time_lose_nothing() {
+        let (_dir, store) = store();
+        let write = |writer: i64| {
+            for record in (0..10).map(|i| weighed(writer * 10 + i)) {
+                store.append(&record).expect("kept");
+                store.sent(&[record]).expect("moved");
+            }
+        };
+        std::thread::scope(|scope| {
+            for writer in 0..4 {
+                let write = &write;
+                scope.spawn(move || write(writer));
+            }
+        });
+        assert!(store.outbox().expect("an outbox").is_empty());
+        assert_eq!(store.records().expect("records").len(), 40);
     }
 
     #[test]

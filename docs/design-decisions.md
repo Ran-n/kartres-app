@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 22:26:55.372734
++ Revised: 	2026/12/23 23:07:00.638192
 -->
 
 # Design decisions
@@ -47,6 +47,9 @@ and every five minutes, never between sets.
 
 A device holds one account's training. When the server ends its session, only the same account can sign in again;
 signing out clears the device, after asking when something hasn't reached the account.
+
+Whoever writes records holds a lock inside the app and one on a file, which keeps a second copy out. Android has only the
+first: Rust gives it no file locks, and it never runs an app twice.
 
 ## Results are compared with a mark
 
