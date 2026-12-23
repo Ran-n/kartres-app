@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.630121
-+ Revised: 	2026/12/23 08:00:47.531023
++ Revised: 	2026/12/23 08:05:26.714824
 */
 
 
@@ -326,7 +326,8 @@ html,body{height:100%;overflow:hidden;background:#141311}
 .plaque{font-size:18px;padding:9px 20px 8px}
 .said{position:absolute;left:50%;bottom:1%;width:max-content;translate:-50% 0;padding:12px 34px;border-radius:999px;background:radial-gradient(closest-side,rgba(12,12,14,.86),rgba(12,12,14,.6) 60%,rgba(12,12,14,0));font:700 clamp(38px,13vw,60px)/1 Grenze,serif;color:var(--red);pointer-events:none;-webkit-text-stroke:1.5px #0c0c0e;paint-order:stroke fill;text-shadow:0 2px 0 #0c0c0e,0 0 30px color-mix(in srgb,var(--red) 45%,transparent);animation:said .5s cubic-bezier(.2,.8,.3,1)}
 .said.held{color:var(--ink);text-shadow:0 2px 0 #0c0c0e}
-.said.slipped{color:#c8261d;text-shadow:0 2px 0 #0c0c0e}
+.stamp,.lost{font-size:clamp(46px,16vw,76px)}
+.biglv{font-size:clamp(150px,54vw,280px)}
 @keyframes said{0%{opacity:0;transform:scale(2.2)}45%{opacity:1;transform:scale(.94)}100%{transform:none}}
 .note{position:absolute;left:24px;right:24px;bottom:max(9vh,env(safe-area-inset-bottom));text-align:center;font:400 19px/1.4 Spectral,serif;color:var(--soft);animation:note 1.2s ease-out}
 @keyframes note{0%{opacity:0}100%{opacity:1}}

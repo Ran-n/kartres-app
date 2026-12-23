@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.690216
-+ Revised: 	2026/12/23 08:00:47.566886
++ Revised: 	2026/12/23 08:05:26.744145
 */
 
 
@@ -1599,8 +1599,8 @@ const place = m => { stopCycle(c); N = Math.max(1, m.length); c.t = (m.level - 1
 const SET_SOUND = { full: () => SFX.hit(c), beyond: () => { SFX.hit(c); setTimeout(() => SFX.poke(c, POKE[c.o.voice][0].s, 4), 170); }, soft: () => SFX.poke(c, POKE[c.o.voice][0].s, 0) };
 let starting = 0, saying = [];
 /* the result's word lands on the figure at the move's own impact and stays; the note under it fades in once all is still.
-   An adaptation has its own stamp ("Adapted") and its own ending, so only its note is said */
-const LANDS = { charged: HIT + 60, held: HELD_AT, slipped: SLIP_HIT + 60 };
+   An adaptation has its own stamp ("Adapted") and a step back has no word, so only their note is said */
+const LANDS = { charged: HIT + 60, held: HELD_AT };
 const ENDS = { charged: TURN + 300, held: HELD + 300, slipped: SLIP + 500, adapted: HIT + ADAPT_MS + DRAIN_MS + REVEAL_MS + 1700 };
 const stageOf = () => $(c.r, 'stage');
 function hush(){ saying.forEach(clearTimeout); saying = []; c.r.querySelectorAll('.said, .note').forEach(e => e.remove()); }
