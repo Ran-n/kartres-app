@@ -12,6 +12,10 @@ mod android;
 mod record;
 #[cfg_attr(target_os = "android", expect(dead_code, reason = "Android installs APKs itself"))]
 mod setup;
+#[cfg_attr(
+    all(target_os = "android", not(debug_assertions)),
+    expect(dead_code, reason = "Android installs APKs itself")
+)]
 mod swap;
 
 use std::io;

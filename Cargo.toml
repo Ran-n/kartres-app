@@ -8,6 +8,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*/*"]
+exclude = ["vendor/*"]  # patched copies of dependencies (vendor/*/PATCHED.md), kept as published
 
 [workspace.package]
 version = "0.1.0"
@@ -68,6 +69,10 @@ struct_excessive_bools = "warn"
 mod_module_files = "warn"
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
+
+# Dioxus's asset crate refuses 32-bit Android; the copy builds armeabi-v7a (vendor/manganis/PATCHED.md)
+[patch.crates-io]
+manganis = { path = "vendor/manganis" }
 
 [profile.release]
 lto = true

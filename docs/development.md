@@ -52,6 +52,9 @@ paths that the NDK's clang misreads. On another system, set `CARGO_TARGET_<TRIPL
 The APK is `target/dx/kartres/debug/android/app/app/build/outputs/apk/debug/app-debug.apk`. Always name the emulator
 (`adb -s emulator-5554 …`), so nothing reaches a real phone that is plugged in.
 
+32-bit ARM phones need a patched copy of Dioxus's asset crate, `vendor/manganis`; its `PATCHED.md` says what changed and
+what to do when Dioxus is upgraded.
+
 ## Driving the app itself
 
 The updater has a test in the real Windows app: `uv run --no-project --with blake3 --with playwright python

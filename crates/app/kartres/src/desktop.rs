@@ -29,9 +29,10 @@ pub fn start() {
     // held until the process ends: the installer waits for it, and never replaces a running copy
     let _mark = RunningMark::hold().inspect_err(|err| tracing::warn!(%err, "the installer can't see this copy"));
     kartres_ui_updates::close_with(|| dioxus::desktop::window().close());
+    let background = background();
     let config = Config::new()
-        .with_window(window())
-        .with_background_color(background())
+        .with_window(window().with_background_color(background))
+        .with_background_color(background)
         .with_menu(None)
         .with_custom_event_handler(|event, _| {
             if matches!(event, Event::LoopDestroyed) {
@@ -48,8 +49,8 @@ pub fn start() {
     dioxus::LaunchBuilder::desktop().with_cfg(config).launch(Root);
 }
 
-/// What the web view paints until the first screen is drawn, white otherwise: the page's own colour (`--bg` in
-/// forged.css), night or day as the app was left.
+/// What the window and its web view paint until the first screen is drawn, white otherwise: the page's own colour (`--bg`
+/// in forged.css), night or day as the app was left.
 fn background() -> (u8, u8, u8, u8) {
     let dark = match last_theme() {
         Theme::Night => true,

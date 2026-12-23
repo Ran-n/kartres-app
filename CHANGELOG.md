@@ -43,6 +43,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Windows installer, which needs no administrator, and a portable program in one file.
 - Android packages for each kind of processor, and one for all of them.
 - Web release, which opens without a connection once visited and can be added to a phone's home screen.
+- Android on 32-bit ARM phones, through a patched copy of Dioxus's asset crate.
 - App icon: the wheel, part of the way through its cycle.
 - Release workflow, which can be rehearsed without a tag, and scripts that build, sign and publish every file on the three forges.
 - Tests of the installer, of an update in the real Windows and Android apps, and of the web release without its host.
