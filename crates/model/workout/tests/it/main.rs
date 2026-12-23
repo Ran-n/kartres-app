@@ -6,6 +6,7 @@
 
 //! The log and what it adds up to.
 
+mod import;
 mod journal;
 mod levels;
 mod plans;

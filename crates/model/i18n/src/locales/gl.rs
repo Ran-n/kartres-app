@@ -6,7 +6,7 @@
 
 //! Galician.
 
-use crate::{Accounts, HistoryWords, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo"],
@@ -265,5 +265,40 @@ pub const STRINGS: Strings = Strings {
         how_far: "Quilómetros, se o sabes",
         km: "{} km",
         rough: "día malo",
+    },
+    shop: ShopWords {
+        title: "Subscrición",
+        pitch: [
+            "Oito mascotas máis, cada unha cos seus sons",
+            "A túa cor, números romanos e tres xeitos máis de amosar o nivel",
+            "Modo Pro: exercicios e rutinas teus, e o plan do teu adestrador",
+        ],
+        free: "Adestrar, os plans, o historial e dúas mascotas seguen de balde.",
+        price: "{} ao mes, ata que canceles",
+        subscribe: "Subscribirme",
+        closed: "A subscrición aínda non está aberta.",
+        account_first: "Vai coa túa conta. Crea unha primeiro.",
+        finish: "Remata na páxina que se abriu. Esta pantalla darase conta.",
+        active: "Tes a subscrición",
+        renews: "Renóvase o {}.",
+        ends: "Remata o {}.",
+        manage: "Cambiala ou cancelala",
+        with_it: "Coa subscrición",
+        mascots: [
+            "Cervo",
+            "Serpe",
+            "Espiral",
+            "Carballo",
+            "Labirinto",
+            "Torques",
+            "Roseta",
+            "Tetrasquel",
+        ],
+        accent: "Cor da mascota",
+        accents: ["Sangue", "Brasa", "Ouro", "Xade", "Xeo", "Violeta", "Rosa"],
+        shown: "Como se ve o nivel",
+        showings: ["Nunha placa", "Dentro da figura", "Raias de conta", "Trazos de ogham"],
+        numerals: "Números",
+        numeral_kinds: ["1, 2, 3", "I, II, III"],
     },
 };

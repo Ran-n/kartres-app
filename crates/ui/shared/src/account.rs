@@ -7,12 +7,14 @@
 //! The account this device is signed in to, and what can be asked of it. Signing in puts what was trained here into
 //! the account; signing out, or deleting it, takes everything off the device.
 
-use crate::App;
+use crate::{App, Looks};
 use dioxus::prelude::*;
 use kartres_remote::{Credentials, Entered, Remote, RemoteError, Signed, Subscription};
 use kartres_workout::Journal;
 use serde::{Deserialize, Serialize};
 
+/// How long a subscription goes on past its day without news of it: a week.
+const GRACE_S: i64 = 7 * 86_400;
 /// What the server calls this device.
 const DEVICE: &str = if cfg!(target_arch = "wasm32") {
     "Kartres in a browser"
@@ -62,6 +64,30 @@ impl App {
     #[must_use]
     pub fn account(&self) -> ReadSignal<Option<Held>> {
         self.account.into()
+    }
+
+    /// Whether the subscription is on. Between two talks with the server the last answer holds until its day comes,
+    /// and [`GRACE_S`] more, so a renewal while the device is offline takes nothing away.
+    #[must_use]
+    pub fn subscribed(&self) -> bool {
+        let account = self.account.read();
+        let Some(subscription) = account.as_ref().map(|held| &held.subscription) else {
+            return false;
+        };
+        let until = subscription.until.as_deref().and_then(kartres_clock::parse_time);
+        // the day is enough: a component must not be drawn again every second for this
+        subscription.active && until.is_none_or(|until| kartres_clock::now_unix() < until + GRACE_S)
+    }
+
+    /// How the mascot looks: as the person wants, as far as their subscription goes.
+    #[must_use]
+    pub fn looks(&self) -> Looks {
+        let prefs = self.prefs.read();
+        if self.subscribed() {
+            prefs.looks()
+        } else {
+            prefs.free_looks()
+        }
     }
 
     /// Makes an account, or gets into one, and fetches what it holds.

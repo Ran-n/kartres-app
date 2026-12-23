@@ -30,6 +30,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Accounts with a username, a password and a recovery code: making one, signing in, recovering, changing the password, seeing and signing out devices, downloading everything and deleting it.
 - Training and settings kept in the account and brought to every device signed in. The app can be started and used without a connection, and sends what was trained later.
 - History: every session with its sets, the strength of each exercise over time, the levels won and lost with the mascot's moment to see again, body weight and cardio. Entries can be removed.
+- Subscription, paid on Stripe's page: eight more mascots, the mascot's colour, Roman numerals and three more ways to show the level.
 - Privacy page, in English and Galician.
 - Harder variations of the main lifts after each adaptation, named at the session's end.
 - Levels lost when the lifts that earned them fall back, confirmed over two sessions.

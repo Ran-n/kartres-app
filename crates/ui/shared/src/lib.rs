@@ -25,5 +25,5 @@ pub use controls::{Fold, Language, Notches, Rule, Step, Stepper};
 pub use fonts::font_faces;
 pub use look::Look;
 pub use outside::{copy, open_page, save_file};
-pub use prefs::{MascotChoice, Prefs, Theme};
+pub use prefs::{Accent, LevelShown, Looks, MascotChoice, Prefs, Theme};
 pub use sync::Sync;

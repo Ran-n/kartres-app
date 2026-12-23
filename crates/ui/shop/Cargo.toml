@@ -1,0 +1,26 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 16:33:51.057188
+#+ Revised: 	2026/12/23 16:33:51.057188
+# ------------------------------------------------------------------------------
+
+# The subscription: what it gives, paying for it and leaving it
+[package]
+name = "kartres-ui-shop"
+description = "The subscription: what it gives, paying for it and leaving it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+kartres-clock.workspace = true
+kartres-i18n.workspace = true
+kartres-remote.workspace = true
+kartres-ui-shared.workspace = true
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks"] }
+
+[lints]
+workspace = true

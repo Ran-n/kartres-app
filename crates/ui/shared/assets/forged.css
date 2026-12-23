@@ -157,3 +157,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .under{margin:-10px 0 8px 2px}
 .entries li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:48px}
 .icon+.icon{margin-left:-6px}
+/* the subscription */
+.pitch{margin:0;padding:0;list-style:none;display:grid;gap:14px;font-size:18px}
+.pitch li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline}
+.pitch li::before{content:"";width:9px;height:9px;rotate:45deg;background:var(--acc)}
+.figures.many{grid-template-columns:repeat(4,1fr);gap:8px}
+.figures.many button{font-size:15px;gap:4px;padding:0}
+.figures img{width:100%;height:auto;aspect-ratio:1;border-radius:4px;border:1px solid var(--edge)}
+.figures button[aria-pressed=true] img{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 14px var(--glow)}
+.picks .swatch::before{background:var(--swatch);border-color:var(--swatch);width:13px;height:13px}
+.picks .swatch[aria-pressed=true]::before{background:var(--swatch);border-color:var(--ink)}

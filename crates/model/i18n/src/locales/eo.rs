@@ -6,7 +6,7 @@
 
 //! Esperanto.
 
-use crate::{Accounts, HistoryWords, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundo", "Mardo", "Merkredo", "Ĵaŭdo", "Vendredo", "Sabato", "Dimanĉo"],
@@ -273,5 +273,40 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilometroj, se vi scias",
         km: "{} km",
         rough: "malbona tago",
+    },
+    shop: ShopWords {
+        title: "Abono",
+        pitch: [
+            "Ok pliaj maskotoj, ĉiu kun siaj sonoj",
+            "Via koloro, romaj ciferoj kaj tri pliaj manieroj montri la nivelon",
+            "Porreĝimo: viaj propraj ekzercoj kaj rutinoj, kaj la plano de via trejnisto",
+        ],
+        free: "Trejnado, planoj, historio kaj du maskotoj restas senpagaj.",
+        price: "{} monate, ĝis vi nuligos",
+        subscribe: "Aboni",
+        closed: "Abonado ankoraŭ ne eblas.",
+        account_first: "Ĝi ligiĝas al via konto. Unue kreu ĝin.",
+        finish: "Finu en la malfermita paĝo. Ĉi tiu ekrano rimarkos.",
+        active: "Vi abonas",
+        renews: "Ĝi renoviĝos je {}.",
+        ends: "Ĝi finiĝos je {}.",
+        manage: "Ŝanĝi aŭ nuligi",
+        with_it: "Kun la abono",
+        mascots: [
+            "Cervo",
+            "Serpento",
+            "Spiralo",
+            "Kverko",
+            "Labirinto",
+            "Torko",
+            "Rozeto",
+            "Tetraskelo",
+        ],
+        accent: "Koloro de la maskoto",
+        accents: ["Sango", "Ardaĵo", "Oro", "Jado", "Glacio", "Violo", "Rozo"],
+        shown: "Montro de la nivelo",
+        showings: ["Sur plakedo", "Ene de la figuro", "Kalkulstrekoj", "Oghamaj strekoj"],
+        numerals: "Ciferoj",
+        numeral_kinds: ["1, 2, 3", "I, II, III"],
     },
 };

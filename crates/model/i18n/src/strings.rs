@@ -6,7 +6,7 @@
 
 //! One language's texts.
 
-use crate::{Accounts, HistoryWords, Questions};
+use crate::{Accounts, HistoryWords, Questions, ShopWords};
 
 /// Every text, by where it shows. `{}` marks a value.
 #[derive(Debug)]
@@ -189,4 +189,6 @@ pub struct Strings {
     pub accounts: Accounts,
     /// What was done: sessions, strength, levels, body weight and cardio.
     pub history: HistoryWords,
+    /// The subscription, and the looks it opens.
+    pub shop: ShopWords,
 }

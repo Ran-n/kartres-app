@@ -14,6 +14,7 @@ use kartres_ui_mascot::Mascot;
 use kartres_ui_onboarding::{Onboarding, Waking, Week};
 use kartres_ui_settings::Settings;
 use kartres_ui_shared::{App, Look, use_bars};
+use kartres_ui_shop::Subscription;
 use kartres_ui_workout::{Session, SessionEnd, Today};
 use kartres_workout::{Condition, Event, Plan, Profile};
 
@@ -30,6 +31,7 @@ enum Screen {
     Session,
     End,
     Settings,
+    Subscription,
     History,
     Replay,
 }
@@ -95,7 +97,8 @@ pub fn Shell() -> Element {
                 Screen::End => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::Today) } },
                 Screen::History => rsx! { History { on_back: move |()| screen.set(Screen::Today), on_play: move |id| { kartres_ui_mascot::wake(); session.set(id); screen.set(Screen::Replay) } } },
                 Screen::Replay => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::History) } },
-                Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), on_replan: move |()| screen.set(Screen::Onboarding), on_account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
+                Screen::Subscription => rsx! { Subscription { on_back: move |()| screen.set(Screen::Settings), on_account: move |()| screen.set(Screen::Welcome) } },
+                Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), replan: move |()| screen.set(Screen::Onboarding), subscription: move |()| screen.set(Screen::Subscription), account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
             }
         }
     }

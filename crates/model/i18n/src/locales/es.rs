@@ -6,7 +6,7 @@
 
 //! Spanish.
 
-use crate::{Accounts, HistoryWords, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
@@ -265,5 +265,45 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilómetros, si lo sabes",
         km: "{} km",
         rough: "día malo",
+    },
+    shop: ShopWords {
+        title: "Suscripción",
+        pitch: [
+            "Ocho mascotas más, cada una con sus sonidos",
+            "Tu color, números romanos y tres formas más de mostrar el nivel",
+            "Modo Pro: ejercicios y rutinas tuyos, y el plan de tu entrenador",
+        ],
+        free: "Entrenar, los planes, el historial y dos mascotas siguen siendo gratis.",
+        price: "{} al mes, hasta que canceles",
+        subscribe: "Suscribirme",
+        closed: "La suscripción aún no está abierta.",
+        account_first: "Va con tu cuenta. Crea una primero.",
+        finish: "Termina en la página que se abrió. Esta pantalla se dará cuenta.",
+        active: "Tienes la suscripción",
+        renews: "Se renueva el {}.",
+        ends: "Termina el {}.",
+        manage: "Cambiarla o cancelarla",
+        with_it: "Con la suscripción",
+        mascots: [
+            "Ciervo",
+            "Serpiente",
+            "Espiral",
+            "Roble",
+            "Laberinto",
+            "Torques",
+            "Roseta",
+            "Tetrasquel",
+        ],
+        accent: "Color de la mascota",
+        accents: ["Sangre", "Brasa", "Oro", "Jade", "Hielo", "Violeta", "Rosa"],
+        shown: "Cómo se ve el nivel",
+        showings: [
+            "En una placa",
+            "Dentro de la figura",
+            "Rayas de cuenta",
+            "Trazos de ogam",
+        ],
+        numerals: "Números",
+        numeral_kinds: ["1, 2, 3", "I, II, III"],
     },
 };

@@ -6,7 +6,7 @@
 
 //! English.
 
-use crate::{Accounts, HistoryWords, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -281,5 +281,40 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilometres, if you know",
         km: "{} km",
         rough: "rough day",
+    },
+    shop: ShopWords {
+        title: "Subscription",
+        pitch: [
+            "Eight more mascots, each with its own sounds",
+            "Your accent colour, Roman numerals and three more ways to show your level",
+            "Pro mode: your own exercises and routines, and your coach’s plan",
+        ],
+        free: "Training, the plans, your history and two mascots stay free.",
+        price: "{} a month, until you cancel",
+        subscribe: "Subscribe",
+        closed: "Subscribing isn’t open yet.",
+        account_first: "It goes with your account. Create one first.",
+        finish: "Finish on the page that opened. This screen will notice.",
+        active: "Subscribed",
+        renews: "It renews on {}.",
+        ends: "It ends on {}.",
+        manage: "Change or cancel it",
+        with_it: "With the subscription",
+        mascots: [
+            "Stag",
+            "Serpent",
+            "Spiral",
+            "Oak",
+            "Labyrinth",
+            "Torc",
+            "Rosette",
+            "Tetraskele",
+        ],
+        accent: "Mascot’s colour",
+        accents: ["Blood", "Ember", "Gold", "Jade", "Ice", "Violet", "Rose"],
+        shown: "Level shown",
+        showings: ["On a plaque", "Inside the figure", "Tally marks", "Ogham strokes"],
+        numerals: "Numerals",
+        numeral_kinds: ["1, 2, 3", "I, II, III"],
     },
 };

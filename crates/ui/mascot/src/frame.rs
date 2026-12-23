@@ -8,13 +8,11 @@
 
 use dioxus::prelude::*;
 use kartres_training::Cycle;
-use kartres_ui_shared::{App, Prefs, font_faces};
+use kartres_ui_shared::{App, Looks, Prefs, font_faces};
 use serde_json::json;
 
 const SCRIPT: &str = include_str!("../assets/mascot.js");
 const STYLE: &str = include_str!("../assets/mascot.css");
-/// The accent of the demo's figures.
-const ACCENT: &str = "#e0443c";
 
 /// The mascot's frame. It stays mounted for the app's whole life; `away` moves it out of sight. A new figure or
 /// language builds it again.
@@ -23,12 +21,12 @@ pub fn Mascot(away: bool) -> Element {
     let app = App::get();
     let page = use_memo(move || {
         let prefs = app.prefs().read().clone();
-        page(&prefs, app.training().peek().cycle)
+        page(&prefs, app.looks(), app.training().peek().cycle)
     });
     // the frame keeps the page it was built with: the sound switch alone is a command, not a new page
     let mut shown = use_signal(|| page.peek().clone());
     let prefs = app.prefs();
-    let identity = use_memo(move || (prefs.read().mascot, prefs.read().language()));
+    let identity = use_memo(move || (app.looks(), prefs.read().language()));
     use_effect(move || {
         identity.read();
         shown.set(page.peek().clone());
@@ -46,10 +44,10 @@ pub fn Mascot(away: bool) -> Element {
     }
 }
 
-fn page(prefs: &Prefs, cycle: Cycle) -> String {
+fn page(prefs: &Prefs, looks: Looks, cycle: Cycle) -> String {
     let words = prefs.language().strings();
     let config = json!({
-        "mascot": prefs.mascot.voice(), "accent": ACCENT, "roman": false, "levelMode": "plaque", "sound": prefs.sound,
+        "mascot": looks.mascot.voice(), "accent": looks.accent.hex(), "roman": looks.roman, "levelMode": looks.level.code(), "sound": prefs.sound,
         "level": cycle.level, "step": cycle.step, "length": cycle.length,
         "words": {
             "level": words.level_word, "adapted": words.adapted.trim_end_matches('.'),

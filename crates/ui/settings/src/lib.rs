@@ -8,6 +8,7 @@
 //! unfolds its choices.
 
 mod about;
+mod looks;
 
 use about::About;
 use dioxus::prelude::*;
@@ -15,18 +16,25 @@ use kartres_i18n::Lang;
 use kartres_ui_mascot::{Figure, Sound};
 use kartres_ui_shared::{App, Fold, MascotChoice, Rule, Theme};
 
-/// The settings screen.
+/// The settings screen, with the ways to the screens its lines open.
 #[component]
-pub fn Settings(on_back: EventHandler, on_replan: EventHandler, on_account: EventHandler) -> Element {
+pub fn Settings(
+    on_back: EventHandler,
+    replan: EventHandler,
+    account: EventHandler,
+    subscription: EventHandler,
+) -> Element {
     let words = App::get().strings();
     rsx! {
         main { class: "screen",
             h1 { {words.settings} }
             Rule {}
             div { class: "menu",
-                AccountLine { on_account }
-                PlanLine { on_replan }
+                AccountLine { on_account: account }
+                SubscriptionLine { on_open: subscription }
+                PlanLine { on_replan: replan }
                 MascotLine {}
+                looks::Paid { on_locked: subscription }
                 SoundLine {}
                 ThemeLine {}
                 LanguageLine {}
@@ -62,6 +70,21 @@ fn AccountLine(on_account: EventHandler) -> Element {
     }
 }
 
+/// The subscription: touching it opens its own screen.
+#[component]
+fn SubscriptionLine(on_open: EventHandler) -> Element {
+    let app = App::get();
+    let words = app.strings().shop;
+    rsx! {
+        section {
+            button { r#type: "button", class: "line", onclick: move |_| on_open.call(()),
+                span { class: "name", {words.title} }
+                span { class: "value", {if app.subscribed() { app.strings().on } else { app.strings().off }} }
+            }
+        }
+    }
+}
+
 /// The plan: touching it answers onboarding's questions again.
 #[component]
 fn PlanLine(on_replan: EventHandler) -> Element {
@@ -81,12 +104,12 @@ fn PlanLine(on_replan: EventHandler) -> Element {
 fn MascotLine() -> Element {
     let app = App::get();
     let words = app.strings();
-    let chosen = app.prefs().read().mascot;
+    let chosen = app.looks().mascot;
     rsx! {
         section { role: "group", aria_label: words.mascot,
             div { class: "line", span { class: "name", {words.mascot} } }
             div { class: "figures",
-                for (mascot, label) in MascotChoice::ALL.into_iter().zip(words.mascots) {
+                for (mascot, label) in MascotChoice::FREE.into_iter().zip(words.mascots) {
                     button { key: "{label}", r#type: "button", aria_pressed: chosen == mascot, onclick: move |_| app.set_prefs(|p| p.mascot = mascot),
                         Figure { mascot }
                         {label}

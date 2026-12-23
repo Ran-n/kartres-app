@@ -13,6 +13,7 @@
 
 mod body_log;
 mod exercise;
+mod import;
 mod journal;
 mod listed;
 mod make;
@@ -24,6 +25,7 @@ mod training;
 
 pub use body_log::{Activity, Cardio, Weight};
 pub use exercise::{Craft, Exercise};
+pub use import::{WrittenDay, WrittenLift, plain_name, read_plan};
 pub use journal::Journal;
 pub use plan::{Day, DayPlan, Lift, Plan, Swap};
 pub use profile::{Area, Equipment, Experience, Goal, Profile};

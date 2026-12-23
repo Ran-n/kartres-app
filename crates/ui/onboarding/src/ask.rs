@@ -153,7 +153,7 @@ fn Companion(on_choose: EventHandler) -> Element {
         Rule {}
         div { class: "grow" }
         div { class: "figures",
-            for (mascot, name) in MascotChoice::ALL.into_iter().zip(words.mascots) {
+            for (mascot, name) in MascotChoice::FREE.into_iter().zip(words.mascots) {
                 button { key: "{name}", r#type: "button", onclick: move |_| choose(mascot), Figure { mascot } {name} }
             }
         }

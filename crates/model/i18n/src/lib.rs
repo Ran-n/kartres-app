@@ -13,6 +13,7 @@ mod lang;
 mod locales;
 mod numbers;
 mod questions;
+mod shop;
 mod strings;
 
 pub use accounts::Accounts;
@@ -20,6 +21,7 @@ pub use history::HistoryWords;
 pub use lang::Lang;
 pub use numbers::{MOST_G, clock, grams, kilos, percent};
 pub use questions::Questions;
+pub use shop::ShopWords;
 pub use strings::Strings;
 
 /// `text` with each `{}` replaced by the next value.

@@ -37,3 +37,9 @@ pub fn day_of(at: i64) -> (u32, usize, i16) {
         date.year(),
     )
 }
+
+/// The moment an RFC 3339 time names, in Unix seconds; `None` when it isn't one.
+#[must_use]
+pub fn parse_time(text: &str) -> Option<i64> {
+    text.parse::<Timestamp>().ok().map(Timestamp::as_second)
+}

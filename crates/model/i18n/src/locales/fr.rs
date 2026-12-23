@@ -6,7 +6,7 @@
 
 //! French.
 
-use crate::{Accounts, HistoryWords, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, ShopWords, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
@@ -270,5 +270,40 @@ pub const STRINGS: Strings = Strings {
         how_far: "Kilomètres, si tu sais",
         km: "{} km",
         rough: "mauvais jour",
+    },
+    shop: ShopWords {
+        title: "Abonnement",
+        pitch: [
+            "Huit mascottes de plus, chacune avec ses sons",
+            "Ta couleur, les chiffres romains et trois autres façons d’afficher ton niveau",
+            "Mode Pro : tes exercices et tes routines, et le plan de ton coach",
+        ],
+        free: "L’entraînement, les plans, l’historique et deux mascottes restent gratuits.",
+        price: "{} par mois, jusqu’à ce que tu arrêtes",
+        subscribe: "M’abonner",
+        closed: "L’abonnement n’est pas encore ouvert.",
+        account_first: "Il est lié à ton compte. Crée-en un d’abord.",
+        finish: "Termine sur la page qui s’est ouverte. Cet écran le verra.",
+        active: "Tu es abonné",
+        renews: "Il se renouvelle le {}.",
+        ends: "Il se termine le {}.",
+        manage: "Le modifier ou l’arrêter",
+        with_it: "Avec l’abonnement",
+        mascots: [
+            "Cerf",
+            "Serpent",
+            "Spirale",
+            "Chêne",
+            "Labyrinthe",
+            "Torque",
+            "Rosace",
+            "Tétraskèle",
+        ],
+        accent: "Couleur de la mascotte",
+        accents: ["Sang", "Braise", "Or", "Jade", "Glace", "Violet", "Rose"],
+        shown: "Affichage du niveau",
+        showings: ["Sur une plaque", "Dans la figure", "Bâtons de compte", "Traits d’ogham"],
+        numerals: "Chiffres",
+        numeral_kinds: ["1, 2, 3", "I, II, III"],
     },
 };
