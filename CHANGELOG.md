@@ -1,0 +1,22 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/23 07:49:37.985113
++ Revised: 	2026/12/23 07:49:37.985113
+-->
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Training engine: estimated strength from load, reps and how a set felt; double progression; first loads found set by set; lighter sessions after time off; and a cycle whose length follows the results.
+- Workout, one set at a time: today, the set, how it felt, rest and session end, on a push, pull and legs starter plan.
+- Wheel and triskele mascots, which sound and vibrate after each set and play the session's result at its end.
+- Sessions kept on the device and found again when the app is closed half way.
+- Settings for language, theme, mascot and sound, and an About section.
+- Galician, English, Spanish, Portuguese, French, German and Esperanto.

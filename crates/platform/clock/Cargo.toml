@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 07:49:41.855324
+#+ Revised: 	2026/12/23 07:49:41.855324
+# ------------------------------------------------------------------------------
+
+# The time now, on every target
+[package]
+name = "kartres-clock"
+description = "The time now, on every target"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+jiff = { workspace = true, features = ["js"] }
+
+[lints]
+workspace = true

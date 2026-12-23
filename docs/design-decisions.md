@@ -1,0 +1,50 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/23 07:49:44.520597
++ Revised: 	2026/12/23 08:00:46.649315
+-->
+
+# Design decisions
+
+## Stack and source tree
+
+Rust and Dioxus 0.7 for Android, the web and the desktop, in one Cargo workspace. Dioxus draws in a web view on every
+target, which lets the mascots' SVG, CSS and Web Audio run as they were designed.
+
+- `crates/app/kartres` starts the app on each platform.
+- `crates/model/` holds the rules: `training` (the engine), `workout` (the log and its state), `i18n` (the texts).
+  No Dioxus, no clock, no storage.
+- `crates/ui/` holds the screens. They read the state from `App` and change it only through it.
+- `crates/platform/` holds what differs per target: the clock, the data folder, the store, the Android bridge.
+
+`app` may use everything; `ui` uses `model` and `platform`; `model` uses only `model`. `platform/storage` also uses
+`model/workout`, because it stores that crate's records.
+
+## The engine is integer arithmetic
+
+The server will rerun the same log with the same crate, so a browser, a phone and the server must agree to the last
+digit. Loads are grams, reserves are tenths of a rep, changes are basis points. There is no floating point.
+
+## An append-only log
+
+Each started session, finished set and ended session is one record with an id made on the device. Loads, marks, the
+cycle and an open session are rebuilt from the records. So a session survives the app being closed, a record received
+twice changes nothing, and syncing means exchanging records. Files hold one JSON record a line; the browser holds one
+`localStorage` key a record.
+
+## Results are compared with a mark
+
+An exercise is measured against the last figure it was credited for, not the session before. Gains of 1–2% a session
+would otherwise stay inside the 5% noise for ever.
+
+## The mascot runs in a frame
+
+`crates/ui/mascot/assets/mascot.js` is the design demo's own code with a small message bridge at the end. The frame
+keeps its styles apart from the app's. It stays mounted during a workout, out of sight, because the sounds after each
+set are the mascot's own. At the session's end the frame becomes the whole screen: the result's word and the line under
+it are drawn inside it, as part of the animation, and a tap anywhere leaves.
+
+## One timer
+
+The page's timer ticks the app's time once a second (`use_ticker` in `crates/ui/workspace`). Every target has a page;
+they do not share any other timer.

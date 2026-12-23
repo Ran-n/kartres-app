@@ -1,0 +1,45 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/23 07:49:43.701586
++ Revised: 	2026/12/23 07:49:43.701586
+*/
+
+//! How the set felt: five steps, easiest on top. One tap answers.
+
+use crate::icons::FeelDisc;
+use crate::session::Draft;
+use crate::words::{exercise_name, feel_name, load_reps};
+use dioxus::prelude::*;
+use kartres_training::Feel;
+use kartres_ui_shared::{App, Rule};
+
+/// The question after every set.
+#[component]
+pub fn Felt(draft: Draft, on_feel: EventHandler<Feel>, on_back: EventHandler) -> Element {
+    let app = App::get();
+    let words = app.strings();
+    rsx! {
+        main { class: "screen",
+            div { class: "top",
+                span { {exercise_name(words, draft.plan.exercise)} }
+                span { {load_reps(app.lang(), draft.load_g, draft.reps)} }
+            }
+            h1 { {words.how_felt} }
+            Rule {}
+            div { class: "grow" }
+            div { class: "feels",
+                for feel in Feel::ALL {
+                    button { key: "{feel as usize}", r#type: "button", onclick: move |_| on_feel.call(feel),
+                        FeelDisc { feel }
+                        span { {feel_name(words, feel)} }
+                    }
+                }
+            }
+            div { class: "grow" }
+            p { class: "mute centre", {words.feel_hint} }
+            div { class: "centre",
+                button { r#type: "button", class: "quiet", onclick: move |_| on_back.call(()), {words.back} }
+            }
+        }
+    }
+}

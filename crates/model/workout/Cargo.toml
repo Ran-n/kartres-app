@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 07:49:41.255850
+#+ Revised: 	2026/12/23 07:49:41.255850
+# ------------------------------------------------------------------------------
+
+# The workout log and the state it adds up to: plan, exercises, live session, mascot progress
+[package]
+name = "kartres-workout"
+description = "The workout log and the state it adds up to: plan, exercises, live session, mascot progress"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+autotests = false
+
+[dependencies]
+kartres-training.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true

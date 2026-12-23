@@ -1,0 +1,63 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 07:49:38.203440
+#+ Revised: 	2026/12/23 07:49:38.203440
+# ------------------------------------------------------------------------------
+
+# Kartres: one workspace, layers as crate groups (docs/design-decisions.md).
+[workspace]
+resolver = "3"
+members = ["crates/*/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["Ran#"]
+license-file = "LICENSE"
+publish = false
+
+[workspace.dependencies]
+kartres-training = { path = "crates/model/training" }
+kartres-workout = { path = "crates/model/workout" }
+kartres-i18n = { path = "crates/model/i18n" }
+kartres-android = { path = "crates/platform/android" }
+kartres-clock = { path = "crates/platform/clock" }
+kartres-paths = { path = "crates/platform/paths" }
+kartres-storage = { path = "crates/platform/storage" }
+kartres-ui-shared = { path = "crates/ui/shared" }
+kartres-ui-mascot = { path = "crates/ui/mascot" }
+kartres-ui-workout = { path = "crates/ui/workout" }
+kartres-ui-settings = { path = "crates/ui/settings" }
+kartres-ui-workspace = { path = "crates/ui/workspace" }
+dioxus = { version = "=0.7.10" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+jni = "0.21"
+web-sys = "0.3"
+jiff = "0.2"
+sys-locale = { version = "0.3", features = ["js"] }
+uuid = { version = "1", features = ["v7", "js"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+too_many_lines = "warn"
+too_many_arguments = "warn"
+excessive_nesting = "warn"
+fn_params_excessive_bools = "warn"
+struct_excessive_bools = "warn"
+mod_module_files = "warn"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true

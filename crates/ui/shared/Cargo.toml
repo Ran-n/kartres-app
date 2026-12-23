@@ -1,0 +1,31 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 07:49:43.079549
+#+ Revised: 	2026/12/23 07:49:43.079549
+# ------------------------------------------------------------------------------
+
+# The Forged look: tokens, fonts, controls and the state every screen reads
+[package]
+name = "kartres-ui-shared"
+description = "The Forged look: tokens, fonts, controls and the state every screen reads"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+kartres-clock.workspace = true
+kartres-i18n.workspace = true
+kartres-storage.workspace = true
+kartres-training.workspace = true
+kartres-workout.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sys-locale.workspace = true
+tracing.workspace = true
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "document"] }
+
+[lints]
+workspace = true

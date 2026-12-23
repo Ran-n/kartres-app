@@ -1,0 +1,27 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 07:49:41.653954
+#+ Revised: 	2026/12/23 07:49:41.653954
+# ------------------------------------------------------------------------------
+
+# The JNI bridge to the running Android activity
+[package]
+name = "kartres-android"
+description = "The JNI bridge to the running Android activity"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+ndk-context = "0.1"
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
