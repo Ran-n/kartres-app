@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 15:30:45.888576
++ Revised: 	2026/12/23 16:27:02.613461
 -->
 
 # Changelog
@@ -29,6 +29,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - "Your plan" in Settings, to answer the questions again without losing the weights already won. A session left open goes on as it began.
 - Accounts with a username, a password and a recovery code: making one, signing in, recovering, changing the password, seeing and signing out devices, downloading everything and deleting it.
 - Training and settings kept in the account and brought to every device signed in. The app can be started and used without a connection, and sends what was trained later.
+- History: every session with its sets, the strength of each exercise over time, the levels won and lost with the mascot's moment to see again, body weight and cardio. Entries can be removed.
 - Privacy page, in English and Galician.
 - Harder variations of the main lifts after each adaptation, named at the session's end.
 - Levels lost when the lifts that earned them fall back, confirmed over two sessions.
@@ -41,6 +42,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Sets and ends now name their session in the log, and records are replayed by their moment and id, so two devices with the same records always agree. Logs of earlier builds are not read.
 - Sessions after a deload never count as a decline.
 - Google's backup of the Android app is off: the account keeps the training.
+- Web walk-through runs in Playwright's own Chromium instead of the installed Edge, whose start from a script crashed Windows 10.
 
 ### Fixed
 

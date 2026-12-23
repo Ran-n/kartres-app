@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/23 15:30:47.864837
++ Revised: 	2026/12/23 16:27:02.826718
 */
 
 //! German.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -22,6 +22,7 @@ pub const STRINGS: Strings = Strings {
         "Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez.",
     ],
     date: "{}, {}. {}",
+    short_date: "{}. {}",
     level: "Stufe {}",
     level_word: "STUFE",
     todays_trial: "Die heutige Prüfung",
@@ -245,5 +246,40 @@ pub const STRINGS: Strings = Strings {
         delete: "Konto löschen",
         delete_hint: "Alles wird sofort und endgültig vom Server und von diesem Gerät gelöscht. Ein bezahltes Abo endet ebenfalls.",
         cancel: "Abbrechen",
+    },
+    history: HistoryWords {
+        title: "Dein Verlauf",
+        sessions: "Einheiten",
+        strength: "Kraft",
+        levels: "Stufen",
+        weight: "Körpergewicht",
+        cardio: "Cardio",
+        empty: "Hier ist noch nichts",
+        more: "Ältere zeigen",
+        minutes: "{} Min.",
+        remove: "Entfernen",
+        remove_sure: "Zum Entfernen noch einmal tippen",
+        one_rep: "Etwa {} kg für eine Wiederholung",
+        best_set: "{} Wiederholungen im besten Satz",
+        level_up: "Du hast Stufe {} erreicht",
+        level_down: "Zurück auf Stufe {}",
+        no_levels: "Die erste Stufe kommt, wenn sich die Hauptübung jedes Trainingstags angepasst hat.",
+        replay: "Noch einmal ansehen",
+        weigh: "Gewicht heute",
+        save: "Speichern",
+        activity: "Was hast du gemacht?",
+        activities: [
+            "Laufen",
+            "Gehen",
+            "Radfahren",
+            "Rudern",
+            "Crosstrainer",
+            "Schwimmen",
+            "Anderes",
+        ],
+        how_long: "Minuten",
+        how_far: "Kilometer, falls bekannt",
+        km: "{} km",
+        rough: "schlechter Tag",
     },
 };

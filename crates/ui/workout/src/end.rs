@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.648447
-+ Revised: 	2026/12/23 15:31:22.820928
++ Revised: 	2026/12/23 16:27:03.560031
 */
 
 //! The session's end: the mascot has the whole screen and plays the result. Nothing else is drawn; a tap anywhere
@@ -9,10 +9,10 @@
 
 use dioxus::prelude::*;
 use kartres_clock::now_unix;
-use kartres_i18n::{Lang, Strings, fill, percent};
+use kartres_i18n::{Lang, fill, percent};
 use kartres_training::Move;
 use kartres_ui_shared::App;
-use kartres_ui_shared::words::exercise_name;
+use kartres_ui_shared::words::{exercise_name, move_name};
 use kartres_workout::{Session, Training};
 
 /// Seconds before a tap leaves, so the tap that answered the last set can't skip the result.
@@ -28,7 +28,7 @@ pub fn SessionEnd(id: String, on_done: EventHandler) -> Element {
     let said = use_hook(|| {
         let training = training.peek();
         let session = training.session(&id)?;
-        let word = word(words, session.movement).trim_end_matches('.');
+        let word = move_name(words, session.movement).trim_end_matches('.');
         Some((word, note(lang, &training, session)))
     });
     let playing = said.clone();
@@ -50,20 +50,16 @@ pub fn SessionEnd(id: String, on_done: EventHandler) -> Element {
     }
 }
 
-fn word(words: &Strings, movement: Move) -> &'static str {
-    match movement {
-        Move::Charged => words.charged,
-        Move::Adapted => words.adapted,
-        Move::Held => words.held,
-        Move::Slipped => words.slipped,
-        Move::Regressed => words.regressed,
-    }
-}
-
 /// The line under the figure: the harder exercise an adaptation brings, else the lift that changed most.
 fn note(lang: Lang, training: &Training, session: &Session) -> String {
     let words = lang.strings();
-    if let (Move::Adapted, Some((from, to))) = (session.movement, training.plan.harder.first()) {
+    let newest = training.past.last().is_some_and(|last| last.id == session.id);
+    let harder = training
+        .plan
+        .harder
+        .first()
+        .filter(|_| newest && session.movement == Move::Adapted);
+    if let Some((from, to)) = harder {
         let name = |exercise| exercise_name(words, training, exercise);
         return fill(words.harder, &[&name(*to), &name(*from)]);
     }

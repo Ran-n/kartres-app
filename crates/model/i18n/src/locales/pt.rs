@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.681441
-+ Revised: 	2026/12/23 15:30:50.561001
++ Revised: 	2026/12/23 16:27:03.043942
 */
 
 //! Portuguese.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
@@ -14,6 +14,7 @@ pub const STRINGS: Strings = Strings {
         "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
     ],
     date: "{}, {} {}",
+    short_date: "{} {}",
     level: "Nível {}",
     level_word: "NÍVEL",
     todays_trial: "A prova de hoje",
@@ -237,5 +238,40 @@ pub const STRINGS: Strings = Strings {
         delete: "Apagar a conta",
         delete_hint: "Apaga-se tudo do servidor e deste dispositivo, de imediato e para sempre. A subscrição paga também termina.",
         cancel: "Cancelar",
+    },
+    history: HistoryWords {
+        title: "O teu historial",
+        sessions: "Sessões",
+        strength: "Força",
+        levels: "Níveis",
+        weight: "Peso corporal",
+        cardio: "Cardio",
+        empty: "Ainda não há nada aqui",
+        more: "Mostrar as anteriores",
+        minutes: "{} min",
+        remove: "Remover",
+        remove_sure: "Toca de novo para remover",
+        one_rep: "Cerca de {} kg numa repetição",
+        best_set: "{} repetições na melhor série",
+        level_up: "Chegaste ao nível {}",
+        level_down: "De volta ao nível {}",
+        no_levels: "O primeiro nível chega quando o exercício principal de cada dia de treino se adapta.",
+        replay: "Ver de novo",
+        weigh: "Peso de hoje",
+        save: "Guardar",
+        activity: "O que fizeste?",
+        activities: [
+            "Corrida",
+            "Caminhada",
+            "Bicicleta",
+            "Remo",
+            "Elíptica",
+            "Natação",
+            "Outro",
+        ],
+        how_long: "Minutos",
+        how_far: "Quilómetros, se souberes",
+        km: "{} km",
+        rough: "dia mau",
     },
 };

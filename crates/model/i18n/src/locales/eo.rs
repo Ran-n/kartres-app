@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/23 15:30:48.685824
++ Revised: 	2026/12/23 16:27:02.896032
 */
 
 //! Esperanto.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundo", "Mardo", "Merkredo", "Ĵaŭdo", "Vendredo", "Sabato", "Dimanĉo"],
@@ -14,6 +14,7 @@ pub const STRINGS: Strings = Strings {
         "jan.", "feb.", "mar.", "apr.", "maj.", "jun.", "jul.", "aŭg.", "sep.", "okt.", "nov.", "dec.",
     ],
     date: "{}, {} {}",
+    short_date: "{} {}",
     level: "Nivelo {}",
     level_word: "NIVELO",
     todays_trial: "La hodiaŭa provo",
@@ -237,5 +238,40 @@ pub const STRINGS: Strings = Strings {
         delete: "Forigi la konton",
         delete_hint: "Ĉio estas forigata de la servilo kaj de ĉi tiu aparato, tuj kaj por ĉiam. Ankaŭ pagita abono finiĝas.",
         cancel: "Nuligi",
+    },
+    history: HistoryWords {
+        title: "Via historio",
+        sessions: "Trejnadoj",
+        strength: "Forto",
+        levels: "Niveloj",
+        weight: "Korpopezo",
+        cardio: "Kardio",
+        empty: "Ankoraŭ nenio ĉi tie",
+        more: "Montri pli malnovajn",
+        minutes: "{} min",
+        remove: "Forigi",
+        remove_sure: "Tuŝu denove por forigi",
+        one_rep: "Ĉirkaŭ {} kg por unu ripeto",
+        best_set: "{} ripetoj en la plej bona serio",
+        level_up: "Vi atingis nivelon {}",
+        level_down: "Reen al nivelo {}",
+        no_levels: "La unua nivelo venas, kiam la ĉefa ekzerco de ĉiu trejntago adaptiĝis.",
+        replay: "Revidi",
+        weigh: "Hodiaŭa pezo",
+        save: "Konservi",
+        activity: "Kion vi faris?",
+        activities: [
+            "Kurado",
+            "Marŝado",
+            "Biciklado",
+            "Remado",
+            "Elipsa maŝino",
+            "Naĝado",
+            "Alia",
+        ],
+        how_long: "Minutoj",
+        how_far: "Kilometroj, se vi scias",
+        km: "{} km",
+        rough: "malbona tago",
     },
 };

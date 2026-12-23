@@ -1,20 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.518551
-+ Revised: 	2026/12/23 15:31:25.191763
++ Revised: 	2026/12/23 16:27:03.691665
 */
 
 //! Before the first set ever of an exercise: whether the person knows the weight they lift, and what it is.
 
 use crate::quit::Quit;
 use dioxus::prelude::*;
-use kartres_i18n::{fill, kilos};
+use kartres_i18n::{MOST_G, fill, grams, kilos};
 use kartres_ui_shared::words::exercise_name;
 use kartres_ui_shared::{App, Rule};
 use kartres_workout::Upcoming;
-
-/// The heaviest load that is taken as meant, in grams.
-const MOST_G: u32 = 500_000;
 
 /// Asks, and answers with the load in grams, or with `None` to find it set by set.
 #[component]
@@ -81,29 +78,5 @@ fn Weight(plan: Upcoming, on_load: EventHandler<u32>, on_back: EventHandler) -> 
             button { r#type: "submit", form: "usual", class: "act", disabled: load_g.is_none(), {words.done} }
             button { r#type: "button", class: "act alt", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
         }
-    }
-}
-
-/// The grams in a weight typed in kilos, with a comma or a point; `None` when it isn't one that can be lifted.
-fn grams(typed: &str) -> Option<u32> {
-    let kilos: f64 = typed.trim().replace(',', ".").parse().ok()?;
-    let grams = (kilos * 1_000.0).round();
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "checked to be between one gram and the most"
-    )]
-    (1.0..=f64::from(MOST_G)).contains(&grams).then_some(grams as u32)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::grams;
-
-    #[test]
-    fn a_weight_is_read_as_people_type_it() {
-        assert_eq!((grams("62.5"), grams(" 62,5 ")), (Some(62_500), Some(62_500)));
-        let refused = ["", "0", "-5", "abc", "NaN", "inf", "1e9"];
-        assert!(refused.iter().all(|text| grams(text).is_none()));
     }
 }

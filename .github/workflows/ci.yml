@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:37.761518
-#+ Revised: 	2026/12/23 07:49:37.761518
+#+ Revised: 	2026/12/23 16:27:02.564879
 # ------------------------------------------------------------------------------
 
 name: ci
@@ -28,7 +28,7 @@ jobs:
       - run: bash packaging/ci.sh rust
 
   web:
-    runs-on: windows-latest  # has Edge, which the flow test drives
+    runs-on: windows-latest
     defaults:
       run:
         shell: bash

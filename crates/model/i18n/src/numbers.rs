@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.811277
-+ Revised: 	2026/12/23 07:49:39.811277
++ Revised: 	2026/12/23 16:27:03.079109
 */
 
 //! Numbers as each language writes them.
@@ -35,4 +35,21 @@ pub fn percent(lang: Lang, basis_points: i64) -> String {
 #[must_use]
 pub fn clock(seconds: u32) -> String {
     format!("{}:{:02}", seconds / 60, seconds % 60)
+}
+
+/// The heaviest weight that is taken as meant, in grams.
+pub const MOST_G: u32 = 500_000;
+
+/// The grams in a weight typed in kilos, with a comma or a point; `None` when it isn't one up to
+/// [`MOST_G`].
+#[must_use]
+pub fn grams(typed: &str) -> Option<u32> {
+    let kilos: f64 = typed.trim().replace(',', ".").parse().ok()?;
+    let grams = (kilos * 1_000.0).round();
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "checked to be between one gram and the most"
+    )]
+    (1.0..=f64::from(MOST_G)).contains(&grams).then_some(grams as u32)
 }

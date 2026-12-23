@@ -1,0 +1,27 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 16:27:04.258528
+#+ Revised: 	2026/12/23 16:27:04.258528
+# ------------------------------------------------------------------------------
+
+# What was done: sessions, strength, levels, body weight and cardio
+[package]
+name = "kartres-ui-history"
+description = "What was done: sessions, strength, levels, body weight and cardio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+kartres-clock.workspace = true
+kartres-i18n.workspace = true
+kartres-training.workspace = true
+kartres-ui-shared.workspace = true
+kartres-workout.workspace = true
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks"] }
+
+[lints]
+workspace = true

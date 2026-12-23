@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.029982
-+ Revised: 	2026/12/23 13:14:38.277183
++ Revised: 	2026/12/23 16:27:03.284740
 */
 
 //! The texts and the numbers in every language.
 
-use kartres_i18n::{Lang, clock, fill, kilos, percent};
+use kartres_i18n::{Lang, clock, fill, grams, kilos, percent};
 
 /// The texts with values, with how many each takes.
 fn templates(lang: Lang) -> [(&'static str, usize); 30] {
@@ -79,4 +79,11 @@ fn numbers_follow_the_language() {
 fn values_fill_their_places_in_order() {
     assert_eq!(fill("{} kg × {}", &["60", "8"]), "60 kg × 8");
     assert_eq!(fill("Begin", &[]), "Begin");
+}
+
+#[test]
+fn a_weight_is_read_as_people_type_it() {
+    assert_eq!((grams("62.5"), grams(" 62,5 ")), (Some(62_500), Some(62_500)));
+    let refused = ["", "0", "-5", "abc", "NaN", "inf", "1e9"];
+    assert!(refused.iter().all(|text| grams(text).is_none()));
 }

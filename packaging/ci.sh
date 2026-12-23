@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:44.644817
-#+ Revised: 	2026/12/23 08:00:47.500476
+#+ Revised: 	2026/12/23 16:27:03.872310
 # ------------------------------------------------------------------------------
 
 # Every check CI runs, runnable on this PC: `bash packaging/ci.sh` for all, or one part: rust, web.
@@ -19,6 +19,8 @@ rust() {
 
 web() {
   (cd crates/app/kartres && dx build --platform web)
+  # Playwright's own browser: starting the installed Edge from a script crashes Windows 10
+  uv run --no-project --with playwright playwright install --only-shell chromium
   uv run --no-project --with playwright python -I tests/web/flow.py target/dx/kartres/debug/web/public "$@"
 }
 

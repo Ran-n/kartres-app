@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/23 15:30:46.796633
++ Revised: 	2026/12/23 16:27:02.699254
 -->
 
 <div align="center">
@@ -18,7 +18,7 @@ mascot does too.
 </div>
 
 > [!NOTE]
-> Early development. Accounts, onboarding, plans and the workout work. There are no releases or history yet. See the [changelog](CHANGELOG.md).
+> Early development. Accounts, onboarding, plans, the workout and the history work. There are no releases yet. See the [changelog](CHANGELOG.md).
 
 ---
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/23 15:31:26.161195
++ Revised: 	2026/12/23 16:27:03.782672
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
@@ -9,6 +9,7 @@
 use dioxus::prelude::*;
 use kartres_remote::Remote;
 use kartres_ui_account::{Code, Manage, Welcome};
+use kartres_ui_history::History;
 use kartres_ui_mascot::Mascot;
 use kartres_ui_onboarding::{Onboarding, Waking, Week};
 use kartres_ui_settings::Settings;
@@ -29,6 +30,8 @@ enum Screen {
     Session,
     End,
     Settings,
+    History,
+    Replay,
 }
 
 /// The whole app.
@@ -37,7 +40,7 @@ pub fn Shell() -> Element {
     let app = App::provide();
     let mut screen = use_signal(|| first_screen(app));
     // the mascot has the whole screen, which is dark in every theme
-    let staged = use_memo(move || matches!(screen(), Screen::End | Screen::Waking));
+    let staged = use_memo(move || matches!(screen(), Screen::End | Screen::Replay | Screen::Waking));
     use_ticker(app);
     use_bars(staged.into());
     let mut session = use_signal(String::new);
@@ -87,9 +90,11 @@ pub fn Shell() -> Element {
                 Screen::Onboarding => rsx! { Onboarding { on_done: planned, on_back: leave } },
                 Screen::Waking => rsx! { Waking { on_done: move |()| screen.set(Screen::Week) } },
                 Screen::Week => rsx! { Week { on_begin: move |()| { kartres_ui_mascot::wake(); begin(Condition::Usual) }, on_later: move |()| screen.set(Screen::Today) } },
-                Screen::Today => rsx! { Today { on_begin: begin, on_settings: move |()| screen.set(Screen::Settings) } },
+                Screen::Today => rsx! { Today { on_begin: begin, history: move |()| screen.set(Screen::History), settings: move |()| screen.set(Screen::Settings) } },
                 Screen::Session => rsx! { Session { id: session, on_end: finished } },
                 Screen::End => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::Today) } },
+                Screen::History => rsx! { History { on_back: move |()| screen.set(Screen::Today), on_play: move |id| { kartres_ui_mascot::wake(); session.set(id); screen.set(Screen::Replay) } } },
+                Screen::Replay => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::History) } },
                 Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), on_replan: move |()| screen.set(Screen::Onboarding), on_account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
             }
         }

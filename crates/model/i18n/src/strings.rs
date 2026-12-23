@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.956890
-+ Revised: 	2026/12/23 15:30:50.949423
++ Revised: 	2026/12/23 16:27:03.246022
 */
 
 //! One language's texts.
 
-use crate::{Accounts, Questions};
+use crate::{Accounts, HistoryWords, Questions};
 
 /// Every text, by where it shows. `{}` marks a value.
 #[derive(Debug)]
@@ -17,6 +17,8 @@ pub struct Strings {
     pub months: [&'static str; 12],
     /// A date: weekday, day, month.
     pub date: &'static str,
+    /// A date in a list: day, month.
+    pub short_date: &'static str,
     /// The level: its number.
     pub level: &'static str,
     /// The word on the mascot's plaque.
@@ -185,4 +187,6 @@ pub struct Strings {
     pub questions: Questions,
     /// The account: making one, getting in, and what can be done with it.
     pub accounts: Accounts,
+    /// What was done: sessions, strength, levels, body weight and cardio.
+    pub history: HistoryWords,
 }

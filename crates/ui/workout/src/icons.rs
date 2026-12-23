@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.758040
-+ Revised: 	2026/12/23 07:49:43.758040
++ Revised: 	2026/12/23 16:27:03.613154
 */
 
 //! The drawings of the workout screens.
@@ -28,6 +28,16 @@ pub fn Gear() -> Element {
             circle { cx: "12", cy: "12", r: "3.4" }
             circle { cx: "12", cy: "12", r: "7" }
             path { d: "M12 5V2.5M12 21.5V19M5 12H2.5M21.5 12H19M7 7 5.3 5.3M18.7 18.7 17 17M17 7l1.7-1.7M5.3 18.7 7 17" }
+        }
+    }
+}
+
+/// The climbing line that opens the history.
+#[component]
+pub fn Trace() -> Element {
+    rsx! {
+        svg { view_box: "0 0 24 24", "aria-hidden": "true", fill: "none", stroke: "currentColor", stroke_width: "1.6", stroke_linecap: "round", stroke_linejoin: "round",
+            path { d: "M4 3.5v16.5h16.5M7.5 15.5l4-5 3 2.5 5-7" }
         }
     }
 }

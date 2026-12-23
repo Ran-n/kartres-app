@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.240283
-+ Revised: 	2026/12/23 15:30:48.272936
++ Revised: 	2026/12/23 16:27:02.862417
 */
 
 //! English.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -22,6 +22,7 @@ pub const STRINGS: Strings = Strings {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ],
     date: "{} {} {}",
+    short_date: "{} {}",
     level: "Level {}",
     level_word: "LEVEL",
     todays_trial: "Today’s trial",
@@ -245,5 +246,40 @@ pub const STRINGS: Strings = Strings {
         delete: "Delete account",
         delete_hint: "Everything is deleted from the server and from this device, at once and for good. A paid subscription ends too.",
         cancel: "Cancel",
+    },
+    history: HistoryWords {
+        title: "Your history",
+        sessions: "Sessions",
+        strength: "Strength",
+        levels: "Levels",
+        weight: "Body weight",
+        cardio: "Cardio",
+        empty: "Nothing here yet",
+        more: "Show older ones",
+        minutes: "{} min",
+        remove: "Remove",
+        remove_sure: "Tap again to remove it",
+        one_rep: "About {} kg for one rep",
+        best_set: "{} reps in your best set",
+        level_up: "You reached level {}",
+        level_down: "Back to level {}",
+        no_levels: "Your first level comes when the main lift of every training day has adapted.",
+        replay: "See it again",
+        weigh: "Today’s weight",
+        save: "Save",
+        activity: "What did you do?",
+        activities: [
+            "Running",
+            "Walking",
+            "Cycling",
+            "Rowing",
+            "Elliptical",
+            "Swimming",
+            "Other",
+        ],
+        how_long: "Minutes",
+        how_far: "Kilometres, if you know",
+        km: "{} km",
+        rough: "rough day",
     },
 };

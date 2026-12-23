@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.554052
-+ Revised: 	2026/12/23 15:30:50.134882
++ Revised: 	2026/12/23 16:27:03.002242
 */
 
 //! Galician.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo"],
@@ -14,6 +14,7 @@ pub const STRINGS: Strings = Strings {
         "xan", "feb", "mar", "abr", "maio", "xuño", "xullo", "ago", "set", "out", "nov", "dec",
     ],
     date: "{}, {} {}",
+    short_date: "{} {}",
     level: "Nivel {}",
     level_word: "NIVEL",
     todays_trial: "A proba de hoxe",
@@ -237,5 +238,32 @@ pub const STRINGS: Strings = Strings {
         delete: "Borrar a conta",
         delete_hint: "Bórrase todo do servidor e deste aparello, no momento e para sempre. A subscrición de pago tamén remata.",
         cancel: "Cancelar",
+    },
+    history: HistoryWords {
+        title: "O teu historial",
+        sessions: "Sesións",
+        strength: "Forza",
+        levels: "Niveis",
+        weight: "Peso corporal",
+        cardio: "Cardio",
+        empty: "Aquí aínda non hai nada",
+        more: "Amosar as anteriores",
+        minutes: "{} min",
+        remove: "Quitar",
+        remove_sure: "Toca outra vez para quitalo",
+        one_rep: "Uns {} kg nunha repetición",
+        best_set: "{} repeticións na mellor serie",
+        level_up: "Chegaches ao nivel {}",
+        level_down: "De volta no nivel {}",
+        no_levels: "O primeiro nivel chega cando o exercicio principal de cada día de adestramento se adapta.",
+        replay: "Velo outra vez",
+        weigh: "Peso de hoxe",
+        save: "Gardar",
+        activity: "Que fixeches?",
+        activities: ["Correr", "Camiñar", "Bicicleta", "Remo", "Elíptica", "Nadar", "Outro"],
+        how_long: "Minutos",
+        how_far: "Quilómetros, se o sabes",
+        km: "{} km",
+        rough: "día malo",
     },
 };

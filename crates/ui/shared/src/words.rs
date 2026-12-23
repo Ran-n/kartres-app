@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.352731
-+ Revised: 	2026/12/23 15:31:22.304181
++ Revised: 	2026/12/23 16:27:03.520630
 */
 
 //! The names of days, exercises, feels and sore parts, and the lines built from them.
 
 use kartres_i18n::{Lang, Strings, fill, kilos};
-use kartres_training::{Feel, SetRecord};
-use kartres_workout::{Area, Day, Exercise, Training};
+use kartres_training::{Feel, Move, SetRecord};
+use kartres_workout::{Activity, Area, Day, Exercise, Training};
 
 /// A training day; the person's own by the name they gave it.
 #[must_use]
@@ -40,6 +40,31 @@ pub fn exercise_name(words: &Strings, training: &Training, exercise: Exercise) -
 #[must_use]
 pub fn feel_name(words: &Strings, feel: Feel) -> &'static str {
     words.feels[feel as usize]
+}
+
+/// What the mascot did.
+#[must_use]
+pub fn move_name(words: &Strings, movement: Move) -> &'static str {
+    match movement {
+        Move::Charged => words.charged,
+        Move::Adapted => words.adapted,
+        Move::Held => words.held,
+        Move::Slipped => words.slipped,
+        Move::Regressed => words.regressed,
+    }
+}
+
+/// A day of the past, short: `12 Dec`, with its year when it isn't this one.
+#[must_use]
+pub fn short_date(lang: Lang, at: i64) -> String {
+    let words = lang.strings();
+    let (day, month, year) = kartres_clock::day_of(at);
+    let short = fill(words.short_date, &[&day.to_string(), words.months[month - 1]]);
+    if year == kartres_clock::day_of(kartres_clock::now_unix()).2 {
+        short
+    } else {
+        format!("{short} {year}")
+    }
 }
 
 /// A part of the body that hurts.
@@ -76,4 +101,5 @@ const _: () = {
     let texts = Lang::En.strings();
     assert!(texts.days.len() == Day::ALL.len() && texts.exercises.len() == Exercise::ALL.len());
     assert!(texts.questions.areas.len() == Area::ALL.len());
+    assert!(texts.history.activities.len() == Activity::ALL.len());
 };

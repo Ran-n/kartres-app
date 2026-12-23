@@ -2,9 +2,9 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 15:31:29.643782
+Revised: 2026/12/23 16:27:03.983960
 
-Make an account, answer onboarding and train a whole session in the real web build, in headless Edge, and check what a
+Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check what a
 person would see. The account server is a stand-in (`account_server.py`).
 
 Usage: uv run --with playwright python -I tests/web/flow.py <built public folder> [--shots DIR]
@@ -27,9 +27,12 @@ from playwright.sync_api import Browser, ConsoleMessage, Page, expect, sync_play
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from account_server import serve_accounts  # noqa: E402  (`python -I` leaves this folder out)
+# `python -I` leaves this folder out
+from account_server import Accounts, serve_accounts  # noqa: E402
+from veteran import veteran  # noqa: E402
 
 PASSWORD = "correct horse battery"
+SETTINGS = re.compile("^(Settings|Axustes|Ajustes|Definições|Réglages|Einstellungen|Agordoj)$")
 WAITING = "() => Object.keys(localStorage).some(k => k.startsWith('kartres-outbox-'))"
 SIZES = {"small": (360, 640), "large": (412, 915)}
 LANGS = ["Galego", "English", "Español", "Português", "Français", "Deutsch", "Esperanto"]
@@ -123,7 +126,7 @@ def second_device(walk: Walk, page: Page) -> None:
     page.get_by_label("Password").fill(PASSWORD)
     other.tap("Sign in")
     expect(page.get_by_role("heading", name="Pull day")).to_be_visible(timeout=20_000)
-    page.locator(".icon").click()
+    page.get_by_role("button", name=SETTINGS).click()
     page.get_by_role("button", name="Account").click()
     expect(page.get_by_text("Everything is saved")).to_be_visible()
     page.get_by_role("button", name="Devices 2").click()
@@ -135,6 +138,46 @@ def second_device(walk: Walk, page: Page) -> None:
     left = page.evaluate("Object.keys(localStorage).filter(k => /record|outbox|account/.test(k))")
     if left:
         walk.failures.append(f"{walk.name}: signing out left {left}")
+
+
+def history(walk: Walk, page: Page) -> None:
+    """Sign in to an account with months behind it, and look at all of them."""
+    old = Walk(page, walk.name, walk.shots)
+    old.failures = walk.failures
+    old.tap("I have an account")
+    page.get_by_label("Username").fill(f"veteran-{walk.name}")
+    page.get_by_label("Password").fill(PASSWORD)
+    old.tap("Sign in")
+    page.get_by_role("button", name="Your history").click(timeout=20_000)
+    old.look("history")
+    for name, screen in (("Sessions 40", "sessions"), ("Strength", "strength"), ("Levels Level", "levels")):
+        page.get_by_role("button", name=name).click()
+        if screen == "sessions":
+            page.locator(".line").first.click()
+            expect(page.get_by_text("rough day")).to_be_visible()
+        old.look(f"history-{screen}", scrolls=True)
+        if screen != "levels":
+            page.locator("[data-back]").click()
+    page.get_by_role("button", name="See it again").first.click()
+    expect(page.frame_locator("#mascot").locator(".note")).to_be_visible(timeout=15_000)
+    page.wait_for_timeout(2_000)
+    page.locator(".leave").click()
+    page.get_by_role("button", name="Body weight").click()
+    page.get_by_role("textbox").fill("78,3")
+    old.tap("Save")
+    expect(page.get_by_text("78.3 kg").first).to_be_visible()
+    page.locator(".chart rect").nth(2).hover()
+    old.look("history-weight", scrolls=True)
+    page.get_by_role("button", name="Remove", exact=True).first.click()
+    old.tap("Tap again to remove it")
+    expect(page.get_by_text("78.3 kg")).to_have_count(0)
+    page.locator("[data-back]").click()
+    page.get_by_role("button", name="Cardio").click()
+    page.get_by_role("combobox").select_option("Rowing")
+    page.get_by_role("textbox").first.fill("20")
+    old.tap("Save")
+    expect(page.get_by_text("Rowing · 20 min")).to_be_visible()
+    old.look("history-cardio", scrolls=True)
 
 
 def without_connection(walk: Walk, page: Page) -> None:
@@ -183,7 +226,7 @@ def wake(walk: Walk) -> None:
 def body_only(walk: Walk) -> None:
     """Make the plan again with the body alone, and do a set of it."""
     page = walk.page
-    page.locator(".icon").click()
+    page.get_by_role("button", name=SETTINGS).click()
     page.get_by_role("button", name="Your plan").click()
     expect(page.get_by_role("button", name="Bigger muscles")).to_have_attribute("aria-pressed", "true")
     for answer in ("Being fit", "2 days a week", "Some months", "Just my body", "Knees", "Nothing hurts", "Triskele"):
@@ -264,7 +307,7 @@ def finish(page: Page) -> None:
 def languages(walk: Walk) -> None:
     """Show the main screens in every language and the settings in both themes."""
     page = walk.page
-    page.locator(".icon").click()
+    page.get_by_role("button", name=SETTINGS).click()
     walk.look("settings", scrolls=True)
     page.locator(".figures button").nth(1).click()
     for lang in LANGS:
@@ -283,7 +326,7 @@ def languages(walk: Walk) -> None:
         page.locator(".feels button").nth(2).click()
         walk.look(f"rest-{lang}")
         page.reload()
-        page.locator(".icon").click(timeout=20_000)
+        page.get_by_role("button", name=SETTINGS).click(timeout=20_000)
     asked(walk)
 
 
@@ -327,10 +370,10 @@ def account_in(walk: Walk) -> None:
     expect(page.get_by_role("button", name="Create an account")).to_be_visible()
 
 
-def run(urls: tuple[str, str], shots: Path | None) -> list[str]:
+def run(urls: tuple[str, str], accounts: Accounts, shots: Path | None) -> list[str]:
     """Walk both phones at the same time, night on one and day on the other."""
     with ThreadPoolExecutor() as pool:
-        walks = [pool.submit(walk_phone, urls, shots, name, scheme) for name, scheme in zip(SIZES, ("dark", "light"), strict=True)]
+        walks = [pool.submit(walk_phone, urls, accounts, shots, name, scheme) for name, scheme in zip(SIZES, ("dark", "light"), strict=True)]
         return [failure for walk in walks for failure in walk.result()]
 
 
@@ -344,10 +387,10 @@ def phone(browser: Browser, urls: tuple[str, str], name: str, scheme: str) -> Pa
     return page
 
 
-def walk_phone(urls: tuple[str, str], shots: Path | None, name: str, scheme: str) -> list[str]:
+def walk_phone(urls: tuple[str, str], accounts: Accounts, shots: Path | None, name: str, scheme: str) -> list[str]:
     """Walk one phone, in a browser of its own."""
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="msedge", args=["--mute-audio"])
+        browser = p.chromium.launch(args=["--mute-audio"])
         page = phone(browser, urls, name, scheme)
         walk = Walk(page, name, shots)
         page.on("pageerror", lambda e: walk.failures.append(f"{name}: {e}"))
@@ -360,6 +403,8 @@ def walk_phone(urls: tuple[str, str], shots: Path | None, name: str, scheme: str
         if kept < 10:
             walk.failures.append(f"{name}: only {kept} records kept")
         second_device(walk, phone(browser, urls, name, scheme))
+        veteran(accounts, f"walker-{name}", f"veteran-{name}", PASSWORD)
+        history(walk, phone(browser, urls, name, scheme))
         without_connection(walk, phone(browser, (urls[0], "http://127.0.0.1:9"), name, scheme))
         if name == "small":
             body_only(walk)
@@ -378,12 +423,12 @@ def main() -> None:
     if args.shots:
         args.shots.mkdir(parents=True, exist_ok=True)
     server, url = serve(args.build)
-    accounts, account_url = serve_accounts()
+    account_server, account_url, accounts = serve_accounts()
     try:
-        failures = run((url, account_url), args.shots)
+        failures = run((url, account_url), accounts, args.shots)
     finally:
         server.shutdown()
-        accounts.shutdown()
+        account_server.shutdown()
     lines = [re.sub(r"\s+", " ", f)[:300] for f in dict.fromkeys(failures)]
     if lines:
         raise SystemExit("\n".join(lines))

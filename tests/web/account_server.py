@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 15:32:38.319872
-Revised: 2026/12/23 15:32:38.319872
+Revised: 2026/12/23 16:27:03.944480
 
 A stand-in for the account server, for the web walk: accounts, records and settings, kept in memory.
 
@@ -177,9 +177,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
     do_GET = do_POST = do_PUT = do_DELETE = answer
 
 
-def serve_accounts() -> tuple[http.server.ThreadingHTTPServer, str]:
+def serve_accounts() -> tuple[http.server.ThreadingHTTPServer, str, Accounts]:
     """Serve accounts on a free port of this computer."""
-    handler = type("Handler", (Handler,), {"accounts": Accounts()})
+    accounts = Accounts()
+    handler = type("Handler", (Handler,), {"accounts": accounts})
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server, f"http://127.0.0.1:{server.server_port}"
+    return server, f"http://127.0.0.1:{server.server_port}", accounts

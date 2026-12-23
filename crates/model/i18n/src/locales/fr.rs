@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.489528
-+ Revised: 	2026/12/23 15:30:49.569736
++ Revised: 	2026/12/23 16:27:02.965343
 */
 
 //! French.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
@@ -14,6 +14,7 @@ pub const STRINGS: Strings = Strings {
         "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.",
     ],
     date: "{} {} {}",
+    short_date: "{} {}",
     level: "Niveau {}",
     level_word: "NIVEAU",
     todays_trial: "L’épreuve du jour",
@@ -242,5 +243,32 @@ pub const STRINGS: Strings = Strings {
         delete: "Supprimer le compte",
         delete_hint: "Tout est supprimé du serveur et de cet appareil, tout de suite et pour toujours. L’abonnement payant s’arrête aussi.",
         cancel: "Annuler",
+    },
+    history: HistoryWords {
+        title: "Ton historique",
+        sessions: "Séances",
+        strength: "Force",
+        levels: "Niveaux",
+        weight: "Poids du corps",
+        cardio: "Cardio",
+        empty: "Rien ici pour l’instant",
+        more: "Afficher les plus anciennes",
+        minutes: "{} min",
+        remove: "Retirer",
+        remove_sure: "Touche encore pour retirer",
+        one_rep: "Environ {} kg sur une répétition",
+        best_set: "{} répétitions dans la meilleure série",
+        level_up: "Tu as atteint le niveau {}",
+        level_down: "Retour au niveau {}",
+        no_levels: "Le premier niveau arrive quand l’exercice principal de chaque jour d’entraînement s’est adapté.",
+        replay: "Revoir",
+        weigh: "Poids du jour",
+        save: "Enregistrer",
+        activity: "Qu’as-tu fait ?",
+        activities: ["Course", "Marche", "Vélo", "Rameur", "Elliptique", "Natation", "Autre"],
+        how_long: "Minutes",
+        how_far: "Kilomètres, si tu sais",
+        km: "{} km",
+        rough: "mauvais jour",
     },
 };

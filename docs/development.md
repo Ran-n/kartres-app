@@ -1,13 +1,15 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 15:31:27.796820
++ Revised: 	2026/12/23 16:27:03.826026
 -->
 
 # Development
 
 Needs Rust (the version in `rust-toolchain.toml` installs itself), [`dx`](https://dioxuslabs.com/learn/0.7/) 0.7.10
-and, for the web test, [uv](https://docs.astral.sh/uv/) and Microsoft Edge.
+and, for the web test, [uv](https://docs.astral.sh/uv/) and Playwright's own Chromium
+(`uv run --no-project --with playwright playwright install --only-shell chromium`). Don't point the test at an installed Edge:
+on Windows 10, starting it from a script has crashed the whole PC.
 
 | To | Run |
 |---|---|
@@ -28,9 +30,10 @@ For Android, set `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`, then, in `crates/ap
 `dx build --platform android --target x86_64-linux-android` for an emulator, `aarch64-linux-android` for a phone.
 
 The web walk-through (`tests/web/flow.py`) makes an account with a stand-in server (`tests/web/account_server.py`),
-answers onboarding and trains a whole session in headless Edge, on a small
+answers onboarding and trains a whole session in headless Chromium, on a small
 phone at night and a large one by day, both at the same time. The small one also makes a new plan with the body alone.
-It then signs in on a second device, starts without a connection, and shows onboarding, the account and the main screens
+It then signs in on a second device, starts without a connection, looks at the history of an account with months of training (`veteran.py`), and shows
+onboarding, the account and the main screens
 in every language. It fails on anything that overflows, on any browser
 error, and when an open session is not found again after a reload.
 

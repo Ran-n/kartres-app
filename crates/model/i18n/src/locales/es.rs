@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.408172
-+ Revised: 	2026/12/23 15:30:49.046235
++ Revised: 	2026/12/23 16:27:02.930877
 */
 
 //! Spanish.
 
-use crate::{Accounts, Questions, Strings};
+use crate::{Accounts, HistoryWords, Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
@@ -14,6 +14,7 @@ pub const STRINGS: Strings = Strings {
         "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic",
     ],
     date: "{}, {} {}",
+    short_date: "{} {}",
     level: "Nivel {}",
     level_word: "NIVEL",
     todays_trial: "La prueba de hoy",
@@ -237,5 +238,32 @@ pub const STRINGS: Strings = Strings {
         delete: "Borrar la cuenta",
         delete_hint: "Se borra todo del servidor y de este dispositivo, al momento y para siempre. La suscripción de pago también termina.",
         cancel: "Cancelar",
+    },
+    history: HistoryWords {
+        title: "Tu historial",
+        sessions: "Sesiones",
+        strength: "Fuerza",
+        levels: "Niveles",
+        weight: "Peso corporal",
+        cardio: "Cardio",
+        empty: "Aquí aún no hay nada",
+        more: "Mostrar las anteriores",
+        minutes: "{} min",
+        remove: "Quitar",
+        remove_sure: "Toca otra vez para quitarlo",
+        one_rep: "Unos {} kg a una repetición",
+        best_set: "{} repeticiones en la mejor serie",
+        level_up: "Llegaste al nivel {}",
+        level_down: "De vuelta al nivel {}",
+        no_levels: "El primer nivel llega cuando el ejercicio principal de cada día de entrenamiento se adapta.",
+        replay: "Verlo otra vez",
+        weigh: "Peso de hoy",
+        save: "Guardar",
+        activity: "¿Qué hiciste?",
+        activities: ["Correr", "Caminar", "Bicicleta", "Remo", "Elíptica", "Nadar", "Otro"],
+        how_long: "Minutos",
+        how_far: "Kilómetros, si lo sabes",
+        km: "{} km",
+        rough: "día malo",
     },
 };

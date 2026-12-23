@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.952077
-+ Revised: 	2026/12/23 07:49:41.952077
++ Revised: 	2026/12/23 16:27:03.409142
 */
 
 //! The clock, the same on every target (on the web, the browser's).
 
-use jiff::{Timestamp, Zoned, civil::Weekday};
+use jiff::{Timestamp, Zoned, civil::Weekday, tz::TimeZone};
 
 /// Seconds since the Unix epoch.
 #[must_use]
@@ -23,5 +23,17 @@ pub fn today() -> (usize, u32, usize) {
         usize::try_from(weekday).unwrap_or(0),
         u32::try_from(date.day()).unwrap_or(1),
         usize::try_from(date.month()).unwrap_or(1),
+    )
+}
+
+/// The day `at` fell on where the person is: the day of the month, the month (1 to 12) and the year.
+#[must_use]
+pub fn day_of(at: i64) -> (u32, usize, i16) {
+    let moment = Timestamp::from_second(at).unwrap_or_default();
+    let date = moment.to_zoned(TimeZone::system()).date();
+    (
+        u32::try_from(date.day()).unwrap_or(1),
+        usize::try_from(date.month()).unwrap_or(1),
+        date.year(),
     )
 }

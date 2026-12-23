@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.267351
-+ Revised: 	2026/12/23 15:31:25.053012
++ Revised: 	2026/12/23 16:27:03.650385
 */
 
 //! Today: the day's trial, the cycle, and the first set with its gain on last time.
 
-use crate::icons::Gear;
+use crate::icons::{Gear, Trace};
 use dioxus::prelude::*;
 use kartres_i18n::{Lang, fill, kilos};
 use kartres_training::{SetRecord, time_off::comeback_percent};
@@ -15,9 +15,9 @@ use kartres_ui_shared::{App, Notches, Rule};
 use kartres_workout::{Condition, DayPlan, Live, Training, Upcoming};
 use std::cmp::Ordering;
 
-/// The screen the app opens on.
+/// The screen the app opens on, with the ways to the history and the settings.
 #[component]
-pub fn Today(on_begin: EventHandler<Condition>, on_settings: EventHandler) -> Element {
+pub fn Today(on_begin: EventHandler<Condition>, history: EventHandler, settings: EventHandler) -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
     let training = app.training();
@@ -36,7 +36,8 @@ pub fn Today(on_begin: EventHandler<Condition>, on_settings: EventHandler) -> El
                 span { {date_line(lang)} }
                 div { class: "side",
                     span { class: "plaque", {fill(words.level, &[&training.cycle.level.to_string()])} }
-                    button { r#type: "button", class: "icon", aria_label: words.settings, onclick: move |_| on_settings.call(()), Gear {} }
+                    button { r#type: "button", class: "icon", aria_label: words.history.title, onclick: move |_| history.call(()), Trace {} }
+                    button { r#type: "button", class: "icon", aria_label: words.settings, onclick: move |_| settings.call(()), Gear {} }
                 }
             }
             div {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 15:31:18.333086
++ Revised: 	2026/12/23 16:27:03.444225
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -137,3 +137,23 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .picks>button:not(.act){margin-bottom:-12px}
 .plain{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .said{padding:0 2px 14px}
+.field select{font-size:19px;min-height:52px;color:var(--ink);background:var(--panel);width:100%}
+.pair .field{flex:1;align-content:end}
+/* history */
+.reading{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.reading strong{font-size:20px;font-weight:600}
+.chart{width:100%;height:auto;flex:none;touch-action:pan-y}
+.chart text{font:12px Spectral,serif;font-variant-numeric:lining-nums tabular-nums;fill:var(--mute)}
+.chart .grid,.chart .hair{stroke:var(--line);stroke-width:1}
+.chart .hair{stroke:var(--edge)}
+.chart .trace{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .wash{fill:var(--acc);opacity:.1}
+.chart .dot{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.detail{display:grid;gap:10px;padding:0 2px 12px;justify-items:start}
+.detail dl{margin:0;display:grid;gap:8px}
+.detail dt{font-weight:600}
+.detail dd{margin:0;color:var(--mute)}
+.detail .quiet,.under{padding:0}
+.under{margin:-10px 0 8px 2px}
+.entries li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:48px}
+.icon+.icon{margin-left:-6px}
