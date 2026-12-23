@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.489528
-+ Revised: 	2026/12/23 16:42:56.336819
++ Revised: 	2026/12/23 18:23:59.117951
 */
 
 //! French.
 
-use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings, UpdateWords};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
@@ -337,5 +337,46 @@ pub const STRINGS: Strings = Strings {
         showings: ["Sur une plaque", "Dans la figure", "Bâtons de compte", "Traits d’ogham"],
         numerals: "Chiffres",
         numeral_kinds: ["1, 2, 3", "I, II, III"],
+    },
+    updates: UpdateWords {
+        title: "Mises à jour",
+        source: "Cette copie a été compilée depuis le code source. Mettez-la à jour avec git pull et recompilez.",
+        never: "Pas encore vérifié.",
+        checking: "Vérification…",
+        latest: "Kartres est à jour (vérifié à {}).",
+        available: "Kartres {} est disponible.",
+        no_build: "Kartres {} est sorti, mais pas encore pour ce système.",
+        skipped: "Kartres {} est disponible ; vous avez choisi de l’ignorer.",
+        failed: "Impossible de vérifier les mises à jour : {}.",
+        automatic: "Vérifier chaque jour",
+        check: "Vérifier maintenant",
+        unskip: "Ne plus ignorer {}",
+        update: "Mettre à jour et redémarrer",
+        update_phone: "Mettre à jour",
+        skip: "Ignorer cette version",
+        hide: "Masquer",
+        downloading: "Téléchargement de Kartres {}… {}",
+        installing: "Installation de Kartres {}…",
+        cancel: "Annuler",
+        waits: "Kartres {} est prêt. Il démarrera quand vous fermerez Kartres.",
+        restart: "Redémarrer maintenant",
+        handed: "Android vous demande de confirmer la mise à jour.",
+        allow: "Autorisez Kartres à installer des applications, puis appuyez de nouveau sur Mettre à jour.",
+        updated: "Mis à jour vers Kartres {}.",
+        bad_sum: "Le téléchargement de Kartres {} ne correspond pas à sa somme de contrôle : il n’a pas été installé.",
+        bad_sign: "Le téléchargement de Kartres {} n’est pas signé avec la clé de Kartres : il n’a pas été installé.",
+        no_download: "Impossible de télécharger Kartres {} : {}.",
+        no_place: "Impossible d’installer Kartres {} : {}",
+        stopped: "L’installateur de Kartres {} s’est arrêté avant la fin. Son journal : {}",
+        page: "Page de la version",
+        reasons: [
+            "c’était trop long",
+            "serveur introuvable",
+            "la connexion a échoué",
+            "la réponse n’a pas de sens",
+            "la connexion n’est pas sûre",
+            "le serveur a répondu {}",
+            "le fichier n’a pas pu être enregistré",
+        ],
     },
 };

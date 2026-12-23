@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.240283
-+ Revised: 	2026/12/23 16:42:56.063751
++ Revised: 	2026/12/23 18:23:51.635495
 */
 
 //! English.
 
-use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings, UpdateWords};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -348,5 +348,46 @@ pub const STRINGS: Strings = Strings {
         showings: ["On a plaque", "Inside the figure", "Tally marks", "Ogham strokes"],
         numerals: "Numerals",
         numeral_kinds: ["1, 2, 3", "I, II, III"],
+    },
+    updates: UpdateWords {
+        title: "Updates",
+        source: "This copy was built from source. Update it with git pull and a new build.",
+        never: "Not checked yet.",
+        checking: "Checking…",
+        latest: "Kartres is up to date (checked at {}).",
+        available: "Kartres {} is available.",
+        no_build: "Kartres {} is out, but has no build for this system yet.",
+        skipped: "Kartres {} is available; you chose to skip it.",
+        failed: "Couldn’t check for updates: {}.",
+        automatic: "Check every day",
+        check: "Check now",
+        unskip: "Stop skipping {}",
+        update: "Update and restart",
+        update_phone: "Update",
+        skip: "Skip this version",
+        hide: "Hide",
+        downloading: "Downloading Kartres {}… {}",
+        installing: "Installing Kartres {}…",
+        cancel: "Cancel",
+        waits: "Kartres {} is ready. It starts when you close Kartres.",
+        restart: "Restart now",
+        handed: "Android asks you to confirm the update.",
+        allow: "Allow Kartres to install apps, then press Update again.",
+        updated: "Updated to Kartres {}.",
+        bad_sum: "The download of Kartres {} didn’t match its checksum, so it wasn’t installed.",
+        bad_sign: "The download of Kartres {} isn’t signed with Kartres’s release key, so it wasn’t installed.",
+        no_download: "Kartres {} couldn’t be downloaded: {}.",
+        no_place: "Kartres {} couldn’t be installed: {}",
+        stopped: "The installer of Kartres {} stopped before it finished. Its log: {}",
+        page: "Release page",
+        reasons: [
+            "it took too long",
+            "the server couldn’t be found",
+            "the connection failed",
+            "the answer made no sense",
+            "the connection isn’t secure",
+            "the server answered {}",
+            "the file couldn’t be saved",
+        ],
     },
 };

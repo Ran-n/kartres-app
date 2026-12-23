@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/23 16:42:56.022426
++ Revised: 	2026/12/23 18:23:47.693038
 */
 
 //! German.
 
-use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings, UpdateWords};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -348,5 +348,46 @@ pub const STRINGS: Strings = Strings {
         showings: ["Auf einer Plakette", "In der Figur", "Strichliste", "Ogham-Striche"],
         numerals: "Ziffern",
         numeral_kinds: ["1, 2, 3", "I, II, III"],
+    },
+    updates: UpdateWords {
+        title: "Aktualisierungen",
+        source: "Diese Kopie wurde aus dem Quellcode gebaut. Aktualisiere sie mit git pull und baue sie neu.",
+        never: "Noch nicht geprüft.",
+        checking: "Wird geprüft…",
+        latest: "Kartres ist aktuell (geprüft um {}).",
+        available: "Kartres {} ist verfügbar.",
+        no_build: "Kartres {} ist da, aber noch nicht für dieses System.",
+        skipped: "Kartres {} ist verfügbar; du hast es übersprungen.",
+        failed: "Die Suche nach Aktualisierungen ist fehlgeschlagen: {}.",
+        automatic: "Jeden Tag prüfen",
+        check: "Jetzt prüfen",
+        unskip: "{} nicht mehr überspringen",
+        update: "Aktualisieren und neu starten",
+        update_phone: "Aktualisieren",
+        skip: "Diese Version überspringen",
+        hide: "Ausblenden",
+        downloading: "Kartres {} wird heruntergeladen… {}",
+        installing: "Kartres {} wird installiert…",
+        cancel: "Abbrechen",
+        waits: "Kartres {} ist bereit. Es startet, wenn du Kartres schließt.",
+        restart: "Jetzt neu starten",
+        handed: "Android bittet dich, die Aktualisierung zu bestätigen.",
+        allow: "Erlaube Kartres, Apps zu installieren, und tippe erneut auf Aktualisieren.",
+        updated: "Auf Kartres {} aktualisiert.",
+        bad_sum: "Der Download von Kartres {} passt nicht zu seiner Prüfsumme und wurde nicht installiert.",
+        bad_sign: "Der Download von Kartres {} ist nicht mit dem Schlüssel von Kartres signiert und wurde nicht installiert.",
+        no_download: "Kartres {} konnte nicht heruntergeladen werden: {}.",
+        no_place: "Kartres {} konnte nicht installiert werden: {}",
+        stopped: "Das Installationsprogramm von Kartres {} brach vorzeitig ab. Sein Protokoll: {}",
+        page: "Seite der Version",
+        reasons: [
+            "es dauerte zu lange",
+            "der Server wurde nicht gefunden",
+            "die Verbindung ist fehlgeschlagen",
+            "die Antwort ergab keinen Sinn",
+            "die Verbindung ist nicht sicher",
+            "der Server antwortete {}",
+            "die Datei konnte nicht gespeichert werden",
+        ],
     },
 };

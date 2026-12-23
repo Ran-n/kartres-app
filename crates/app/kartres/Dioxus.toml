@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.608370
-#+ Revised: 	2026/12/23 12:48:12.212206
+#+ Revised: 	2026/12/23 18:23:41.878550
 # ------------------------------------------------------------------------------
 
 [application]
@@ -17,6 +17,8 @@ identifier = "com.breren.kartres"
 publisher = "Breren"
 short_description = "The gym app that adapts as you do"
 copyright = "Ran#"
+# the program's icon on Windows, and its window's; Android's goes in through packaging/android/build.py
+icon = ["../../../packaging/icons/kartres.ico"]
 
 [android]
 identifier = "com.breren.kartres"

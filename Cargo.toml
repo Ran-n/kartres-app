@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.203440
-#+ Revised: 	2026/12/23 16:42:55.936993
+#+ Revised: 	2026/12/23 18:23:29.543937
 # ------------------------------------------------------------------------------
 
 # Kartres: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -22,6 +22,10 @@ kartres-training = { path = "crates/model/training" }
 kartres-workout = { path = "crates/model/workout" }
 kartres-i18n = { path = "crates/model/i18n" }
 kartres-android = { path = "crates/platform/android" }
+kartres-desktop = { path = "crates/platform/desktop" }
+kartres-network = { path = "crates/platform/network" }
+kartres-updater = { path = "crates/platform/updater" }
+kartres-test-forge = { path = "crates/tools/test-forge" }
 kartres-clock = { path = "crates/platform/clock" }
 kartres-paths = { path = "crates/platform/paths" }
 kartres-remote = { path = "crates/platform/remote" }
@@ -32,6 +36,7 @@ kartres-ui-history = { path = "crates/ui/history" }
 kartres-ui-mascot = { path = "crates/ui/mascot" }
 kartres-ui-pro = { path = "crates/ui/pro" }
 kartres-ui-shop = { path = "crates/ui/shop" }
+kartres-ui-updates = { path = "crates/ui/updates" }
 kartres-ui-workout = { path = "crates/ui/workout" }
 kartres-ui-onboarding = { path = "crates/ui/onboarding" }
 kartres-ui-settings = { path = "crates/ui/settings" }
@@ -39,6 +44,7 @@ kartres-ui-workspace = { path = "crates/ui/workspace" }
 dioxus = { version = "=0.7.10" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+semver = { version = "1", features = ["serde"] }
 thiserror = "2"
 tracing = "0.1"
 jni = "0.21"

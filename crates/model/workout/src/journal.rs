@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:59:43.531357
-+ Revised: 	2026/12/23 14:59:43.531357
++ Revised: 	2026/12/23 18:24:03.612810
 */
 
 //! The records a device holds and the state they add up to, kept in step.
@@ -38,6 +38,12 @@ impl Journal {
     #[must_use]
     pub fn records(&self) -> &[Record] {
         &self.records
+    }
+
+    /// Whether a newer version of the app wrote some of them: this one keeps those and can't show them.
+    #[must_use]
+    pub fn newer(&self) -> bool {
+        self.records.iter().any(|r| matches!(r.event, Event::Newer(_)))
     }
 
     /// The ones of `records` that aren't here.

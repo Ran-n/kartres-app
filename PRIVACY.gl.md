@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:33.378822
-+ Revised: 	2026/12/23 15:31:33.378822
++ Revised: 	2026/12/23 18:23:32.601654
 -->
 
 # Que garda Kartres de ti
@@ -39,9 +39,16 @@ En Axustes › Conta:
 
 - **Descargar os meus datos** dáche todo o que ten o servidor, nun ficheiro.
 - **Borrar a conta** bórrao todo do servidor e do aparello no momento, e remata a subscrición de pago. As copias de
-  seguridade cifradas do servidor consérvano 30 días máis como moito.
+  seguridade de cada noite, que só pode ler o propio servizo, consérvano 14 días máis como moito.
 
-Sen conta, nada sae do teu aparello.
+Sen conta, nada do que escribes sae do teu aparello.
+
+## Actualizacións
+
+Unha vez ao día, as aplicacións de Windows e Android pregúntanlles a GitHub e a GitLab cal é a última versión, e só
+baixan unha nova cando ti o dis. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non se manda nada. Podes
+apagar a comprobación diaria en Axustes › Actualizacións. Unha copia que compilases ti non pregunta nunca, e a aplicación
+web tampouco.
 
 ## Dúbidas
 

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 16:42:57.129356
++ Revised: 	2026/12/23 18:24:18.535220
 -->
 
 # Design decisions
@@ -134,3 +134,22 @@ With no load to add, reps carry the progress. Every three reps won count as once
 load climbing through eight, nine and ten; waiting for the top of a wide range made some cycles take twice as long.
 For the estimate of strength the body counts as a fixed 60 kg: results are only compared with the same exercise, so
 the figure changes nothing.
+
+## The updater
+
+- **It asks GitHub and GitLab together**, so one of them being down or blocked doesn't leave anybody on an old version.
+- **A file is put in place only if** its signature, by a key built into the app, covers its version, its name and its
+  checksum. A forge taken over can hold an update back, but can't make one.
+- **A copy put in place by the installer runs the next installer; a portable one swaps its own file.** Android's own
+  installer takes the package, and asks the person.
+- **The installer is per user only.** One for all users would need an administrator at every update.
+- **It never interrupts a set.** Its message stays off the workout and the mascot's screens, and an update made in the
+  middle of a session waits until the app closes.
+- **Only a release updates itself.** A build is told which file it is (`KARTRES_RELEASE_TARGET`); one without that is
+  somebody's own build, and replacing it would undo their work.
+- **An older app that meets records of a newer one** checks at once: only an update can show what the other device wrote.
+
+## The web release
+
+The site keeps itself in the browser (`packaging/web/sw.js`) and opens without a connection. It needs an address of its
+own: whatever a page keeps is shared by every path of one address, and this one keeps the key that signs in.

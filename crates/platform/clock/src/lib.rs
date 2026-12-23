@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.952077
-+ Revised: 	2026/12/23 16:27:03.409142
++ Revised: 	2026/12/23 18:24:05.232328
 */
 
 //! The clock, the same on every target (on the web, the browser's).
@@ -36,6 +36,14 @@ pub fn day_of(at: i64) -> (u32, usize, i16) {
         usize::try_from(date.month()).unwrap_or(1),
         date.year(),
     )
+}
+
+/// The time of day at `at` where the person is, as `14:02`.
+#[must_use]
+pub fn time_of(at: i64) -> String {
+    let moment = Timestamp::from_second(at).unwrap_or_default();
+    let time = moment.to_zoned(TimeZone::system()).time();
+    format!("{:02}:{:02}", time.hour(), time.minute())
 }
 
 /// The moment an RFC 3339 time names, in Unix seconds; `None` when it isn't one.

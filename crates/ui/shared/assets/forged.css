@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 16:42:56.783658
++ Revised: 	2026/12/23 18:24:08.915242
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -181,3 +181,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .example{font:inherit;color:var(--ink);margin:0;padding-left:14px;border-left:2px solid var(--bronze);white-space:pre-wrap}
 .reserve{margin-left:auto;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}
 p.reserve{margin:0;text-align:right}
+/* the updater's message, under the screen */
+.news{flex:none;width:100%;max-width:520px;margin:0 auto;display:grid;gap:8px;background:var(--panel);border-top:2px solid var(--bronze);padding:14px 20px max(12px,calc(var(--bar-bottom,env(safe-area-inset-bottom)) + 8px))}
+.news p{margin:0;overflow-wrap:anywhere}
+.news .act{min-height:48px;font-size:20px}
+.news .pair{justify-content:space-between}

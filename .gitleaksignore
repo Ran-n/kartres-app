@@ -1,0 +1,9 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:29:49.860494
+#+ Revised: 	2026/12/23 18:29:49.860494
+# ------------------------------------------------------------------------------
+
+# The two PUBLIC release keys: published on purpose, so anyone can check a download.
+crates/platform/updater/src/signature/keys.rs:generic-api-key:18
+crates/platform/updater/src/signature/keys.rs:generic-api-key:20

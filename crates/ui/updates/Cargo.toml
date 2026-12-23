@@ -1,0 +1,39 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:22:42.045964
+#+ Revised: 	2026/12/23 18:22:42.045964
+# ------------------------------------------------------------------------------
+
+# The in-app updater's screens: the check, the message with the new version, and its line in Settings
+[package]
+name = "kartres-ui-updates"
+description = "The in-app updater's screens: the check, the message with the new version, and its line in Settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+kartres-ui-shared.workspace = true
+dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+futures-channel = "0.3"
+futures-util = { version = "0.3", default-features = false }
+kartres-clock.workspace = true
+kartres-i18n.workspace = true
+kartres-network.workspace = true
+kartres-paths.workspace = true
+kartres-updater.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

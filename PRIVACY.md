@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:37.253405
-+ Revised: 	2026/12/23 15:31:37.253405
++ Revised: 	2026/12/23 18:23:35.885337
 -->
 
 # What Kartres keeps about you
@@ -38,10 +38,16 @@ removes the training and the key.
 In Settings › Account:
 
 - **Download my data** gives you everything the server holds, as a file.
-- **Delete account** deletes all of it from the server and the device at once, and ends a paid subscription. Encrypted
-  backups of the server keep it up to 30 days more.
+- **Delete account** deletes all of it from the server and the device at once, and ends a paid subscription. The server's
+  nightly backups, which only the service itself can read, keep it up to 14 days more.
 
-Without an account, nothing leaves your device.
+Without an account, nothing you write leaves your device.
+
+## Updates
+
+Once a day, the Windows and Android apps ask GitHub and GitLab which version is the latest, and fetch a new one only when
+you say so. Like any visit to them, that shows them your network address; nothing about you is sent. Turn the daily check
+off in Settings › Updates. A copy you built yourself never asks, nor does the web app.
 
 ## Questions
 

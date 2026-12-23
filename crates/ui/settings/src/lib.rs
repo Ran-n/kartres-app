@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/23 16:42:56.729680
++ Revised: 	2026/12/23 18:24:07.391711
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
@@ -40,6 +40,7 @@ pub fn Settings(
                 SoundLine {}
                 ThemeLine {}
                 LanguageLine {}
+                kartres_ui_updates::UpdatesLine {}
             }
             div { class: "grow" }
             About {}

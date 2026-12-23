@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:21:55.142416
+#+ Revised: 	2026/12/23 18:21:55.142416
+# ------------------------------------------------------------------------------
+
+# What the updater needs from the desktop
+[package]
+name = "kartres-desktop"
+description = "Replacing the running program, starting one that outlives it, and the installed-app record"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+self-replace = "1.5"
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading"] }
+winreg = "0.55"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

@@ -1,0 +1,103 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/23 18:22:43.915249
++ Revised: 	2026/12/23 18:22:43.915249
+*/
+
+//! What the updater remembers on this device. It isn't part of the settings, which go to every device of the account.
+
+use std::path::PathBuf;
+
+use semver::Version;
+use serde::{Deserialize, Serialize};
+
+const FILE: &str = "updates.json";
+
+/// The updater's own settings and marks.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct Memory {
+    /// Whether it checks by itself, once a day.
+    pub automatic: bool,
+    /// The last check that got an answer, in Unix seconds.
+    pub checked_at: Option<i64>,
+    /// The version the person passed over.
+    pub skipped: Option<Version>,
+    /// The version that ran last.
+    pub ran: Option<Version>,
+}
+
+impl Default for Memory {
+    fn default() -> Self {
+        Self {
+            automatic: true,
+            checked_at: None,
+            skipped: None,
+            ran: None,
+        }
+    }
+}
+
+impl Memory {
+    /// What the device remembers; a missing or unreadable file remembers nothing.
+    pub fn read() -> Self {
+        let text = file().and_then(|file| std::fs::read_to_string(file).ok());
+        text.map_or_else(Self::default, |text| Self::parse(&text))
+    }
+
+    fn parse(text: &str) -> Self {
+        serde_json::from_str(text).unwrap_or_else(|err| {
+            tracing::warn!(%err, "what the updater remembered could not be read");
+            Self::default()
+        })
+    }
+
+    /// Keeps it. Losing it only means one check more, so a failure is logged and nothing else.
+    pub fn save(&self) {
+        let Some(file) = file() else { return };
+        let folder = file.parent().map_or(Ok(()), std::fs::create_dir_all);
+        let text = serde_json::to_string(self).unwrap_or_default();
+        if let Err(err) = folder.and_then(|()| std::fs::write(&file, text)) {
+            tracing::warn!(%err, "what the updater remembers could not be kept");
+        }
+    }
+
+    /// Marks `version` as the one that ran last; answers whether an older one ran before.
+    pub fn runs(&mut self, version: &Version) -> bool {
+        let older = self.ran.as_ref().is_some_and(|ran| ran < version);
+        self.ran = Some(version.clone());
+        older
+    }
+}
+
+fn file() -> Option<PathBuf> {
+    kartres_paths::data_dir().ok().map(|dir| dir.join(FILE))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_survives_and_a_bad_file_remembers_nothing() {
+        let memory = Memory {
+            automatic: false,
+            checked_at: Some(7),
+            skipped: Some(Version::new(1, 2, 3)),
+            ran: None,
+        };
+        let text = serde_json::to_string(&memory).expect("json");
+        assert_eq!(Memory::parse(&text), memory);
+        assert_eq!(Memory::parse("{\"skipped\":\"no version\"}"), Memory::default());
+        assert!(Memory::parse("{}").automatic);
+    }
+
+    #[test]
+    fn only_a_newer_version_is_an_update() {
+        let mut memory = Memory::default();
+        assert!(!memory.runs(&Version::new(0, 1, 0)), "the first start");
+        assert!(!memory.runs(&Version::new(0, 1, 0)));
+        assert!(memory.runs(&Version::new(0, 2, 0)));
+        assert!(!memory.runs(&Version::new(0, 1, 0)), "an older one put back");
+    }
+}

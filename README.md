@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/23 16:27:02.699254
++ Revised: 	2026/12/23 18:23:38.244198
 -->
 
 <div align="center">
@@ -13,12 +13,41 @@
 You do a set, say how it felt, and Kartres works out the next one. When your results show you have adapted, your
 mascot does too.
 
-[Why Kartres?](#why-kartres) · [A session](#a-session-in-kartres) · [Privacy](#privacy-and-your-data) · [Run from source](#run-from-source) · [License](#license)
+[Download](#download) · [Why Kartres?](#why-kartres) · [A session](#a-session-in-kartres) · [Privacy](#privacy-and-your-data) · [Run from source](#run-from-source) · [License](#license)
 
 </div>
 
-> [!NOTE]
-> Early development. Accounts, onboarding, plans, the workout and the history work. There are no releases yet. See the [changelog](CHANGELOG.md).
+---
+
+## Download
+
+| On | Get |
+|---|---|
+| **Android** 7 or later | `kartres-X.Y.Z-android-universal.apk` from the [latest release](https://github.com/Ran-n/kartres-app/releases/latest). Open it, and allow your browser to install apps if Android asks. |
+| **Windows** 10 or 11 | `kartres-X.Y.Z-windows-x86_64-setup.exe` from the [latest release](https://github.com/Ran-n/kartres-app/releases/latest). It needs no administrator. `…-portable.exe` is the same app in one file, with nothing to install. |
+| **Any browser** | [kartres.breren.com](https://kartres.breren.com). Add it to the home screen to open it like an app. |
+
+Windows may warn that it doesn't know the publisher: choose **More info**, then **Run anyway**. The Android and Windows
+apps tell you when there is a new version.
+
+<details>
+<summary><b>Check a download</b></summary>
+
+Every file has a BLAKE3 checksum (`.b3`) and a signature (`.minisig`) beside it. Check them with
+[`b3sum`](https://github.com/BLAKE3-team/BLAKE3) and [`minisign`](https://jedisct1.github.io/minisign/):
+
+```sh
+b3sum --check kartres-X.Y.Z-windows-x86_64-setup.exe.b3
+minisign -Vm kartres-X.Y.Z-windows-x86_64-setup.exe -P RWSVLmcuCTvk6mnQThApshQAx2MxhKAvolB3acE3e6t1nzTuvIZyO75U
+```
+
+If a release ever says it is signed with the backup key, use this one instead:
+`RWQjmAw8HIOYM9SFJbHbLpQHPttuPLw9XswfN0brW1+h7Vm7KssbCdkD`.
+
+The Android packages also carry a certificate whose SHA-256 is
+`BD:99:6D:FB:BF:DA:09:EC:63:F0:41:5C:06:0A:18:29:DA:AF:9C:C0:5B:FE:5A:F4:E1:0F:EE:D7:35:E9:D0:FC`.
+
+</details>
 
 ---
 

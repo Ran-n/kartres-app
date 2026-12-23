@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.204010
-+ Revised: 	2026/12/23 15:31:20.023208
++ Revised: 	2026/12/23 18:24:10.809615
 */
 
 //! The app's state: what the log adds up to, the settings and the time. Screens read it freely and change it only
 //! through [`App::log`] and [`App::set_prefs`], which also keep the change on the device.
 
 use crate::account::Held;
-use crate::{Prefs, Sync};
+use crate::{Prefs, Sync, Theme};
 use dioxus::prelude::*;
 use kartres_clock::now_unix;
 use kartres_i18n::{Lang, Strings};
@@ -72,6 +72,12 @@ impl App {
     #[must_use]
     pub fn training(&self) -> ReadSignal<Training> {
         self.training
+    }
+
+    /// Whether a newer version of the app wrote part of the log.
+    #[must_use]
+    pub fn meets_newer(&self) -> bool {
+        self.journal.read().newer()
     }
 
     /// The settings.
@@ -206,6 +212,16 @@ struct Opened {
     journal: Journal,
     account: Option<Held>,
     prefs: Prefs,
+}
+
+/// The theme this device was left in, for what shows before the app does.
+#[must_use]
+pub fn last_theme() -> Theme {
+    let settings = Store::open().and_then(|store| store.settings());
+    settings
+        .ok()
+        .flatten()
+        .map_or_else(Theme::default, |text| Prefs::parse(&text).theme)
 }
 
 fn open() -> Result<Opened, StoreError> {

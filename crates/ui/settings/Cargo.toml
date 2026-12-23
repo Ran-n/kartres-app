@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:42.954922
-#+ Revised: 	2026/12/23 07:49:42.954922
+#+ Revised: 	2026/12/23 18:24:06.781436
 # ------------------------------------------------------------------------------
 
 # Settings and About
@@ -19,6 +19,7 @@ publish.workspace = true
 kartres-i18n.workspace = true
 kartres-ui-shared.workspace = true
 kartres-ui-mascot.workspace = true
+kartres-ui-updates.workspace = true
 dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "document"] }
 
 [lints]

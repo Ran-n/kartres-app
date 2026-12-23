@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.681441
-+ Revised: 	2026/12/23 16:42:56.462656
++ Revised: 	2026/12/23 18:24:01.879898
 */
 
 //! Portuguese.
 
-use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings, UpdateWords};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
@@ -345,5 +345,46 @@ pub const STRINGS: Strings = Strings {
         ],
         numerals: "Números",
         numeral_kinds: ["1, 2, 3", "I, II, III"],
+    },
+    updates: UpdateWords {
+        title: "Atualizações",
+        source: "Esta cópia foi compilada a partir do código. Atualiza-a com git pull e compila de novo.",
+        never: "Ainda não se verificou.",
+        checking: "A verificar…",
+        latest: "O Kartres está atualizado (verificado às {}).",
+        available: "O Kartres {} está disponível.",
+        no_build: "Saiu o Kartres {}, mas ainda não o há para este sistema.",
+        skipped: "O Kartres {} está disponível; escolheste saltá-lo.",
+        failed: "Não foi possível procurar atualizações: {}.",
+        automatic: "Verificar todos os dias",
+        check: "Verificar agora",
+        unskip: "Deixar de saltar {}",
+        update: "Atualizar e reiniciar",
+        update_phone: "Atualizar",
+        skip: "Saltar esta versão",
+        hide: "Ocultar",
+        downloading: "A transferir o Kartres {}… {}",
+        installing: "A instalar o Kartres {}…",
+        cancel: "Cancelar",
+        waits: "O Kartres {} está pronto. Começa quando fechares o Kartres.",
+        restart: "Reiniciar agora",
+        handed: "O Android pede que confirmes a atualização.",
+        allow: "Permite que o Kartres instale aplicações e carrega de novo em Atualizar.",
+        updated: "Atualizado para o Kartres {}.",
+        bad_sum: "A transferência do Kartres {} não coincide com a soma de verificação e não foi instalada.",
+        bad_sign: "A transferência do Kartres {} não está assinada com a chave do Kartres e não foi instalada.",
+        no_download: "Não foi possível transferir o Kartres {}: {}.",
+        no_place: "Não foi possível instalar o Kartres {}: {}",
+        stopped: "O instalador do Kartres {} parou antes de terminar. O seu registo: {}",
+        page: "Página da versão",
+        reasons: [
+            "demorou demasiado",
+            "o servidor não foi encontrado",
+            "a ligação falhou",
+            "a resposta não faz sentido",
+            "a ligação não é segura",
+            "o servidor respondeu {}",
+            "não foi possível guardar o ficheiro",
+        ],
     },
 };

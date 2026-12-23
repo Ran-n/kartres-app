@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.956890
-+ Revised: 	2026/12/23 16:42:56.553999
++ Revised: 	2026/12/23 18:24:02.685093
 */
 
 //! One language's texts.
 
-use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, UpdateWords};
 
 /// Every text, by where it shows. `{}` marks a value.
 #[derive(Debug)]
@@ -193,4 +193,6 @@ pub struct Strings {
     pub shop: ShopWords,
     /// Pro mode: the person's own exercises and routines, and a coach's plan.
     pub pro: ProWords,
+    /// The updater: what the check found and the way to the new version.
+    pub updates: UpdateWords,
 }

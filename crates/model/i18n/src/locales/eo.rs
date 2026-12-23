@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/23 16:42:56.115736
++ Revised: 	2026/12/23 18:23:56.933624
 */
 
 //! Esperanto.
 
-use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings};
+use crate::{Accounts, HistoryWords, ProWords, Questions, ShopWords, Strings, UpdateWords};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundo", "Mardo", "Merkredo", "Ĵaŭdo", "Vendredo", "Sabato", "Dimanĉo"],
@@ -340,5 +340,46 @@ pub const STRINGS: Strings = Strings {
         showings: ["Sur plakedo", "Ene de la figuro", "Kalkulstrekoj", "Oghamaj strekoj"],
         numerals: "Ciferoj",
         numeral_kinds: ["1, 2, 3", "I, II, III"],
+    },
+    updates: UpdateWords {
+        title: "Ĝisdatigoj",
+        source: "Ĉi tiu kopio estas kompilita el la fontkodo. Ĝisdatigu ĝin per git pull kaj rekompilu.",
+        never: "Ankoraŭ ne kontrolita.",
+        checking: "Kontrolas…",
+        latest: "Kartres estas ĝisdata (kontrolita je {}).",
+        available: "Kartres {} estas disponebla.",
+        no_build: "Kartres {} aperis, sed ankoraŭ ne por ĉi tiu sistemo.",
+        skipped: "Kartres {} estas disponebla; vi elektis preterlasi ĝin.",
+        failed: "Ne eblis kontroli pri ĝisdatigoj: {}.",
+        automatic: "Kontroli ĉiutage",
+        check: "Kontroli nun",
+        unskip: "Ne plu preterlasi {}",
+        update: "Ĝisdatigi kaj restartigi",
+        update_phone: "Ĝisdatigi",
+        skip: "Preterlasi ĉi tiun version",
+        hide: "Kaŝi",
+        downloading: "Elŝutas Kartres {}… {}",
+        installing: "Instalas Kartres {}…",
+        cancel: "Nuligi",
+        waits: "Kartres {} pretas. Ĝi startos, kiam vi fermos Kartres.",
+        restart: "Restartigi nun",
+        handed: "Android petas vin konfirmi la ĝisdatigon.",
+        allow: "Permesu al Kartres instali aplikaĵojn, poste premu Ĝisdatigi denove.",
+        updated: "Ĝisdatigita al Kartres {}.",
+        bad_sum: "La elŝuto de Kartres {} ne kongruas kun sia kontrolsumo, do ĝi ne estis instalita.",
+        bad_sign: "La elŝuto de Kartres {} ne estas subskribita per la ŝlosilo de Kartres, do ĝi ne estis instalita.",
+        no_download: "Ne eblis elŝuti Kartres {}: {}.",
+        no_place: "Ne eblis instali Kartres {}: {}",
+        stopped: "La instalilo de Kartres {} haltis antaŭ la fino. Ĝia protokolo: {}",
+        page: "Paĝo de la versio",
+        reasons: [
+            "ĝi daŭris tro longe",
+            "la servilo ne troviĝis",
+            "la konekto malsukcesis",
+            "la respondo ne havis sencon",
+            "la konekto ne estas sekura",
+            "la servilo respondis {}",
+            "la dosiero ne konserviĝis",
+        ],
     },
 };

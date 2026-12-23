@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 16:57:34.598978
++ Revised: 	2026/12/23 18:23:26.860575
 -->
 
 # Changelog
@@ -20,7 +20,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Sessions kept on the device and found again when the app is closed half way.
 - Settings for language, theme, mascot and sound, and an About section.
 - Galician, English, Spanish, Portuguese, French, German and Esperanto.
-- Development guide sections on building for Android and driving the Windows and Android apps, and a README note that there is no backup yet.
+- Development guide sections on building for Android, driving the Windows and Android apps, and making a release.
 - Android app drawn behind the status and navigation bars, whose icons follow the theme.
 - Onboarding: goal, days a week, experience, equipment, what hurts and mascot, one question a screen, then the week in short.
 - Plans made from the answers: whole body, upper and lower, or push, pull and legs, for a gym, dumbbells at home or the body alone. Exercises that strain a sore part are swapped or left out, and the week says which.
@@ -39,6 +39,11 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fourteen more exercises.
 - `--server` and `--grant` for the web walk, to run it against a real `kartres-server`.
 - Sessions left open for six hours end by themselves at their last set.
+- Updater on Windows and Android: a daily check with GitHub and GitLab that can be turned off, and new versions fetched, checked against the release key and put in place from the app.
+- Windows installer, which needs no administrator, and a portable program in one file.
+- Android packages for each kind of processor, and one for all of them.
+- Web release, which opens without a connection once visited and can be added to a phone's home screen.
+- App icon: the wheel, part of the way through its cycle.
 
 ### Changed
 
@@ -49,6 +54,8 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- Privacy page saying the server's backups were encrypted and kept for 30 days: they are kept for 14 and only the service can read them.
+- White flash while the Android and Windows apps started.
 - Android app closing when a system setting changed while it was open, such as the phone going dark.
 - Android's Back closing the app with a crash; it now goes back one screen, or leaves the app in the background.
 - "As the system" theme staying light on a dark Android phone.

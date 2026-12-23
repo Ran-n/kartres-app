@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/23 16:42:57.055614
++ Revised: 	2026/12/23 18:24:17.051706
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
@@ -16,6 +16,7 @@ use kartres_ui_pro::Pro;
 use kartres_ui_settings::Settings;
 use kartres_ui_shared::{App, Look, use_bars};
 use kartres_ui_shop::Subscription;
+use kartres_ui_updates::{News, use_updates};
 use kartres_ui_workout::{Session, SessionEnd, Today};
 use kartres_workout::{Condition, Event, Plan, Profile};
 
@@ -47,6 +48,7 @@ pub fn Shell() -> Element {
     let staged = use_memo(move || matches!(screen(), Screen::End | Screen::Replay | Screen::Waking));
     use_ticker(app);
     use_bars(staged.into());
+    use_updates(app);
     let mut session = use_signal(String::new);
     let finished = move |()| {
         let done = app.training().peek().session(&session.peek()).is_some();
@@ -102,6 +104,10 @@ pub fn Shell() -> Element {
                 Screen::Subscription => rsx! { Subscription { on_back: move |()| screen.set(Screen::Settings), on_account: move |()| screen.set(Screen::Welcome) } },
                 Screen::Pro => rsx! { Pro { on_back: move |()| screen.set(Screen::Settings), on_saved: move |()| screen.set(Screen::Today) } },
                 Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), replan: move |()| screen.set(Screen::Onboarding), subscription: move |()| screen.set(Screen::Subscription), pro: move |()| screen.set(if app.subscribed() { Screen::Pro } else { Screen::Subscription }), account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
+            }
+            // never over the mascot, nor in the middle of a set
+            if !staged() && screen() != Screen::Session {
+                News {}
             }
         }
     }
