@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 07:49:37.985113
++ Revised: 	2026/12/23 12:50:14.761881
 -->
 
 # Changelog
@@ -21,3 +21,10 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Settings for language, theme, mascot and sound, and an About section.
 - Galician, English, Spanish, Portuguese, French, German and Esperanto.
 - Development guide sections on building for Android and driving the Windows and Android apps, and a README note that there is no backup yet.
+- Android app drawn behind the status and navigation bars, whose icons follow the theme.
+
+### Fixed
+
+- Android app closing when a system setting changed while it was open, such as the phone going dark.
+- "As the system" theme staying light on a dark Android phone.
+- Mascot glows drawn grey instead of red on Android 14's web view.

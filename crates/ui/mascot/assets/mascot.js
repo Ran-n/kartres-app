@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.690216
-+ Revised: 	2026/12/23 08:05:26.744145
++ Revised: 	2026/12/23 12:48:08.402524
 */
 
 
@@ -11,6 +11,9 @@ const ACCENTS = [['Blood','#e0443c'],['Ember','#ff7a1a'],['Gold','#e0b12e'],['Ja
 const CFG = window.KARTRES;
 let RED = CFG.accent;
 document.documentElement.style.setProperty('--red', RED);
+// the same colour as numbers, for the see-through glows: Chrome 113 (Android 14's web view) paints color-mix inside
+// drop-shadow in the text's colour
+document.documentElement.style.setProperty('--red-rgb', [1, 3, 5].map(i => parseInt(RED.slice(i, i + 2), 16)).join(' '));
 const ROMAN = n => [['X',10],['IX',9],['V',5],['IV',4],['I',1]].reduce((s,[r,v])=>{ while(n>=v){ s+=r; n-=v; } return s; },'');
 const roman = CFG.roman;
 const LVMODE = CFG.levelMode;
@@ -70,7 +73,7 @@ const tierMarks = (r, lv) => { const n = TIERS(lv), on = [n[0], n[1], Math.min(n
   ['ts', 'tb', 'tg'].forEach((k, t) => { for (let i = 0; i < 4; i++){ const e = $(r, k + i); if (e) e.setAttribute('opacity', i < on[t] ? 1 : 0); } }); };
 const tierPop = (r, lv) => { const [sm, bg, gr] = TIERS(lv); ringPop(sm ? $(r, 'ts' + (sm - 1)) : bg ? $(r, 'tb' + (bg - 1)) : gr ? $(r, 'tg' + (Math.min(gr, 4) - 1)) : null); };
 const GILT = '#d6bf7e', GILT_D = '#5a4a24';
-const GLOW = 'style="filter:drop-shadow(0 0 4px color-mix(in srgb,var(--red) 85%,transparent))"';
+const GLOW = 'style="filter:drop-shadow(0 0 4px rgb(var(--red-rgb) / 85%))"';
 const arcD = (rad, a0, a1) => `M${pt(rad, a0).join(' ')} A${rad} ${rad} 0 0 1 ${pt(rad, a1).join(' ')}`;
 const atP = (rad, a, body, turn = true) => { const [x, y] = pt(rad, a); return `<g transform="translate(${x} ${y})${turn ? ` rotate(${a})` : ''}">${body}</g>`; };
 const star4 = (o, w = .28) => `M0 ${-o} L${o*w} ${-o*w} L${o} 0 L${o*w} ${o*w} L0 ${o} L${-o*w} ${o*w} L${-o} 0 L${-o*w} ${-o*w} Z`;
@@ -258,7 +261,7 @@ const OPTIONS = [
     const el = tierSmall(r, 'd', st.lv); if (el){ el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 50%'; el.animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.97)',offset:.6},{opacity:.8,transform:'scale(1)'}],{duration:900,delay:250,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}); } }, adapt: r => { /* one rotation from the adaptation through the devour, so it never stops: it winds back, spins (the adaptation taking
     form), drifts slowly under "Adapted", then speeds up again through the vortex (the devour only shrinks the arms) */
     const T = ADAPT_MS + DRAIN_MS, at = ms => ms / T, dv = (f, deg) => ({ transform:`rotate(${deg}deg)`, offset: at(ADAPT_MS + f*DRAIN_MS), easing:'linear' });
-    $(r,'spin').animate([{transform:'rotate(0deg)',easing:'cubic-bezier(.4,0,.6,1)'},{transform:'rotate(-26deg)',offset:at(.1*ADAPT_MS)},{transform:'rotate(-26deg)',offset:at(.14*ADAPT_MS),easing:'cubic-bezier(.45,0,.3,1)'},{transform:'rotate(1080deg)',offset:at(SPUN*ADAPT_MS),easing:'linear'},dv(0,1120),dv(.22,1147),dv(.45,1232),dv(.66,1412),dv(.84,1707),dv(.96,2002),{transform:'rotate(2112deg)'}],{duration:T}); /* the glow goes on the whole drawing, outside the carved-relief lighting, so it stays a glow */ r.querySelector('.stage > svg:not(.rune)').animate([{filter:'none'},{filter:'drop-shadow(0 0 14px color-mix(in srgb,var(--red) 100%,transparent))',offset:.3},{filter:'drop-shadow(0 0 14px color-mix(in srgb,var(--red) 100%,transparent))',offset:.75},{filter:'none'}],{duration:1900}); }, seed:'', sw:'20%', bright:true, longSpin:true, lvInHeart:true, kick:'Celtic triple spiral', name:'Triskele', verb:'turned',
+    $(r,'spin').animate([{transform:'rotate(0deg)',easing:'cubic-bezier(.4,0,.6,1)'},{transform:'rotate(-26deg)',offset:at(.1*ADAPT_MS)},{transform:'rotate(-26deg)',offset:at(.14*ADAPT_MS),easing:'cubic-bezier(.45,0,.3,1)'},{transform:'rotate(1080deg)',offset:at(SPUN*ADAPT_MS),easing:'linear'},dv(0,1120),dv(.22,1147),dv(.45,1232),dv(.66,1412),dv(.84,1707),dv(.96,2002),{transform:'rotate(2112deg)'}],{duration:T}); /* the glow goes on the whole drawing, outside the carved-relief lighting, so it stays a glow */ r.querySelector('.stage > svg:not(.rune)').animate([{filter:'none'},{filter:'drop-shadow(0 0 14px rgb(var(--red-rgb) / 100%))',offset:.3},{filter:'drop-shadow(0 0 14px rgb(var(--red-rgb) / 100%))',offset:.75},{filter:'none'}],{duration:1900}); }, seed:'', sw:'20%', bright:true, longSpin:true, lvInHeart:true, kick:'Celtic triple spiral', name:'Triskele', verb:'turned',
   desc:'Three arms: load, recover, grow. Every stronger session coils the spiral tight and whips it round in a blur as fire runs further out along the arms. When all three burn you have adapted; each level thickens the arms and adds a ring of stars.',
   svg:`<svg viewBox="-150 -150 300 300" aria-hidden="true"><g class="twinkle piv"><circle r="150" fill="none"/>${DOTS}</g>${TRI_TIERS()}<g class="breathe piv"><g class="piv" data-k="spin"><circle r="150" fill="none"/><g class="piv" data-k="coil"><circle r="150" fill="none"/>
 ${[1,2].map(n=>`<g data-k="ew${n}" opacity="0"><g class="piv" data-k="e${n}" fill="none" stroke="${BONE}" stroke-linecap="round" opacity="${n===1?.4:.2}"><circle r="116" stroke="none"/>${[0,120,240].map(a=>`<path transform="rotate(${a})" d="${ARM}"/>`).join('')}</g></g>`).join('')}
@@ -285,12 +288,12 @@ ${[1,2].map(n=>`<g data-k="ew${n}" opacity="0"><g class="piv" data-k="e${n}" fil
     sp.querySelectorAll('path').forEach(e => { const tine = e.classList.contains('spt'); e.setAttribute('stroke-width', tine ? bw*.75 : bw);
       e.animate([{strokeDashoffset:'100px'},{strokeDashoffset:'0px'}],{duration:tine ? 380 : 620,delay:tine ? 520 : 180,easing:'cubic-bezier(.3,.1,.3,1)',fill:'both'}); });
     sp.animate([{opacity:0},{opacity:.95,offset:.1},{opacity:.95,offset:.55},{opacity:0}],{duration:2300,delay:120,fill:'backwards'}); }
-    r.querySelector('.eyeglow').animate([{filter:'drop-shadow(0 0 2px color-mix(in srgb,var(--red) 40%,transparent))'},{filter:'drop-shadow(0 0 22px color-mix(in srgb,var(--red) 60%,#fff))',offset:.25},{filter:'drop-shadow(0 0 2px color-mix(in srgb,var(--red) 40%,transparent))'}],{duration:1200}); }, adapt: r => {
+    r.querySelector('.eyeglow').animate([{filter:'drop-shadow(0 0 2px rgb(var(--red-rgb) / 40%))'},{filter:'drop-shadow(0 0 22px rgb(236 143 138))',offset:.25},{filter:'drop-shadow(0 0 2px rgb(var(--red-rgb) / 40%))'}],{duration:1200}); }, adapt: r => {
     const hold = (a, b) => [{transform:'none'},{transform:a,offset:.2,easing:'ease-out'},{transform:b,offset:.8},{transform:'none'}];
     $(r,'fig').animate(hold('translateY(-22px) scale(1.12)','translateY(-18px) scale(1.1)'),{duration:3300});
     $(r,'mand').animate(hold('translateY(26px)','translateY(24px)'),{duration:3300});
     $(r,'maw').animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:3300});
-    $(r,'ant').animate([{stroke:BONE,filter:'none'},{stroke:RED,filter:'drop-shadow(0 0 12px color-mix(in srgb,var(--red) 100%,transparent))',offset:.2},{stroke:RED,filter:'drop-shadow(0 0 12px color-mix(in srgb,var(--red) 100%,transparent))',offset:.8},{stroke:BONE,filter:'none'}],{duration:3300});
+    $(r,'ant').animate([{stroke:BONE,filter:'none'},{stroke:RED,filter:'drop-shadow(0 0 12px rgb(var(--red-rgb) / 100%))',offset:.2},{stroke:RED,filter:'drop-shadow(0 0 12px rgb(var(--red-rgb) / 100%))',offset:.8},{stroke:BONE,filter:'none'}],{duration:3300});
   }, seed:`<g transform="rotate(-90) scale(.42)" stroke-width="13">${[0,120,240].map(a=>`<path transform="rotate(${a})" d="${ARM}"/>`).join('')}</g>`, oy:'2.45%', sw:'13%', kick:'Cernunnos, the antlered god', name:'Antlered skull', verb:'grown', shedOnReset:true,
   desc:'The stag skull of the horned god. Every stronger session grows its antlers further. When they are complete you have adapted: they shed and the next set grows back bigger. The level burns in one eye.',
   svg:`<svg viewBox="-160 -178 320 368" aria-hidden="true"><defs><clipPath id="skc"><path d="${SKULL_D}"/></clipPath></defs><g class="fig" data-k="fig">
@@ -964,7 +967,7 @@ const beat = (el, a, b, c) => { if (!moving()) return; const slip = MODE === 'sl
 /* a white spark at the head of the fire, as on the triskele */
 const spark = (el, was) => { if (moving() && was !== undefined && was !== el._v) el.animate([{opacity:0},{opacity:1,offset:.04},{opacity:1,offset:DRAWN},{opacity:0,offset:DRAWN+.08},{opacity:0}],{duration: MODE === 'slip' ? SLIP : TURN}); };
 const ringPop = el => { if (!el || RM) return; el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 50%'; el.animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(.97)',offset:.6},{opacity:.8,transform:'scale(1)'}],{duration:900,delay:250,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}); };
-const glow = r => r.querySelector('.stage > svg:not(.rune)').animate([{filter:'none'},{filter:'drop-shadow(0 0 14px color-mix(in srgb,var(--red) 100%,transparent))',offset:.3},{filter:'drop-shadow(0 0 14px color-mix(in srgb,var(--red) 100%,transparent))',offset:.75},{filter:'none'}],{duration:1900});
+const glow = r => r.querySelector('.stage > svg:not(.rune)').animate([{filter:'none'},{filter:'drop-shadow(0 0 14px rgb(var(--red-rgb) / 100%))',offset:.3},{filter:'drop-shadow(0 0 14px rgb(var(--red-rgb) / 100%))',offset:.75},{filter:'none'}],{duration:1900});
 const LVTEXT = (y = 12) => `<text data-k="lv" y="${y}" text-anchor="middle" font-family="Grenze,serif" font-size="34" font-weight="700" fill="${BASE_RED}">I</text>`;
 const PIV = (k, inner, cls = '') => `<g class="piv${cls}" data-k="${k}"><circle r="150" fill="none"/>${inner}</g>`;
 

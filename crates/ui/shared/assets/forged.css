@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 08:00:47.604521
++ Revised: 	2026/12/23 12:48:11.229293
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
    Spectral for reading. Night is the default; .day and a light system under .system change only the colours. */
-:root{--bg:#1b1a19;--panel:#24221f;--ink:#ebe4d6;--mute:#a59c8b;--line:#3c3830;--acc:#e0443c;--acc-ink:#f0645c;--fill:#c8352d;--on:#fff4ea;--edge:#554a38;--bronze:#7a6643;color-scheme:dark}
-:root:has(.app.day){--bg:#e4dfd5;--panel:#d8d1c3;--ink:#1d1a15;--mute:#574f42;--line:#bfb5a2;--acc:#b02820;--acc-ink:#9c2019;--fill:#b02820;--on:#fff4ea;--edge:#9c8a68;--bronze:#8f784c;color-scheme:light}
-@media(prefers-color-scheme:light){:root:has(.app.system){--bg:#e4dfd5;--panel:#d8d1c3;--ink:#1d1a15;--mute:#574f42;--line:#bfb5a2;--acc:#b02820;--acc-ink:#9c2019;--fill:#b02820;--on:#fff4ea;--edge:#9c8a68;--bronze:#8f784c;color-scheme:light}}
+:root{--bg:#1b1a19;--panel:#24221f;--ink:#ebe4d6;--mute:#a59c8b;--line:#3c3830;--acc:#e0443c;--glow:#e0443c8c;--acc-ink:#f0645c;--fill:#c8352d;--on:#fff4ea;--edge:#554a38;--bronze:#7a6643;color-scheme:dark}
+:root:has(.app.day){--bg:#e4dfd5;--panel:#d8d1c3;--ink:#1d1a15;--mute:#574f42;--line:#bfb5a2;--acc:#b02820;--glow:#b028208c;--acc-ink:#9c2019;--fill:#b02820;--on:#fff4ea;--edge:#9c8a68;--bronze:#8f784c;color-scheme:light}
+@media(prefers-color-scheme:light){:root:has(.app.system){--bg:#e4dfd5;--panel:#d8d1c3;--ink:#1d1a15;--mute:#574f42;--line:#bfb5a2;--acc:#b02820;--glow:#b028208c;--acc-ink:#9c2019;--fill:#b02820;--on:#fff4ea;--edge:#9c8a68;--bronze:#8f784c;color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Spectral,serif;font-variant-numeric:lining-nums;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 .app{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-.screen{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:max(18px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}
+.screen{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:max(18px,calc(var(--bar-top,env(safe-area-inset-top)) + 8px)) 20px max(18px,calc(var(--bar-bottom,env(safe-area-inset-bottom)) + 8px))}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--mute);min-height:32px}
 .top .side{display:flex;align-items:center;gap:8px}
 h1,h2{font-family:Grenze,serif;font-weight:700;line-height:1.02;margin:0;letter-spacing:.01em;text-wrap:balance}
@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .ring .num{font-size:72px;position:relative}
 .ring.over-time .num{color:var(--acc-ink)}
 @keyframes breathe{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.08);opacity:1}}
-.notice{background:var(--fill);color:var(--on);padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top));text-align:center;font-size:15px}
+.notice{background:var(--fill);color:var(--on);padding:10px 20px;padding-top:max(10px,calc(var(--bar-top,env(safe-area-inset-top)) + 8px));text-align:center;font-size:15px}
 /* the mascot's frame stays mounted, so its sounds are ready during the workout; at the session's end it is the screen */
 .medal{position:fixed;inset:0;width:100%;height:100%;border:0;background:#141311;animation:dusk .6s ease-out}
 .medal.away{inset:auto;width:360px;height:640px;left:-4000px;top:0;visibility:hidden;animation:none}
@@ -90,8 +90,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .figures{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:16px}
 .figures button{display:grid;justify-items:center;gap:8px;padding:8px 0;color:var(--mute);font-size:18px}
 .figures svg{width:min(34vw,136px);height:auto;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+/* --glow is a colour of its own: Chrome 113, still in Android 14, paints color-mix inside drop-shadow in the text's colour */
 .figures button[aria-pressed=true]{color:var(--ink)}
-.figures button[aria-pressed=true] svg{opacity:1;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 55%,transparent))}
+.figures button[aria-pressed=true] svg{opacity:1;filter:drop-shadow(0 0 14px var(--glow))}
 .figures button[aria-pressed=true] .heart{fill:var(--acc);stroke:var(--acc)}
 .about{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px 0 4px}
 .about img{width:64px;height:64px;margin:10px 0 4px}

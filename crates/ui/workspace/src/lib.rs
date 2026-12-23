@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/23 07:49:44.462068
++ Revised: 	2026/12/23 12:48:12.099610
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use kartres_ui_mascot::Mascot;
 use kartres_ui_settings::Settings;
-use kartres_ui_shared::{App, Look};
+use kartres_ui_shared::{App, Look, use_bars};
 use kartres_ui_workout::{Session, SessionEnd, Today};
 
 /// The screen shown.
@@ -27,6 +27,7 @@ pub fn Shell() -> Element {
     let app = App::provide();
     let mut screen = use_signal(|| Screen::Today);
     use_ticker(app);
+    use_bars(use_memo(move || screen() == Screen::End).into());
     let finished = move |()| {
         let done = app.training().peek().summary.is_some();
         screen.set(if done { Screen::End } else { Screen::Today });

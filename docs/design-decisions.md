@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 09:11:43.558041
++ Revised: 	2026/12/23 12:50:15.861757
 -->
 
 # Design decisions
@@ -57,3 +57,18 @@ they do not share any other timer.
 
 Grenze and Spectral are bundled, because the app works offline. Both were checked to have every letter the seven
 languages need, Esperanto's included; check the same before changing a font or adding a language.
+
+## Android has its own activity and manifest
+
+`Dioxus.toml` names `packaging/android/MainActivity.kt` and `AndroidManifest.xml` in place of the ones `dx` writes:
+
+- The app draws behind the system bars. The web view's `env(safe-area-inset-*)` counts only the camera's cutout, so the
+  activity gives the page the bars' real sizes (`crates/ui/shared/src/bars.rs`).
+- The manifest lists every configuration change. The Rust side can't survive the activity being made again, so a change
+  left out closes the app.
+- The theme is DayNight, because the web view reports a dark system only to an app whose own theme is dark.
+
+## No color-mix inside drop-shadow
+
+Chrome 113, the web view of Android 14's system image, draws `color-mix` inside `drop-shadow` in the text's colour.
+Glows use a colour of their own instead: `--glow` in the app, `--red-rgb` in the mascot.

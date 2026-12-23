@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 09:11:43.587739
++ Revised: 	2026/12/23 12:50:15.022939
 -->
 
 # Development
@@ -48,9 +48,3 @@ the web view's debug port:
 - **Android:** `adb forward tcp:<port> localabstract:webview_devtools_remote_<pid>`. Playwright can't attach there
   ("Browser context management is not supported"), so take the page's `webSocketDebuggerUrl` from
   `http://127.0.0.1:<port>/json` and send `Runtime.evaluate` to it.
-
-## Known problems
-
-- On Android, the status and navigation bars stay grey and black over the app, also at the session's end.
-- On the emulator's web view (Chrome 113), the glow behind the chosen mascot in Settings is grey instead of red: the
-  `drop-shadow` with `color-mix` in `crates/ui/shared/assets/forged.css`.
