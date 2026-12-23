@@ -2,34 +2,29 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 16:27:05.151225
-Revised: 2026/12/23 16:27:05.151225
+Revised: 2026/12/23 16:55:12.431557
 
-Months of training for an account of the stand-in server, for the screens that need a past.
+Months of training, for the screens that need a past.
 """
 
-import copy
 import time
 from typing import Any
-
-from account_server import Account, Accounts
 
 DAY_S = 86_400
 SESSIONS = 40
 
 
-def veteran(accounts: Accounts, like: str, name: str, password: str) -> None:
-    """Make the account `name` with the plan of the account `like`, and train it every other day until yesterday."""
-    planned = next(r for r in accounts.accounts[like].records if r["event"]["kind"] == "planned")
-    account = accounts.accounts[name] = Account(name, password)
+def past(plan: dict[str, Any], seed: int) -> list[dict[str, Any]]:
+    """Train `plan`, a `planned` event, every other day until yesterday; `seed` keeps two accounts' numbers apart."""
     begun = int(time.time()) - SESSIONS * 2 * DAY_S
-    records = account.records
+    records: list[dict[str, Any]] = []
 
     def add(at: int, event: dict[str, Any]) -> str:
-        records.append({"id": f"{name}-{len(records):05}", "at": at, "event": event})
+        records.append({"id": f"{seed:08x}-0000-7000-8000-{len(records):012x}", "at": at, "event": event})
         return records[-1]["id"]
 
-    add(begun - 60, copy.deepcopy(planned["event"]))
-    days = planned["event"]["plan"]["days"]
+    add(begun - 60, plan)
+    days = plan["plan"]["days"]
     for i in range(SESSIONS):
         # a first load is found once a set of it is hard
         feel = "hard" if i < len(days) else "solid"
@@ -46,3 +41,4 @@ def veteran(accounts: Accounts, like: str, name: str, password: str) -> None:
             add(at + 4_000, {"kind": "weighed", "grams": 82_400 - i * 60 + i % 3 * 400})
         if i % 9 == 0:
             add(at + 5_000, {"kind": "cardio", "activity": "running", "minutes": 25 + i, "metres": 5_200})
+    return records

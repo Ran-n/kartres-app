@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 16:42:55.860072
++ Revised: 	2026/12/23 16:57:34.598978
 -->
 
 # Changelog
@@ -37,6 +37,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Levels lost when the lifts that earned them fall back, confirmed over two sessions.
 - "Rough day" switch before a session: it can win a step but never lose one.
 - Fourteen more exercises.
+- `--server` and `--grant` for the web walk, to run it against a real `kartres-server`.
 - Sessions left open for six hours end by themselves at their last set.
 
 ### Changed

@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 15:32:38.319872
-Revised: 2026/12/23 16:42:57.185646
+Revised: 2026/12/23 16:55:12.492991
 
 A stand-in for the account server, for the web walk: accounts, records and settings, kept in memory.
 
@@ -59,6 +59,15 @@ class Accounts:
         token = secrets.token_urlsafe(32)
         self.tokens[token] = account
         return {"token": token, "account": account.show()}
+
+    def records(self, username: str, _password: str) -> list[dict[str, Any]]:
+        """Read an account's log."""
+        return self.accounts[username].records
+
+    def make(self, username: str, password: str, records: list[dict[str, Any]]) -> None:
+        """Make an account that already holds `records`."""
+        self.accounts[username] = Account(username, password)
+        self.accounts[username].records = records
 
     def register(self, body: dict[str, Any]) -> Reply:
         """Make an account."""

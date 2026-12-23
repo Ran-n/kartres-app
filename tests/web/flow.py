@@ -2,10 +2,10 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 16:42:57.226484
+Revised: 2026/12/23 16:55:12.371857
 
 Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check what a
-person would see. The account server is a stand-in (`account_server.py`).
+person would see. The account server is a stand-in (`account_server.py`), or a real one with --server.
 
 Usage: uv run --with playwright python -I tests/web/flow.py <built public folder> [--shots DIR]
 It checks: no sideways or vertical overflow on a small and a large phone, no errors on the console, the mascot's frame
@@ -29,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 # `python -I` leaves this folder out
 from account_server import Accounts, serve_accounts  # noqa: E402
-from veteran import veteran  # noqa: E402
+from real_server import RealAccounts  # noqa: E402
+from veteran import past  # noqa: E402
 
 PASSWORD = "correct horse battery"
 SETTINGS = re.compile("^(Settings|Axustes|Ajustes|Definições|Réglages|Einstellungen|Agordoj)$")
@@ -189,27 +190,50 @@ Squat 5x5
 Leg curl 3x12"""
 
 
-def subscribe(walk: Walk, page: Page) -> None:
-    """Meet the lock, pay on the page that opens, and dress the mascot in what it gave."""
+def subscribe(walk: Walk, page: Page, accounts: Accounts | RealAccounts) -> None:
+    """Meet the lock, subscribe, and dress the mascot in what it gave."""
     old = Walk(page, walk.name, walk.shots)
     old.failures = walk.failures
     page.locator("[data-back]").click()
     page.locator("[data-back]").click()
     page.get_by_role("button", name=SETTINGS).click()
     old.tap("Oak")
-    expect(page.get_by_text("€2.99 a month")).to_be_visible()
-    old.look("shop", scrolls=True)
-    with page.expect_popup():
-        old.tap("Subscribe")
-    expect(page.get_by_text("Subscribed")).to_be_visible(timeout=15_000)
-    expect(page.get_by_text("It renews on 15 Jan 2099.")).to_be_visible()
-    old.look("shop-on", scrolls=True)
-    page.locator("[data-back]").click()
+    if isinstance(accounts, RealAccounts):
+        granted(old, accounts)
+    else:
+        paid(old)
     old.tap("Oak")
     for line, choice in (("Mascot’s colour", "Jade"), ("Level shown", "Ogham strokes"), ("Numerals", "I, II, III")):
         page.get_by_role("button", name=line).click()
         old.tap(choice)
     old.look("settings-paid", scrolls=True)
+
+
+def paid(walk: Walk) -> None:
+    """Pay on the page that opens."""
+    page = walk.page
+    expect(page.get_by_text("€2.99 a month")).to_be_visible()
+    walk.look("shop", scrolls=True)
+    with page.expect_popup():
+        walk.tap("Subscribe")
+    expect(page.get_by_text("Subscribed")).to_be_visible(timeout=15_000)
+    expect(page.get_by_text("It renews on 15 Jan 2099.")).to_be_visible()
+    walk.look("shop-on", scrolls=True)
+    page.locator("[data-back]").click()
+
+
+def granted(walk: Walk, accounts: RealAccounts) -> None:
+    """Find subscribing closed, be given a subscription by the server's owner, and meet it at the next start."""
+    page = walk.page
+    expect(page.get_by_text("Subscribing isn’t open yet.")).to_be_visible()
+    walk.look("shop-closed", scrolls=True)
+    accounts.subscribe(f"veteran-{walk.name}")
+    page.reload()
+    page.get_by_role("button", name=SETTINGS).click(timeout=20_000)
+    page.get_by_role("button", name="Subscription").click()
+    expect(page.get_by_text("Subscribed")).to_be_visible(timeout=15_000)
+    walk.look("shop-granted", scrolls=True)
+    page.locator("[data-back]").click()
 
 
 def pro(walk: Walk, page: Page) -> None:
@@ -450,7 +474,7 @@ def account_in(walk: Walk) -> None:
     expect(page.get_by_role("button", name="Create an account")).to_be_visible()
 
 
-def run(urls: tuple[str, str], accounts: Accounts, shots: Path | None) -> list[str]:
+def run(urls: tuple[str, str], accounts: Accounts | RealAccounts, shots: Path | None) -> list[str]:
     """Walk both phones at the same time, night on one and day on the other."""
     with ThreadPoolExecutor() as pool:
         walks = [pool.submit(walk_phone, urls, accounts, shots, name, scheme) for name, scheme in zip(SIZES, ("dark", "light"), strict=True)]
@@ -467,11 +491,12 @@ def phone(browser: Browser, urls: tuple[str, str], name: str, scheme: str) -> Pa
     return page
 
 
-def walk_phone(urls: tuple[str, str], accounts: Accounts, shots: Path | None, name: str, scheme: str) -> list[str]:
+def walk_phone(urls: tuple[str, str], accounts: Accounts | RealAccounts, shots: Path | None, name: str, scheme: str) -> list[str]:
     """Walk one phone, in a browser of its own."""
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--mute-audio"])
         page = phone(browser, urls, name, scheme)
+        width = SIZES[name][0]
         walk = Walk(page, name, shots)
         page.on("pageerror", lambda e: walk.failures.append(f"{name}: {e}"))
         page.on("console", lambda m: speaks(m) and walk.failures.append(f"{name}: {m.text}"))
@@ -483,10 +508,11 @@ def walk_phone(urls: tuple[str, str], accounts: Accounts, shots: Path | None, na
         if kept < 10:
             walk.failures.append(f"{name}: only {kept} records kept")
         second_device(walk, phone(browser, urls, name, scheme))
-        veteran(accounts, f"walker-{name}", f"veteran-{name}", PASSWORD)
+        plan = next(r["event"] for r in accounts.records(f"walker-{name}", PASSWORD) if r["event"]["kind"] == "planned")
+        accounts.make(f"veteran-{name}", PASSWORD, past(plan, width))
         lifter = phone(browser, urls, name, scheme)
         history(walk, lifter)
-        subscribe(walk, lifter)
+        subscribe(walk, lifter, accounts)
         pro(walk, lifter)
         without_connection(walk, phone(browser, (urls[0], "http://127.0.0.1:9"), name, scheme))
         if name == "small":
@@ -502,11 +528,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path)
     parser.add_argument("--shots", type=Path)
+    parser.add_argument("--server", help="the address of a running kartres-server with a fresh database, in place of the stand-in")
+    parser.add_argument("--grant", help="the command that gives an account of --server a subscription; its name and days are added")
     args = parser.parse_args()
+    if bool(args.server) != bool(args.grant):
+        parser.error("--server and --grant go together")
     if args.shots:
         args.shots.mkdir(parents=True, exist_ok=True)
     server, url = serve(args.build)
-    account_server, account_url, accounts = serve_accounts()
+    account_server, account_url, stand_in = serve_accounts()
+    accounts = RealAccounts(args.server, args.grant) if args.server else stand_in
+    account_url = args.server or account_url
     try:
         failures = run((url, account_url), accounts, args.shots)
     finally:
