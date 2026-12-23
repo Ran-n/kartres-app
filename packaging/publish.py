@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:48:29.206472
-Revised: 2026/12/23 18:56:09.601172
+Revised: 2026/12/24 00:23:33.248090
 
 Publish a release on the three forges from the files on this computer, each with its `.b3` and `.minisig` beside it.
 
@@ -74,9 +74,11 @@ class GitLab:
         self.path = f"projects/{OWNER}%2F{args.repo}/releases/{args.tag}"
 
     def listed(self) -> dict[str, int]:
-        """The release's files and their sizes, which GitLab tells only when each is asked for."""
-        links = json.loads(run("glab", "api", self.path))["assets"]["links"]
-        return {link["name"]: size_at(link.get("direct_asset_url") or link["url"]) for link in links}
+        """The release's files and their sizes, by the uploads behind them: asking each address gets refused."""
+        named = {link["name"] for link in json.loads(run("glab", "api", self.path))["assets"]["links"]}
+        uploads = json.loads(run("glab", "api", f"projects/{OWNER}%2F{self.args.repo}/uploads?per_page=100"))
+        # newest first: the first of a name is the one that counts
+        return {file["filename"]: file["size"] for file in reversed(uploads) if file["filename"] in named}
 
     def make(self) -> None:
         """Make the release unless it is there."""
@@ -125,12 +127,6 @@ class Codeberg:
     def upload(self, file: Path) -> None:
         """Add a file."""
         self.ask("-X", "POST", "-F", f"attachment=@{file}", f"{self.releases}/{self.release()['id']}/assets")
-
-
-def size_at(url: str) -> int:
-    """How long the file at `url` is."""
-    head = run("curl", "-sSLI", url).lower().splitlines()
-    return int(next((line.split(":")[1] for line in reversed(head) if line.startswith("content-length:")), "0"))
 
 
 def fill(forge: GitHub | GitLab | Codeberg, files: list[Path]) -> None:
