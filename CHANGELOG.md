@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 13:31:18.773688
++ Revised: 	2026/12/23 13:36:51.503350
 -->
 
 # Changelog
@@ -31,5 +31,6 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Fixed
 
 - Android app closing when a system setting changed while it was open, such as the phone going dark.
+- Android's Back closing the app with a crash; it now goes back one screen, or leaves the app in the background.
 - "As the system" theme staying light on a dark Android phone.
 - Mascot glows drawn grey instead of red on Android 14's web view.

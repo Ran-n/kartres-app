@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.267351
-+ Revised: 	2026/12/23 13:28:35.853523
++ Revised: 	2026/12/23 13:47:58.821069
 */
 
 //! Today: the day's trial, the cycle, and the first set with its gain on last time.
@@ -93,7 +93,12 @@ fn change_line(lang: Lang, next: &Upcoming, last: Option<&SetRecord>) -> String 
     let words = lang.strings();
     let body = next.load_g == 0;
     let Some(last) = last else {
-        return if body { words.finding_reps } else { words.finding }.into();
+        return match (next.finding, body) {
+            (true, true) => words.finding_reps.into(),
+            (true, false) => words.finding.into(),
+            // a weight the person gave: there is nothing to find or to compare
+            (false, _) => String::new(),
+        };
     };
     if body {
         let change = next.reps.abs_diff(last.reps).to_string();

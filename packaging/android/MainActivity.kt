@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:07.577606
-+ Revised: 	2026/12/23 12:48:07.577606
++ Revised: 	2026/12/23 13:36:51.833177
 */
 
 package dev.dioxus.main
@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -26,6 +27,7 @@ typealias BuildConfig = com.breren.kartres.BuildConfig
  */
 class MainActivity : WryActivity() {
     private val bars = Bars()
+    private var page: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -33,9 +35,11 @@ class MainActivity : WryActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this) { back() }
     }
 
     override fun onWebViewCreate(webView: WebView) {
+        page = webView
         webView.addJavascriptInterface(bars, "KartresBars")
         ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
             val covered = insets.getInsets(
@@ -49,6 +53,16 @@ class MainActivity : WryActivity() {
             webView.evaluateJavascript("window.dispatchEvent(new Event('kartresbars'))", null)
             WindowInsetsCompat.CONSUMED
         }
+    }
+
+    /**
+     * Back presses the screen's own way back, the element marked `data-back`. Without one the app goes to the
+     * background, never to its end: the Rust side can't survive the activity being destroyed.
+     */
+    private fun back() {
+        val press = "(() => { const b = document.querySelector('[data-back]'); b?.click(); return !!b; })()"
+        val shown = page ?: return
+        shown.evaluateJavascript(press) { pressed -> if (pressed != "true") moveTaskToBack(true) }
     }
 
     /** What the page can ask of the bars. The page calls it on a thread of the web view's own. */

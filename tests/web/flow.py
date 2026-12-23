@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 13:17:05.384262
+Revised: 2026/12/23 13:47:58.849329
 
 Answer onboarding, then train a whole session in the real web build, in headless Edge, and check what a person would see.
 
@@ -35,9 +35,15 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         """Say nothing."""
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """A server that queues what two browsers ask for at once: the usual queue of five refuses some of it."""
+
+    request_queue_size = 128
+
+
 def serve(folder: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
     """Serve `folder` on a free port."""
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_port}/"
 
@@ -81,7 +87,7 @@ def onboard(walk: Walk) -> None:
     walk.look("ask-goal")
     walk.tap("More strength")
     walk.look("ask-days")
-    walk.tap("Back")
+    page.locator("[data-back]").click()
     expect(page.get_by_role("button", name="More strength")).to_have_attribute("aria-pressed", "true")
     walk.tap("Bigger muscles")
     walk.tap("5 days a week")
@@ -156,6 +162,7 @@ def train(walk: Walk) -> None:
     walk.look("rest")
     page.reload()
     expect(page.get_by_role("button", name="Continue", exact=True)).to_be_visible(timeout=20_000)
+    expect(page.get_by_text("find your weight")).to_have_count(0)
     walk.tap("Continue")
     expect(page.get_by_role("heading", name="Set 2")).to_be_visible()
     walk.tap("Fewer")

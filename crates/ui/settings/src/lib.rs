@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/23 13:14:40.152623
++ Revised: 	2026/12/23 13:36:51.626138
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
@@ -33,7 +33,7 @@ pub fn Settings(on_back: EventHandler, on_replan: EventHandler) -> Element {
             div { class: "grow" }
             About {}
             div { class: "centre",
-                button { r#type: "button", class: "quiet", onclick: move |_| on_back.call(()), {words.back} }
+                button { r#type: "button", class: "quiet", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
             }
         }
     }

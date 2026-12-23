@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.890818
-+ Revised: 	2026/12/23 13:14:41.110254
++ Revised: 	2026/12/23 13:36:51.743008
 */
 
 //! The set: its load and reps are the centre; the clock runs small in the corner.
@@ -115,7 +115,7 @@ pub fn Fewer(most: u32, on_reps: EventHandler<u32>, on_back: EventHandler) -> El
             Stepper { value: reps().to_string(), unit: words.reps, labels: (words.fewer_reps, words.more_reps), on_step: move |step| reps.set(stepped(reps(), step).min(most)) }
             div { class: "grow" }
             button { r#type: "button", class: "act", onclick: move |_| on_reps.call(reps()), {words.done} }
-            button { r#type: "button", class: "act alt", onclick: move |_| on_back.call(()), {words.back} }
+            button { r#type: "button", class: "act alt", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
         }
     }
 }

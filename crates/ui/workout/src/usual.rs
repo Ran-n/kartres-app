@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.518551
-+ Revised: 	2026/12/23 13:14:43.518551
++ Revised: 	2026/12/23 13:36:51.773063
 */
 
 //! Before the first set ever of an exercise: whether the person knows the weight they lift, and what it is.
@@ -78,7 +78,7 @@ fn Weight(plan: Upcoming, on_load: EventHandler<u32>, on_back: EventHandler) -> 
             }
             div { class: "grow" }
             button { r#type: "submit", form: "usual", class: "act", disabled: load_g.is_none(), {words.done} }
-            button { r#type: "button", class: "act alt", onclick: move |_| on_back.call(()), {words.back} }
+            button { r#type: "button", class: "act alt", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
         }
     }
 }

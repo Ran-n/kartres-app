@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 13:14:41.937380
++ Revised: 	2026/12/23 13:36:51.803137
 -->
 
 # Design decisions
@@ -66,6 +66,8 @@ languages need, Esperanto's included; check the same before changing a font or a
   activity gives the page the bars' real sizes (`crates/ui/shared/src/bars.rs`).
 - The manifest lists every configuration change. The Rust side can't survive the activity being made again, so a change
   left out closes the app.
+- Back presses the element the page marks `data-back`; a screen without one goes to the background. Ending the activity
+  crashes the app, for the same reason.
 - The theme is DayNight, because the web view reports a dark system only to an app whose own theme is dark.
 
 ## No color-mix inside drop-shadow

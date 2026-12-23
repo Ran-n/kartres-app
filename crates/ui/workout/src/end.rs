@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.648447
-+ Revised: 	2026/12/23 13:14:40.682562
++ Revised: 	2026/12/23 13:36:51.682419
 */
 
 //! The session's end: the mascot has the whole screen and plays the result. Nothing else is drawn; a tap anywhere
@@ -44,7 +44,7 @@ pub fn SessionEnd(on_done: EventHandler) -> Element {
         }
     };
     rsx! {
-        button { r#type: "button", class: "leave", aria_label: words.done, onclick: leave }
+        button { r#type: "button", class: "leave", "data-back": "", aria_label: words.done, onclick: leave }
         if let Some((word, note)) = said {
             p { class: "spoken", role: "status", "{word}. {note}" }
         }

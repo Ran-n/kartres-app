@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.391256
-+ Revised: 	2026/12/23 13:14:43.391256
++ Revised: 	2026/12/23 13:36:51.593489
 */
 
 //! The week in short: each training day with its first lifts, and what was changed for the parts that hurt.
@@ -47,7 +47,7 @@ pub fn Week(on_begin: EventHandler, on_later: EventHandler) -> Element {
             div { class: "grow" }
             button { r#type: "button", class: "act", onclick: move |_| on_begin.call(()), {words.begin} }
             div { class: "centre",
-                button { r#type: "button", class: "quiet", onclick: move |_| on_later.call(()), {words.questions.later} }
+                button { r#type: "button", class: "quiet", "data-back": "", onclick: move |_| on_later.call(()), {words.questions.later} }
             }
         }
     }

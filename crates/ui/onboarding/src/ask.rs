@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.049177
-+ Revised: 	2026/12/23 13:14:43.049177
++ Revised: 	2026/12/23 13:36:51.533389
 */
 
 //! The questions, one a screen. A tap answers and moves on; only the parts that hurt take several taps.
@@ -42,7 +42,7 @@ pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>)
         main { class: "screen",
             div { class: "top",
                 if step() > 0 || on_back.is_some() {
-                    button { r#type: "button", class: "quiet", onclick: back, {app.strings().back} }
+                    button { r#type: "button", class: "quiet", "data-back": "", onclick: back, {app.strings().back} }
                 } else {
                     span {}
                     Language {}
