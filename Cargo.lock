@@ -2842,6 +2842,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "kartres-ui-onboarding"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "kartres-i18n",
+ "kartres-ui-mascot",
+ "kartres-ui-shared",
+ "kartres-workout",
+]
+
+[[package]]
 name = "kartres-ui-settings"
 version = "0.1.0"
 dependencies = [
@@ -2886,9 +2897,11 @@ version = "0.1.0"
 dependencies = [
  "dioxus",
  "kartres-ui-mascot",
+ "kartres-ui-onboarding",
  "kartres-ui-settings",
  "kartres-ui-shared",
  "kartres-ui-workout",
+ "kartres-workout",
  "tracing",
 ]
 

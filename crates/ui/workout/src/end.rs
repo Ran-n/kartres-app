@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.648447
-+ Revised: 	2026/12/23 07:49:43.648447
++ Revised: 	2026/12/23 13:14:40.682562
 */
 
 //! The session's end: the mascot has the whole screen and plays the result. Nothing else is drawn; a tap anywhere
 //! leaves.
 
-use crate::words::exercise_name;
 use dioxus::prelude::*;
 use kartres_clock::now_unix;
 use kartres_i18n::{Lang, Strings, fill, percent};
 use kartres_training::Move;
 use kartres_ui_shared::App;
+use kartres_ui_shared::words::exercise_name;
 use kartres_workout::Summary;
 
 /// Seconds before a tap leaves, so the tap that answered the last set can't skip the result.

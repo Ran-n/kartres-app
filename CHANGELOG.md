@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/23 12:50:14.761881
++ Revised: 	2026/12/23 13:31:18.773688
 -->
 
 # Changelog
@@ -22,6 +22,11 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Galician, English, Spanish, Portuguese, French, German and Esperanto.
 - Development guide sections on building for Android and driving the Windows and Android apps, and a README note that there is no backup yet.
 - Android app drawn behind the status and navigation bars, whose icons follow the theme.
+- Onboarding: goal, days a week, experience, equipment, what hurts and mascot, one question a screen, then the week in short.
+- Plans made from the answers: whole body, upper and lower, or push, pull and legs, for a gym, dumbbells at home or the body alone. Exercises that strain a sore part are swapped or left out, and the week says which.
+- Body-weight exercises, which progress in reps.
+- Question before the first set of an exercise, for people who have trained before: the weight they usually lift, or finding it set by set.
+- "Your plan" in Settings, to answer the questions again without losing the weights already won. A session left open goes on as it began.
 
 ### Fixed
 

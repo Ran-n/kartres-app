@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.352670
-+ Revised: 	2026/12/23 07:49:40.352670
++ Revised: 	2026/12/23 13:14:38.493237
 */
 
 //! Loads in grams, and the steps a piece of kit can really make.
@@ -18,6 +18,8 @@ pub enum Kit {
     Dumbbell,
     /// A pin-loaded machine or cable.
     Machine,
+    /// The body alone: its load is always 0, and only the reps change.
+    Body,
 }
 
 impl Kit {
@@ -27,6 +29,7 @@ impl Kit {
         match self {
             Self::Barbell | Self::Machine => 2_500,
             Self::Dumbbell => 2_000,
+            Self::Body => 0,
         }
     }
 
@@ -37,6 +40,7 @@ impl Kit {
             Self::Barbell => 20_000,
             Self::Dumbbell => 6_000,
             Self::Machine => 15_000,
+            Self::Body => 0,
         }
     }
 
@@ -44,6 +48,9 @@ impl Kit {
     #[must_use]
     pub fn round(self, load_g: u32) -> u32 {
         let step = self.step_g();
+        if step == 0 {
+            return 0;
+        }
         ((load_g + step / 2) / step).max(1) * step
     }
 

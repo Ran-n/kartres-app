@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.293433
-+ Revised: 	2026/12/23 07:49:40.293433
++ Revised: 	2026/12/23 13:14:38.382329
 */
 
 //! The training engine: pure rules, no clock, no storage, no network. The app and the server run the same crate, so
@@ -11,6 +11,7 @@
 //! The log itself and the state it adds up to live in `kartres-workout`. The reasons behind the numbers are in the
 //! product spec's section 4.
 
+mod body;
 pub mod cycle;
 pub mod effort;
 pub mod load;

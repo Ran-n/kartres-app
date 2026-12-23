@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.070065
-+ Revised: 	2026/12/23 07:49:44.070065
++ Revised: 	2026/12/23 13:14:41.244060
 */
 
 //! The rest: a ring that empties and breathes. At zero it nudges once; it never pushes on by itself.
@@ -9,9 +9,9 @@
 use crate::icons::ClockFace;
 use crate::quit::Quit;
 use crate::session::seconds;
-use crate::words::{exercise_name, load_reps};
 use dioxus::prelude::*;
 use kartres_i18n::{clock, fill};
+use kartres_ui_shared::words::{exercise_name, load_reps};
 use kartres_ui_shared::{App, Rule};
 
 /// The ring's length, with a radius of 45.

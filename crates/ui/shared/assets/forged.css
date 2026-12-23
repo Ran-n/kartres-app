@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/23 12:48:11.229293
++ Revised: 	2026/12/23 13:17:05.522351
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -59,6 +59,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .feels button{display:flex;gap:16px;align-items:center;min-height:62px;padding:0 16px;border:1px solid var(--edge);border-radius:4px;font-size:19px;text-align:left}
 .feels button:active{border-color:var(--acc);background:var(--panel)}
 .feels svg{width:34px;height:34px;flex:none}
+.feels button[aria-pressed=true]{border-color:var(--acc);background:var(--panel)}
+.stepper input{width:100%;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:0;background:none;color:inherit;text-align:center}
+.stepper input:focus{outline:0;border-color:var(--acc)}
+.act:disabled{background:var(--panel);color:var(--mute);box-shadow:none;cursor:default}
+.tongue{font:inherit;color:var(--mute);background:var(--bg);border:1px solid var(--edge);border-radius:4px;min-height:44px;padding:0 10px}
+.top>.quiet{margin-left:-8px}
+.week{display:grid;gap:12px}
+.week h2{font-size:23px}
 .ring{position:relative;width:min(68vw,270px);aspect-ratio:1;margin:0 auto;display:grid;place-items:center}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke:var(--line);stroke-width:6}

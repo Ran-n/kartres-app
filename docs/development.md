@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/23 12:50:15.022939
++ Revised: 	2026/12/23 13:28:35.882704
 -->
 
 # Development
@@ -23,14 +23,18 @@ window off the screen.
 For Android, set `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`, then, in `crates/app/kartres`:
 `dx build --platform android --target x86_64-linux-android` for an emulator, `aarch64-linux-android` for a phone.
 
-The web walk-through (`tests/web/flow.py`) trains a whole session in headless Edge, on a small and a large phone
-size, at night and by day. It then shows the main screens in every language. It fails on anything that overflows, on
-any browser error, and when an open session is not found again after a reload.
+The web walk-through (`tests/web/flow.py`) answers onboarding and trains a whole session in headless Edge, on a small
+phone at night and a large one by day, both at the same time. The small one also makes a new plan with the body alone.
+It then shows onboarding and the main screens in every language. It fails on anything that overflows, on any browser
+error, and when an open session is not found again after a reload.
 
 It ignores two complaints that only a debug build served without `dx` makes: the reload socket (`_dioxus`) and the
 missing tab icon.
 
 ## Android
+
+Permissions go in `packaging/android/AndroidManifest.xml`: `dx` ignores the ones in `Dioxus.toml` when it is given a
+manifest.
 
 On Windows, `.cargo/config.toml` links through `packaging/android/ndk_link.py`: `dx` 0.7.10 hands the linker Windows
 paths that the NDK's clang misreads. On another system, set `CARGO_TARGET_<TRIPLE>_LINKER` to the NDK's clang.

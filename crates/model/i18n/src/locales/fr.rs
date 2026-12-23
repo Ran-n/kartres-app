@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.489528
-+ Revised: 	2026/12/23 07:49:39.489528
++ Revised: 	2026/12/23 13:14:37.833950
 */
 
 //! French.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
@@ -17,7 +17,18 @@ pub const STRINGS: Strings = Strings {
     level: "Niveau {}",
     level_word: "NIVEAU",
     todays_trial: "L’épreuve du jour",
-    days: ["Poussée", "Tirage", "Jambes"],
+    days: [
+        "Poussée",
+        "Tirage",
+        "Jambes",
+        "Haut du corps A",
+        "Haut du corps B",
+        "Bas du corps A",
+        "Bas du corps B",
+        "Corps entier A",
+        "Corps entier B",
+        "Corps entier C",
+    ],
     exercises: [
         "Développé couché",
         "Développé épaules",
@@ -28,6 +39,31 @@ pub const STRINGS: Strings = Strings {
         "Squat",
         "Soulevé de terre roumain",
         "Extension des mollets",
+        "Presse à cuisses",
+        "Hip thrust",
+        "Leg curl",
+        "Développé incliné",
+        "Développé à la machine",
+        "Élévation latérale",
+        "Rowing assis",
+        "Rowing haltère",
+        "Curl marteau",
+        "Squat goblet",
+        "Squat fendu",
+        "Soulevé de terre haltères",
+        "Développé au sol",
+        "Triceps au-dessus de la tête",
+        "Mollets avec haltères",
+        "Pompes",
+        "Pompes piquées",
+        "Pompes diamant",
+        "Rowing sous une table",
+        "Extension lombaire",
+        "Squat sans charge",
+        "Fente arrière",
+        "Pont fessier",
+        "Pont sur une jambe",
+        "Mollets sur une jambe",
     ],
     cycle_step: "Séance {} de ce cycle",
     first_up: "Pour commencer",
@@ -37,6 +73,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "Même charge que la dernière fois",
     last_time: "La dernière fois {} kg × {} · {}",
     finding: "Trouvons ta charge : commence léger et monte série après série",
+    reps_only: "{} répétitions",
+    more_reps_than_last: "+{} répétitions par rapport à la dernière fois",
+    fewer_reps_than_last: "−{} répétitions par rapport à la dernière fois",
+    same_reps_as_last: "Autant que la dernière fois",
+    last_time_reps: "La dernière fois {} répétitions · {}",
+    finding_reps: "Trouvons ton nombre : monte série après série",
     comeback: "{} jours de pause : aujourd’hui, plus léger",
     about_minutes: "Environ {} minutes",
     never_trained: "Ta première séance",
@@ -97,4 +139,36 @@ pub const STRINGS: Strings = Strings {
     licence: "Licence PayBack (PBL) v{}",
     fonts: "Polices Grenze et Spectral, SIL Open Font License 1.1",
     not_saved: "Impossible d’enregistrer sur cet appareil. Libère de l’espace et réessaie.",
+    questions: Questions {
+        goal: "Pourquoi t’entraînes-tu ?",
+        goals: [
+            "Prendre du muscle",
+            "Gagner en force",
+            "Perdre du gras",
+            "Être en forme",
+        ],
+        days: "Combien de jours par semaine ?",
+        days_a_week: "{} jours par semaine",
+        experience: "Depuis quand t’entraînes-tu ?",
+        experiences: ["Je débute", "Quelques mois", "Des années"],
+        equipment: "Avec quoi t’entraînes-tu ?",
+        equipments: ["En salle", "Des haltères, chez moi", "Juste mon corps"],
+        sore: "As-tu mal quelque part ?",
+        sore_hint: "Le programme ménagera cette zone. Si la douleur persiste, consulte un professionnel.",
+        areas: ["Épaules", "Coudes", "Poignets", "Bas du dos", "Genoux"],
+        none_sore: "Je n’ai mal nulle part",
+        mascot: "Qui t’accompagne ?",
+        ready: "Ton programme est prêt",
+        week: "Ta semaine",
+        swapped: "Changé pour ne pas te faire mal",
+        left_out: "{} : retiré",
+        later: "Plus tard",
+        plan: "Ton programme",
+        replan: "Répondre à nouveau",
+        know_weight: "Connais-tu ta charge ?",
+        know_hint: "Celle que tu prends d’habitude pour {} répétitions.",
+        find_it: "Trouvons-la ensemble",
+        know_it: "Je la connais",
+        usual: "Combien soulèves-tu d’habitude ?",
+    },
 };

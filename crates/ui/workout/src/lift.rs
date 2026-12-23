@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.890818
-+ Revised: 	2026/12/23 07:49:43.890818
++ Revised: 	2026/12/23 13:14:41.110254
 */
 
 //! The set: its load and reps are the centre; the clock runs small in the corner.
@@ -9,9 +9,10 @@
 use crate::icons::ClockFace;
 use crate::quit::Quit;
 use crate::session::{Draft, seconds};
-use crate::words::{exercise_name, last_time};
 use dioxus::prelude::*;
 use kartres_i18n::{clock, fill, kilos};
+use kartres_training::Kit;
+use kartres_ui_shared::words::{exercise_name, last_time};
 use kartres_ui_shared::{App, Rule, Step, Stepper};
 
 /// The set to do.
@@ -25,7 +26,11 @@ pub fn Lift(
 ) -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
-    let last = app.training().read().exercise(draft.plan.exercise).last;
+    let last = app
+        .training()
+        .read()
+        .exercise(draft.plan.exercise)
+        .and_then(|state| state.last);
     rsx! {
         main { class: "screen",
             div { class: "top",
@@ -62,12 +67,12 @@ fn SetHead(number: usize) -> Element {
     }
 }
 
-/// The two steppers.
+/// The two steppers; the body alone has no load to set.
 #[component]
 fn Loads(draft: Draft, on_change: EventHandler<Draft>) -> Element {
     let app = App::get();
     let (lang, words) = (app.lang(), app.strings());
-    let step_g = draft.plan.exercise.scheme().kit.step_g();
+    let step_g = draft.plan.scheme.kit.step_g();
     let load = move |step| {
         let load_g = match step {
             Step::Down => draft.load_g.saturating_sub(step_g).max(step_g),
@@ -82,7 +87,9 @@ fn Loads(draft: Draft, on_change: EventHandler<Draft>) -> Element {
         });
     };
     rsx! {
-        Stepper { value: kilos(lang, draft.load_g), unit: words.kg, labels: (words.less_load, words.more_load), on_step: load }
+        if draft.plan.scheme.kit != Kit::Body {
+            Stepper { value: kilos(lang, draft.load_g), unit: words.kg, labels: (words.less_load, words.more_load), on_step: load }
+        }
         Stepper { value: draft.reps.to_string(), unit: words.reps, labels: (words.fewer_reps, words.more_reps), on_step: reps }
     }
 }

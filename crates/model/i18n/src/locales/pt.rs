@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.681441
-+ Revised: 	2026/12/23 07:49:39.681441
++ Revised: 	2026/12/23 13:14:38.043813
 */
 
 //! Portuguese.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
@@ -17,7 +17,18 @@ pub const STRINGS: Strings = Strings {
     level: "Nível {}",
     level_word: "NÍVEL",
     todays_trial: "A prova de hoje",
-    days: ["Empurrar", "Puxar", "Pernas"],
+    days: [
+        "Empurrar",
+        "Puxar",
+        "Pernas",
+        "Parte superior A",
+        "Parte superior B",
+        "Parte inferior A",
+        "Parte inferior B",
+        "Corpo inteiro A",
+        "Corpo inteiro B",
+        "Corpo inteiro C",
+    ],
     exercises: [
         "Supino",
         "Press de ombros",
@@ -28,6 +39,31 @@ pub const STRINGS: Strings = Strings {
         "Agachamento",
         "Peso morto romeno",
         "Elevação de gémeos",
+        "Prensa de pernas",
+        "Elevação de anca",
+        "Flexão de pernas",
+        "Press inclinado",
+        "Press de peito na máquina",
+        "Elevação lateral",
+        "Remada sentada",
+        "Remada com haltere",
+        "Curl martelo",
+        "Agachamento goblet",
+        "Agachamento dividido",
+        "Peso morto com halteres",
+        "Press no chão",
+        "Tríceps acima da cabeça",
+        "Gémeos com halteres",
+        "Flexões",
+        "Flexões em pique",
+        "Flexões em diamante",
+        "Remada debaixo da mesa",
+        "Extensão lombar",
+        "Agachamento sem peso",
+        "Afundo atrás",
+        "Ponte de glúteos",
+        "Ponte numa perna",
+        "Gémeos numa perna",
     ],
     cycle_step: "Sessão {} deste ciclo",
     first_up: "Para começar",
@@ -37,6 +73,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "O mesmo peso da última vez",
     last_time: "Da última vez {} kg × {} · {}",
     finding: "Vamos encontrar o teu peso: começa leve e sobe série a série",
+    reps_only: "{} repetições",
+    more_reps_than_last: "+{} repetições do que da última vez",
+    fewer_reps_than_last: "−{} repetições do que da última vez",
+    same_reps_as_last: "As mesmas da última vez",
+    last_time_reps: "Da última vez {} repetições · {}",
+    finding_reps: "Vamos encontrar o teu número: sobe série a série",
     comeback: "{} dias de pausa: hoje vamos mais leves",
     about_minutes: "Cerca de {} minutos",
     never_trained: "A tua primeira sessão",
@@ -97,4 +139,31 @@ pub const STRINGS: Strings = Strings {
     licence: "Licença PayBack (PBL) v{}",
     fonts: "Tipos de letra Grenze e Spectral, SIL Open Font License 1.1",
     not_saved: "Não foi possível guardar neste dispositivo. Liberta espaço e tenta outra vez.",
+    questions: Questions {
+        goal: "Para que treinas?",
+        goals: ["Ganhar músculo", "Ganhar força", "Perder gordura", "Estar em forma"],
+        days: "Quantos dias por semana?",
+        days_a_week: "{} dias por semana",
+        experience: "Há quanto tempo treinas?",
+        experiences: ["Estou a começar", "Uns meses", "Anos"],
+        equipment: "Com que treinas?",
+        equipments: ["Num ginásio", "Com halteres, em casa", "Só com o meu corpo"],
+        sore: "Dói-te alguma coisa?",
+        sore_hint: "O plano terá cuidado com isso. Se a dor não passar, consulta um profissional.",
+        areas: ["Ombros", "Cotovelos", "Pulsos", "Zona lombar", "Joelhos"],
+        none_sore: "Não me dói nada",
+        mascot: "Quem vai contigo?",
+        ready: "O teu plano está pronto",
+        week: "A tua semana",
+        swapped: "Mudado para não te doer",
+        left_out: "{}: fica de fora",
+        later: "Mais tarde",
+        plan: "O teu plano",
+        replan: "Responder outra vez",
+        know_weight: "Sabes com que peso?",
+        know_hint: "O que costumas usar para {} repetições.",
+        find_it: "Encontramo-lo juntos",
+        know_it: "Sei",
+        usual: "Quanto costumas levantar?",
+    },
 };

@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.240283
-+ Revised: 	2026/12/23 07:49:39.240283
++ Revised: 	2026/12/23 13:14:37.534204
 */
 
 //! English.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -25,7 +25,18 @@ pub const STRINGS: Strings = Strings {
     level: "Level {}",
     level_word: "LEVEL",
     todays_trial: "Today’s trial",
-    days: ["Push day", "Pull day", "Leg day"],
+    days: [
+        "Push day",
+        "Pull day",
+        "Leg day",
+        "Upper body A",
+        "Upper body B",
+        "Lower body A",
+        "Lower body B",
+        "Full body A",
+        "Full body B",
+        "Full body C",
+    ],
     exercises: [
         "Bench press",
         "Shoulder press",
@@ -36,6 +47,31 @@ pub const STRINGS: Strings = Strings {
         "Squat",
         "Romanian deadlift",
         "Calf raise",
+        "Leg press",
+        "Hip thrust",
+        "Leg curl",
+        "Incline dumbbell press",
+        "Machine chest press",
+        "Lateral raise",
+        "Seated row",
+        "Dumbbell row",
+        "Hammer curl",
+        "Goblet squat",
+        "Split squat",
+        "Dumbbell deadlift",
+        "Floor press",
+        "Overhead triceps extension",
+        "Dumbbell calf raise",
+        "Push-up",
+        "Pike push-up",
+        "Diamond push-up",
+        "Row under a table",
+        "Back extension",
+        "Bodyweight squat",
+        "Reverse lunge",
+        "Glute bridge",
+        "Single-leg bridge",
+        "Single-leg calf raise",
     ],
     cycle_step: "Session {} of this cycle",
     first_up: "First up",
@@ -45,6 +81,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "Same weight as last time",
     last_time: "Last time {} kg × {} · {}",
     finding: "Let’s find your weight: start light and climb set by set",
+    reps_only: "{} reps",
+    more_reps_than_last: "+{} reps on last time",
+    fewer_reps_than_last: "−{} reps on last time",
+    same_reps_as_last: "As many as last time",
+    last_time_reps: "Last time {} reps · {}",
+    finding_reps: "Let’s find your number: climb set by set",
     comeback: "{} days away: today is lighter",
     about_minutes: "About {} minutes",
     never_trained: "Your first session",
@@ -105,4 +147,31 @@ pub const STRINGS: Strings = Strings {
     licence: "PayBack License (PBL) v{}",
     fonts: "Grenze and Spectral typefaces, SIL Open Font License 1.1",
     not_saved: "Couldn’t save on this device. Free some space and try again.",
+    questions: Questions {
+        goal: "What do you train for?",
+        goals: ["Bigger muscles", "More strength", "Losing fat", "Being fit"],
+        days: "How many days a week?",
+        days_a_week: "{} days a week",
+        experience: "How long have you trained?",
+        experiences: ["I’m new to it", "Some months", "Years"],
+        equipment: "What do you train with?",
+        equipments: ["A gym", "Dumbbells at home", "Just my body"],
+        sore: "Does anything hurt?",
+        sore_hint: "Your plan will go easy on it. If the pain stays, see a professional.",
+        areas: ["Shoulders", "Elbows", "Wrists", "Lower back", "Knees"],
+        none_sore: "Nothing hurts",
+        mascot: "Who goes with you?",
+        ready: "Your plan is ready",
+        week: "Your week",
+        swapped: "Changed so it doesn’t hurt",
+        left_out: "{}: left out",
+        later: "Later",
+        plan: "Your plan",
+        replan: "Answer again",
+        know_weight: "Do you know your weight for this?",
+        know_hint: "The one you usually do {} reps with.",
+        find_it: "Find it with me",
+        know_it: "I know it",
+        usual: "What do you usually lift?",
+    },
 };

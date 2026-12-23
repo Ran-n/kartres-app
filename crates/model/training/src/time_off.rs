@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.722380
-+ Revised: 	2026/12/23 07:49:40.722380
++ Revised: 	2026/12/23 13:14:38.821352
 */
 
 //! What time away does to the next session. It is applied when the app opens, to the session already kept ready.
 
-use crate::{Scheme, Target};
+use crate::{Kit, Scheme, Target};
 
 /// Days away up to which nothing changes: three weeks.
 const NO_CHANGE_DAYS: u32 = 21;
@@ -34,6 +34,10 @@ pub const fn comeback_percent(days_away: u32) -> Option<u32> {
 pub fn after_time_off(target: &Target, scheme: &Scheme, days_away: u32) -> Target {
     match comeback_percent(days_away) {
         Some(100) => *target,
+        Some(percent) if scheme.kit == Kit::Body => Target {
+            reps: target.reps_at(percent),
+            ..*target
+        },
         Some(percent) => Target {
             load_g: scheme.kit.scale(target.load_g, percent),
             reps: scheme.reps.0,

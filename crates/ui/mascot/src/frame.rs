@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.818461
-+ Revised: 	2026/12/23 07:49:42.818461
++ Revised: 	2026/12/23 13:14:39.931409
 */
 
 //! The frame the mascot lives in.
 
 use dioxus::prelude::*;
 use kartres_training::Cycle;
-use kartres_ui_shared::{App, MascotChoice, Prefs, font_faces};
+use kartres_ui_shared::{App, Prefs, font_faces};
 use serde_json::json;
 
 const SCRIPT: &str = include_str!("../assets/mascot.js");
@@ -48,12 +48,8 @@ pub fn Mascot(away: bool) -> Element {
 
 fn page(prefs: &Prefs, cycle: Cycle) -> String {
     let words = prefs.language().strings();
-    let voice = match prefs.mascot {
-        MascotChoice::Wheel => "wheel",
-        MascotChoice::Triskele => "tri",
-    };
     let config = json!({
-        "mascot": voice, "accent": ACCENT, "roman": false, "levelMode": "plaque", "sound": prefs.sound,
+        "mascot": prefs.mascot.voice(), "accent": ACCENT, "roman": false, "levelMode": "plaque", "sound": prefs.sound,
         "level": cycle.level, "step": cycle.step, "length": cycle.length,
         "words": {
             "level": words.level_word, "adapted": words.adapted.trim_end_matches('.'),

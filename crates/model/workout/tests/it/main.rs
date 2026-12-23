@@ -1,10 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.588698
-+ Revised: 	2026/12/23 07:49:41.588698
++ Revised: 	2026/12/23 13:14:39.488900
 */
 
 //! The log and what it adds up to.
+
+mod plans;
 
 use kartres_training::{Feel, Move, SetRecord};
 use kartres_workout::{Day, Event, Exercise, Record, Training};
@@ -12,7 +14,7 @@ use kartres_workout::{Day, Event, Exercise, Record, Training};
 const DAY_S: i64 = 86_400;
 
 /// Trains one whole day at `at`, answering every set with `feel`, and appends the records.
-fn train(log: &mut Vec<Record>, at: i64, feel: Feel) -> Training {
+pub(crate) fn train(log: &mut Vec<Record>, at: i64, feel: Feel) -> Training {
     let mut training = Training::replay(&*log);
     let mut push = |training: &mut Training, at: i64, event: Event| {
         let record = Record {
@@ -113,11 +115,18 @@ fn a_session_without_a_set_leaves_no_trace() {
 #[test]
 fn time_away_lightens_the_session_kept_ready() {
     let mut log = Vec::new();
-    let training = train(&mut log, 0, Feel::Hard);
-    let kept = training.exercise(Exercise::BenchPress).target;
-    assert_eq!(training.target_at(Exercise::BenchPress, 5 * DAY_S), kept);
-    assert!(training.target_at(Exercise::BenchPress, 100 * DAY_S).load_g < kept.load_g);
-    assert!(training.target_at(Exercise::BenchPress, 200 * DAY_S).finding);
+    for _ in Day::Push as usize..=Day::Legs as usize {
+        train(&mut log, 0, Feel::Hard);
+    }
+    let training = Training::replay(&log);
+    let opening = |days| training.opening(days * DAY_S).expect("a first set");
+    let kept = training.exercise(Exercise::BenchPress).expect("trained").target;
+    assert_eq!(
+        (opening(5).exercise, opening(5).load_g),
+        (Exercise::BenchPress, kept.load_g)
+    );
+    assert!(opening(100).load_g < kept.load_g);
+    assert!(opening(200).finding);
 }
 
 #[test]

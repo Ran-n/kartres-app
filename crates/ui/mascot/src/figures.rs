@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 08:00:45.971606
-+ Revised: 	2026/12/23 08:00:45.971606
++ Revised: 	2026/12/23 13:14:39.821056
 */
 
 //! The free mascots as line drawings, to choose from.

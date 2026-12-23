@@ -1,19 +1,23 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.749753
-+ Revised: 	2026/12/23 07:49:42.749753
++ Revised: 	2026/12/23 13:14:39.713681
 */
 
 //! What the app can ask of the mascot, and the vibration that goes with it.
 
 use dioxus::prelude::*;
 use kartres_training::{Move, SetReward};
+use kartres_ui_shared::MascotChoice;
 use kartres_workout::Summary;
 use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 enum Command<'a> {
+    Awake {
+        note: &'a str,
+    },
     Move {
         level: u32,
         step: u32,
@@ -84,6 +88,23 @@ pub fn reward_set(reward: SetReward) {
 pub fn rest_is_over() {
     send(&Command::Set { tier: "soft" });
     vibrate("[180, 90, 180]");
+}
+
+/// Brings a newly chosen mascot to life, with `note` under it once it is still. Choosing one builds the frame again,
+/// so the command waits for the frame of `mascot` to be ready.
+pub fn awaken(mascot: MascotChoice, note: &str) {
+    let Ok(json) = serde_json::to_string(&Command::Awake { note }) else {
+        return tracing::error!("the mascot could not be woken");
+    };
+    let voice = mascot.voice();
+    run(&format!(
+        "const waiting = setInterval(() => {{
+           const frame = document.getElementById('mascot')?.contentWindow;
+           if (!frame?.mascotReady || frame.KARTRES.mascot !== '{voice}') return;
+           clearInterval(waiting);
+           frame.postMessage({json}, '*');
+         }}, 50);"
+    ));
 }
 
 /// Plays a finished session's result: the mascot stands where it stood, then moves. `word` lands on the figure with

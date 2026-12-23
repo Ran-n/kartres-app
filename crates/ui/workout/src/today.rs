@@ -1,18 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.267351
-+ Revised: 	2026/12/23 07:49:44.267351
++ Revised: 	2026/12/23 13:28:35.853523
 */
 
 //! Today: the day's trial, the cycle, and the first set with its gain on last time.
 
 use crate::icons::Gear;
-use crate::words::{day_name, exercise_name, last_time, load_reps};
 use dioxus::prelude::*;
 use kartres_i18n::{Lang, fill, kilos};
-use kartres_training::{Target, time_off::comeback_percent};
+use kartres_training::{SetRecord, time_off::comeback_percent};
+use kartres_ui_shared::words::{day_name, exercise_name, last_time, load_reps};
 use kartres_ui_shared::{App, Notches, Rule};
-use kartres_workout::{Event, Training};
+use kartres_workout::{DayPlan, Event, Live, Training, Upcoming};
+use std::cmp::Ordering;
 
 /// The screen the app opens on.
 #[component]
@@ -23,6 +24,7 @@ pub fn Today(on_begin: EventHandler, on_settings: EventHandler) -> Element {
     let training = training.read();
     let open = training.live.as_ref();
     let day = open.map_or(training.next_day, |live| live.day);
+    let minutes = open.map_or_else(|| training.next_plan().map_or(0, DayPlan::minutes), Live::minutes);
     let begin = move |_| {
         kartres_ui_mascot::wake();
         if app.training().peek().live.is_none() {
@@ -49,7 +51,7 @@ pub fn Today(on_begin: EventHandler, on_settings: EventHandler) -> Element {
             FirstUp { now: app.now() / 60 * 60 }
             div { class: "grow" }
             p { class: "mute centre",
-                {format!("{} · {}", fill(words.about_minutes, &[&day.minutes().to_string()]), last_trained(lang, &training, app.now()))}
+                {format!("{} · {}", fill(words.about_minutes, &[&minutes.to_string()]), last_trained(lang, &training, app.now()))}
             }
             button { r#type: "button", class: "act", onclick: begin,
                 {if open.is_some() { words.resume } else { words.begin }}
@@ -65,39 +67,47 @@ fn FirstUp(now: i64) -> Element {
     let (lang, words) = (app.lang(), app.strings());
     let training = app.training();
     let training = training.read();
-    let exercise = training
-        .upcoming()
-        .map_or(training.next_day.main_lift(), |up| up.exercise);
-    let state = training.exercise(exercise);
-    let target = training.target_at(exercise, now);
-    let (load_g, reps) = training
-        .upcoming()
-        .map_or((target.load_g, target.reps), |up| (up.load_g, up.reps));
+    let Some(next) = training.upcoming().or_else(|| training.opening(now)) else {
+        return rsx! {};
+    };
+    let last = training.exercise(next.exercise).and_then(|state| state.last);
     let days = training.days_away(now).unwrap_or(0);
     rsx! {
         div { class: "panel",
             div { class: "over", {words.first_up} }
-            strong { {exercise_name(words, exercise)} }
-            div { class: "num", {load_reps(lang, load_g, reps)} }
+            strong { {exercise_name(words, next.exercise)} }
+            div { class: "num", {load_reps(lang, next.load_g, next.reps)} }
             if comeback_percent(days) != Some(100) {
                 div { class: "gain", {fill(words.comeback, &[&days.to_string()])} }
             } else {
-                div { class: "gain", {change_line(lang, &target, state.last.map(|s| s.load_g))} }
+                div { class: "gain", {change_line(lang, &next, last.as_ref())} }
             }
-            if let Some(last) = &state.last {
+            if let Some(last) = &last {
                 div { class: "mute", {last_time(lang, last)} }
             }
         }
     }
 }
 
-fn change_line(lang: Lang, target: &Target, last_g: Option<u32>) -> String {
+fn change_line(lang: Lang, next: &Upcoming, last: Option<&SetRecord>) -> String {
     let words = lang.strings();
-    match last_g {
-        Some(last) if target.load_g > last => fill(words.more_than_last, &[&kilos(lang, target.load_g - last)]),
-        Some(last) if target.load_g < last => fill(words.less_than_last, &[&kilos(lang, last - target.load_g)]),
-        Some(_) => words.same_as_last.into(),
-        None => words.finding.into(),
+    let body = next.load_g == 0;
+    let Some(last) = last else {
+        return if body { words.finding_reps } else { words.finding }.into();
+    };
+    if body {
+        let change = next.reps.abs_diff(last.reps).to_string();
+        return match next.reps.cmp(&last.reps) {
+            Ordering::Greater => fill(words.more_reps_than_last, &[&change]),
+            Ordering::Less => fill(words.fewer_reps_than_last, &[&change]),
+            Ordering::Equal => words.same_reps_as_last.into(),
+        };
+    }
+    let change = kilos(lang, next.load_g.abs_diff(last.load_g));
+    match next.load_g.cmp(&last.load_g) {
+        Ordering::Greater => fill(words.more_than_last, &[&change]),
+        Ordering::Less => fill(words.less_than_last, &[&change]),
+        Ordering::Equal => words.same_as_last.into(),
     }
 }
 

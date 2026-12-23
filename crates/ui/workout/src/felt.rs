@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.701586
-+ Revised: 	2026/12/23 07:49:43.701586
++ Revised: 	2026/12/23 13:14:40.796907
 */
 
 //! How the set felt: five steps, easiest on top. One tap answers.
 
 use crate::icons::FeelDisc;
 use crate::session::Draft;
-use crate::words::{exercise_name, feel_name, load_reps};
 use dioxus::prelude::*;
 use kartres_training::Feel;
+use kartres_ui_shared::words::{exercise_name, feel_name, load_reps};
 use kartres_ui_shared::{App, Rule};
 
 /// The question after every set.

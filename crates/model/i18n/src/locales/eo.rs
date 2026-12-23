@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/23 07:49:39.313802
++ Revised: 	2026/12/23 13:14:37.643800
 */
 
 //! Esperanto.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lundo", "Mardo", "Merkredo", "Ĵaŭdo", "Vendredo", "Sabato", "Dimanĉo"],
@@ -17,7 +17,18 @@ pub const STRINGS: Strings = Strings {
     level: "Nivelo {}",
     level_word: "NIVELO",
     todays_trial: "La hodiaŭa provo",
-    days: ["Puŝado", "Tirado", "Kruroj"],
+    days: [
+        "Puŝado",
+        "Tirado",
+        "Kruroj",
+        "Supra korpo A",
+        "Supra korpo B",
+        "Malsupra korpo A",
+        "Malsupra korpo B",
+        "Tuta korpo A",
+        "Tuta korpo B",
+        "Tuta korpo C",
+    ],
     exercises: [
         "Kuŝa puŝlevo",
         "Ŝultra puŝlevo",
@@ -28,6 +39,31 @@ pub const STRINGS: Strings = Strings {
         "Kaŭrado",
         "Rumana mortlevo",
         "Suralevado",
+        "Krura premado",
+        "Koksa puŝo",
+        "Krura fleksado",
+        "Dekliva puŝlevo",
+        "Brusta premo per maŝino",
+        "Flanka levado",
+        "Sida remado",
+        "Manpeza remado",
+        "Martela fleksado",
+        "Kaŭrado kun manpezilo",
+        "Dividita kaŭrado",
+        "Mortlevo kun manpeziloj",
+        "Planka puŝlevo",
+        "Tricepso super la kapo",
+        "Suralevado kun manpeziloj",
+        "Brakpuŝoj",
+        "Pintaj brakpuŝoj",
+        "Diamantaj brakpuŝoj",
+        "Remado sub tablo",
+        "Dorsa streĉado",
+        "Kaŭrado sen pezo",
+        "Malantaŭa paŝego",
+        "Gluta ponto",
+        "Unukrura ponto",
+        "Unukrura suralevado",
     ],
     cycle_step: "Sesio {} de ĉi tiu ciklo",
     first_up: "Unue",
@@ -37,6 +73,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "La sama pezo kiel lastfoje",
     last_time: "Lastfoje {} kg × {} · {}",
     finding: "Ni trovu vian pezon: komencu malpeze kaj altigu ĝin serion post serio",
+    reps_only: "{} ripetoj",
+    more_reps_than_last: "+{} ripetoj kompare kun la lasta fojo",
+    fewer_reps_than_last: "−{} ripetoj kompare kun la lasta fojo",
+    same_reps_as_last: "Tiom, kiom lastfoje",
+    last_time_reps: "Lastfoje {} ripetoj · {}",
+    finding_reps: "Ni trovu vian nombron: altigu ĝin serion post serio",
     comeback: "{} tagoj da paŭzo: hodiaŭ pli malpeze",
     about_minutes: "Ĉirkaŭ {} minutoj",
     never_trained: "Via unua sesio",
@@ -97,4 +139,31 @@ pub const STRINGS: Strings = Strings {
     licence: "PayBack-Permesilo (PBL) v{}",
     fonts: "Tiparoj Grenze kaj Spectral, SIL Open Font License 1.1",
     not_saved: "Ne eblis konservi en ĉi tiu aparato. Liberigu spacon kaj provu denove.",
+    questions: Questions {
+        goal: "Por kio vi trejnas?",
+        goals: ["Pli da muskoloj", "Pli da forto", "Perdi grason", "Esti en formo"],
+        days: "Kiom da tagoj semajne?",
+        days_a_week: "{} tagojn semajne",
+        experience: "De kiam vi trejnas?",
+        experiences: ["Mi komencas", "Kelkajn monatojn", "Jarojn"],
+        equipment: "Per kio vi trejnas?",
+        equipments: ["En trejnejo", "Per manpeziloj, hejme", "Nur per mia korpo"],
+        sore: "Ĉu io doloras?",
+        sore_hint: "Via plano ŝparos tiun parton. Se la doloro restas, konsultu fakulon.",
+        areas: ["Ŝultroj", "Kubutoj", "Manradikoj", "Malsupra dorso", "Genuoj"],
+        none_sore: "Nenio doloras",
+        mascot: "Kiu iros kun vi?",
+        ready: "Via plano estas preta",
+        week: "Via semajno",
+        swapped: "Ŝanĝita por ke ne doloru",
+        left_out: "{}: forlasita",
+        later: "Poste",
+        plan: "Via plano",
+        replan: "Respondi denove",
+        know_weight: "Ĉu vi scias, kiom da pezo?",
+        know_hint: "Tiu, kiun vi kutime levas por {} ripetoj.",
+        find_it: "Ni trovu ĝin kune",
+        know_it: "Mi konas ĝin",
+        usual: "Kiom vi kutime levas?",
+    },
 };

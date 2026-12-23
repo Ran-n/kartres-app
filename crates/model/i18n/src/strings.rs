@@ -1,10 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.956890
-+ Revised: 	2026/12/23 07:49:39.956890
++ Revised: 	2026/12/23 13:14:38.155547
 */
 
 //! One language's texts.
+
+use crate::Questions;
 
 /// Every text, by where it shows. `{}` marks a value.
 #[derive(Debug)]
@@ -21,10 +23,10 @@ pub struct Strings {
     pub level_word: &'static str,
     /// Over the day's name.
     pub todays_trial: &'static str,
-    /// The training days, in plan order.
-    pub days: [&'static str; 3],
-    /// The exercises, in plan order.
-    pub exercises: [&'static str; 9],
+    /// The kinds of training day, in the order of `kartres-workout`'s `Day`.
+    pub days: [&'static str; 10],
+    /// The exercises, in the order of `kartres-workout`'s `Exercise`.
+    pub exercises: [&'static str; 34],
     /// Which session of the cycle this is: its number.
     pub cycle_step: &'static str,
     /// Over the first exercise.
@@ -41,6 +43,18 @@ pub struct Strings {
     pub last_time: &'static str,
     /// A first load still being found.
     pub finding: &'static str,
+    /// Reps with the body alone.
+    pub reps_only: &'static str,
+    /// More reps than last time, with the body alone.
+    pub more_reps_than_last: &'static str,
+    /// Fewer reps than last time, with the body alone.
+    pub fewer_reps_than_last: &'static str,
+    /// The same reps as last time, with the body alone.
+    pub same_reps_as_last: &'static str,
+    /// Last time with the body alone: reps, how it felt.
+    pub last_time_reps: &'static str,
+    /// The reps still being found, with the body alone.
+    pub finding_reps: &'static str,
     /// The session is lighter after time away: the days.
     pub comeback: &'static str,
     /// How long the session takes.
@@ -161,4 +175,6 @@ pub struct Strings {
     pub fonts: &'static str,
     /// Something could not be kept on the device.
     pub not_saved: &'static str,
+    /// Onboarding and the plan it makes.
+    pub questions: Questions,
 }

@@ -1,20 +1,21 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.159993
-+ Revised: 	2026/12/23 07:49:44.159993
++ Revised: 	2026/12/23 13:14:41.424914
 */
 
 //! The session's loop: which of its screens shows, and what each answer leads to.
 
-use crate::{felt::Felt, lift::Fewer, lift::Lift, rest::Rest};
+use crate::{felt::Felt, lift::Fewer, lift::Lift, rest::Rest, usual::Usual};
 use dioxus::prelude::*;
-use kartres_training::{Feel, SetRecord};
+use kartres_training::{Feel, Kit, SetRecord};
 use kartres_ui_shared::App;
-use kartres_workout::{Event, Upcoming};
+use kartres_workout::{Event, Experience, Training, Upcoming};
 
 /// The step of the loop on screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Phase {
+    Usual,
     Lift,
     Fewer,
     Felt,
@@ -62,6 +63,23 @@ impl Draft {
     }
 }
 
+/// The screen a set opens on: before the first set ever of an exercise with a load, whoever has trained before is
+/// asked whether they know theirs.
+fn opening(training: &Training, plan: &Upcoming) -> Phase {
+    let new_here = training
+        .profile
+        .as_ref()
+        .is_none_or(|p| p.experience == Experience::New);
+    let done_before = training
+        .exercise(plan.exercise)
+        .is_some_and(|state| state.last.is_some());
+    if plan.finding && plan.number == 1 && plan.scheme.kit != Kit::Body && !new_here && !done_before {
+        Phase::Usual
+    } else {
+        Phase::Lift
+    }
+}
+
 /// Seconds between two moments, never negative.
 pub fn seconds(from: i64, to: i64) -> u32 {
     u32::try_from((to - from).max(0)).unwrap_or(u32::MAX)
@@ -71,9 +89,9 @@ pub fn seconds(from: i64, to: i64) -> u32 {
 #[component]
 pub fn Session(on_end: EventHandler) -> Element {
     let app = App::get();
-    let mut phase = use_signal(|| Phase::Lift);
     let mut rested_from = use_signal(|| None::<i64>);
     let first = app.training().peek().upcoming();
+    let mut phase = use_signal(|| first.map_or(Phase::Lift, |plan| opening(&app.training().peek(), &plan)));
     let mut draft = use_signal(|| first.map(|plan| Draft::new(plan, kartres_clock::now_unix(), 0)));
     let end = move |()| {
         app.log(Event::Ended);
@@ -112,21 +130,33 @@ pub fn Session(on_end: EventHandler) -> Element {
             return end(());
         }
         phase.set(Phase::Rest {
-            until: now + i64::from(current.plan.exercise.scheme().rest_s),
+            until: now + i64::from(current.plan.scheme.rest_s),
         });
     };
     let lift_again = move |()| {
         let now = kartres_clock::now_unix();
         let rest_s = rested_from().map_or(0, |from| seconds(from, now));
-        draft.set(
-            app.training()
-                .peek()
-                .upcoming()
-                .map(|plan| Draft::new(plan, now, rest_s)),
-        );
+        let training = app.training();
+        let next = training.peek().upcoming();
+        draft.set(next.map(|plan| Draft::new(plan, now, rest_s)));
+        phase.set(next.map_or(Phase::Lift, |plan| opening(&training.peek(), &plan)));
+    };
+    let usual = move |load_g: Option<u32>| {
+        let now = kartres_clock::now_unix();
+        if let Some(load_g) = load_g {
+            app.log(Event::Known {
+                exercise: current.plan.exercise,
+                load_g,
+            });
+        }
+        let next = app.training().peek().upcoming();
+        draft.set(next.map(|plan| Draft::new(plan, now, current.rest_s)));
         phase.set(Phase::Lift);
     };
     match phase() {
+        Phase::Usual => rsx! {
+            Usual { plan: current.plan, on_answer: usual, on_end: end }
+        },
         Phase::Lift => rsx! {
             Lift { draft: current, on_change: move |next| draft.set(Some(next)), on_all: move |()| answer(current.reps), on_fewer: move |()| phase.set(Phase::Fewer), on_end: end }
         },

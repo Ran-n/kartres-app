@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.408172
-+ Revised: 	2026/12/23 07:49:39.408172
++ Revised: 	2026/12/23 13:14:37.743621
 */
 
 //! Spanish.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
@@ -17,7 +17,18 @@ pub const STRINGS: Strings = Strings {
     level: "Nivel {}",
     level_word: "NIVEL",
     todays_trial: "La prueba de hoy",
-    days: ["Empuje", "Tirón", "Piernas"],
+    days: [
+        "Empuje",
+        "Tirón",
+        "Piernas",
+        "Tren superior A",
+        "Tren superior B",
+        "Tren inferior A",
+        "Tren inferior B",
+        "Cuerpo entero A",
+        "Cuerpo entero B",
+        "Cuerpo entero C",
+    ],
     exercises: [
         "Press de banca",
         "Press de hombros",
@@ -28,6 +39,31 @@ pub const STRINGS: Strings = Strings {
         "Sentadilla",
         "Peso muerto rumano",
         "Elevación de gemelos",
+        "Prensa de piernas",
+        "Empuje de cadera",
+        "Curl femoral",
+        "Press inclinado",
+        "Press de pecho en máquina",
+        "Elevación lateral",
+        "Remo sentado",
+        "Remo con mancuerna",
+        "Curl martillo",
+        "Sentadilla goblet",
+        "Sentadilla dividida",
+        "Peso muerto con mancuernas",
+        "Press en el suelo",
+        "Tríceps sobre la cabeza",
+        "Gemelos con mancuernas",
+        "Flexiones",
+        "Flexiones en pica",
+        "Flexiones en diamante",
+        "Remo bajo una mesa",
+        "Extensión lumbar",
+        "Sentadilla sin peso",
+        "Zancada atrás",
+        "Puente de glúteos",
+        "Puente a una pierna",
+        "Gemelos a una pierna",
     ],
     cycle_step: "Sesión {} de este ciclo",
     first_up: "Para empezar",
@@ -37,6 +73,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "El mismo peso que la última vez",
     last_time: "La última vez {} kg × {} · {}",
     finding: "Vamos a encontrar tu peso: empieza ligero y sube serie a serie",
+    reps_only: "{} repeticiones",
+    more_reps_than_last: "+{} repeticiones sobre la última vez",
+    fewer_reps_than_last: "−{} repeticiones sobre la última vez",
+    same_reps_as_last: "Las mismas que la última vez",
+    last_time_reps: "La última vez {} repeticiones · {}",
+    finding_reps: "Vamos a encontrar tu número: sube serie a serie",
     comeback: "{} días de descanso: hoy vamos más ligeros",
     about_minutes: "Unos {} minutos",
     never_trained: "Tu primera sesión",
@@ -97,4 +139,31 @@ pub const STRINGS: Strings = Strings {
     licence: "Licencia PayBack (PBL) v{}",
     fonts: "Tipos de letra Grenze y Spectral, SIL Open Font License 1.1",
     not_saved: "No se ha podido guardar en este dispositivo. Libera espacio e inténtalo de nuevo.",
+    questions: Questions {
+        goal: "¿Para qué entrenas?",
+        goals: ["Ganar músculo", "Ganar fuerza", "Perder grasa", "Estar en forma"],
+        days: "¿Cuántos días a la semana?",
+        days_a_week: "{} días a la semana",
+        experience: "¿Cuánto llevas entrenando?",
+        experiences: ["Estoy empezando", "Unos meses", "Años"],
+        equipment: "¿Con qué entrenas?",
+        equipments: ["En un gimnasio", "Con mancuernas, en casa", "Solo con mi cuerpo"],
+        sore: "¿Te duele algo?",
+        sore_hint: "El plan tendrá cuidado con eso. Si el dolor no se va, consulta a un profesional.",
+        areas: ["Hombros", "Codos", "Muñecas", "Zona lumbar", "Rodillas"],
+        none_sore: "No me duele nada",
+        mascot: "¿Quién va contigo?",
+        ready: "Tu plan está listo",
+        week: "Tu semana",
+        swapped: "Cambiado para que no te duela",
+        left_out: "{}: queda fuera",
+        later: "Más tarde",
+        plan: "Tu plan",
+        replan: "Responder otra vez",
+        know_weight: "¿Sabes con qué peso?",
+        know_hint: "El que sueles mover en {} repeticiones.",
+        find_it: "Lo encontramos juntos",
+        know_it: "Lo sé",
+        usual: "¿Cuánto sueles levantar?",
+    },
 };

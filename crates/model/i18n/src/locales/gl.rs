@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.554052
-+ Revised: 	2026/12/23 07:49:39.554052
++ Revised: 	2026/12/23 13:14:37.931784
 */
 
 //! Galician.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: ["Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo"],
@@ -17,7 +17,18 @@ pub const STRINGS: Strings = Strings {
     level: "Nivel {}",
     level_word: "NIVEL",
     todays_trial: "A proba de hoxe",
-    days: ["Empuxe", "Tirón", "Pernas"],
+    days: [
+        "Empuxe",
+        "Tirón",
+        "Pernas",
+        "Tren superior A",
+        "Tren superior B",
+        "Tren inferior A",
+        "Tren inferior B",
+        "Corpo enteiro A",
+        "Corpo enteiro B",
+        "Corpo enteiro C",
+    ],
     exercises: [
         "Press de banca",
         "Press de ombros",
@@ -28,6 +39,31 @@ pub const STRINGS: Strings = Strings {
         "Sentadilla",
         "Peso morto romanés",
         "Elevación de xemelgos",
+        "Prensa de pernas",
+        "Empuxe de cadeira",
+        "Flexión de pernas",
+        "Press inclinado",
+        "Press de peito en máquina",
+        "Elevación lateral",
+        "Remo sentado",
+        "Remo con haltere",
+        "Flexión de martelo",
+        "Sentadilla con haltere",
+        "Sentadilla dividida",
+        "Peso morto con halteres",
+        "Press no chan",
+        "Tríceps sobre a cabeza",
+        "Xemelgos con halteres",
+        "Flexións no chan",
+        "Flexións en pico",
+        "Flexións en diamante",
+        "Remo baixo unha mesa",
+        "Extensión lumbar",
+        "Sentadilla sen peso",
+        "Zancada atrás",
+        "Ponte de glúteos",
+        "Ponte a unha perna",
+        "Xemelgos a unha perna",
     ],
     cycle_step: "Sesión {} deste ciclo",
     first_up: "Para comezar",
@@ -37,6 +73,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "O mesmo peso ca a última vez",
     last_time: "A última vez {} kg × {} · {}",
     finding: "Imos atopar o teu peso: empeza lixeiro e sobe serie a serie",
+    reps_only: "{} repeticións",
+    more_reps_than_last: "+{} repeticións sobre a última vez",
+    fewer_reps_than_last: "−{} repeticións sobre a última vez",
+    same_reps_as_last: "As mesmas ca a última vez",
+    last_time_reps: "A última vez {} repeticións · {}",
+    finding_reps: "Imos atopar o teu número: sobe serie a serie",
     comeback: "{} días de descanso: hoxe imos máis lixeiros",
     about_minutes: "Uns {} minutos",
     never_trained: "A túa primeira sesión",
@@ -97,4 +139,31 @@ pub const STRINGS: Strings = Strings {
     licence: "Licenza PayBack (PBL) v{}",
     fonts: "Tipos de letra Grenze e Spectral, SIL Open Font License 1.1",
     not_saved: "Non se puido gardar neste dispositivo. Libera espazo e téntao outra vez.",
+    questions: Questions {
+        goal: "Para que adestras?",
+        goals: ["Gañar músculo", "Gañar forza", "Perder graxa", "Estar en forma"],
+        days: "Cantos días á semana?",
+        days_a_week: "{} días á semana",
+        experience: "Canto hai que adestras?",
+        experiences: ["Estou a comezar", "Uns meses", "Anos"],
+        equipment: "Con que adestras?",
+        equipments: ["Nun ximnasio", "Con halteres, na casa", "Só co meu corpo"],
+        sore: "Dóeche algo?",
+        sore_hint: "O plan terá coidado con iso. Se a dor non marcha, consulta un profesional.",
+        areas: ["Ombros", "Cóbados", "Pulsos", "Lombo", "Xeonllos"],
+        none_sore: "Non me doe nada",
+        mascot: "Quen vai contigo?",
+        ready: "O teu plan está listo",
+        week: "A túa semana",
+        swapped: "Cambiado para que non che doia",
+        left_out: "{}: queda fóra",
+        later: "Máis tarde",
+        plan: "O teu plan",
+        replan: "Responder outra vez",
+        know_weight: "Sabes con que peso?",
+        know_hint: "O que adoitas mover en {} repeticións.",
+        find_it: "Atopámolo xuntos",
+        know_it: "Seino",
+        usual: "Canto adoitas levantar?",
+    },
 };

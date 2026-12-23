@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.518394
-+ Revised: 	2026/12/23 07:49:43.518394
++ Revised: 	2026/12/23 13:14:40.473649
 */
 
 //! The settings, kept on the device as JSON. An unknown or missing one falls back to its default.
@@ -51,6 +51,15 @@ pub enum MascotChoice {
 impl MascotChoice {
     /// Every free mascot, as Settings lists them.
     pub const ALL: [Self; 2] = [Self::Wheel, Self::Triskele];
+
+    /// Its name in the mascot's own code.
+    #[must_use]
+    pub const fn voice(self) -> &'static str {
+        match self {
+            Self::Wheel => "wheel",
+            Self::Triskele => "tri",
+        }
+    }
 }
 
 /// The settings.

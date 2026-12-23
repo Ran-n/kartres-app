@@ -1,22 +1,23 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.416154
-+ Revised: 	2026/12/23 07:49:40.416154
++ Revised: 	2026/12/23 13:14:38.604420
 */
 
-//! Double progression: reps climb to the top of the range, then the load goes up and the reps start again.
+//! Double progression: reps climb to the top of the range, then the load goes up and the reps start again. With the
+//! body alone there is no load to add, so the reps go on climbing (`body.rs`).
 
 use crate::{Feel, Kit, SetRecord};
 use serde::{Deserialize, Serialize};
 
 /// Failed sessions in a row that bring the load down.
-const FAILS_TO_DELOAD: u32 = 2;
+pub(crate) const FAILS_TO_DELOAD: u32 = 2;
 /// The load a deload leaves, in percent.
-const DELOAD_PERCENT: u32 = 90;
+pub(crate) const DELOAD_PERCENT: u32 = 90;
 /// Times the top of the range must be reached, with no failure between, for the exercise to have adapted.
 const TOPS_TO_ADAPT: u32 = 2;
 /// The most sets spent finding a first load.
-const FINDING_SETS: usize = 6;
+pub(crate) const FINDING_SETS: usize = 6;
 
 /// How an exercise is trained.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -47,6 +48,16 @@ pub struct Target {
 }
 
 impl Target {
+    /// The target of a lifter who knows the weight they usually lift: that load, from the bottom of the range.
+    #[must_use]
+    pub fn known(scheme: &Scheme, load_g: u32) -> Self {
+        Self {
+            load_g: scheme.kit.round(load_g),
+            finding: false,
+            ..Self::unknown(scheme)
+        }
+    }
+
     /// The first target of a lifter nothing is known about: light, and climbing set by set.
     #[must_use]
     pub const fn unknown(scheme: &Scheme) -> Self {
@@ -71,6 +82,9 @@ impl Target {
         let Some(last) = done.last() else {
             return Some((self.load_g, self.reps));
         };
+        if scheme.kit == Kit::Body {
+            return self.next_body_set(scheme, done, last);
+        }
         if self.finding {
             return self.next_finding_set(scheme, done, last);
         }
@@ -107,6 +121,9 @@ impl Target {
         let Some(last) = sets.last() else {
             return *self;
         };
+        if scheme.kit == Kit::Body {
+            return self.after_body(scheme, sets);
+        }
         if self.finding {
             return self.found(scheme, sets, last);
         }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.029982
-+ Revised: 	2026/12/23 07:49:40.029982
++ Revised: 	2026/12/23 13:14:38.277183
 */
 
 //! The texts and the numbers in every language.
@@ -9,7 +9,7 @@
 use kartres_i18n::{Lang, clock, fill, kilos, percent};
 
 /// The texts with values, with how many each takes.
-fn templates(lang: Lang) -> [(&'static str, usize); 21] {
+fn templates(lang: Lang) -> [(&'static str, usize); 30] {
     let t = lang.strings();
     [
         (t.date, 3),
@@ -33,6 +33,15 @@ fn templates(lang: Lang) -> [(&'static str, usize); 21] {
         (t.made_by, 1),
         (t.licence, 1),
         (t.begin, 0),
+        (t.reps_only, 1),
+        (t.more_reps_than_last, 1),
+        (t.fewer_reps_than_last, 1),
+        (t.last_time_reps, 2),
+        (t.same_reps_as_last, 0),
+        (t.questions.days_a_week, 1),
+        (t.questions.left_out, 1),
+        (t.questions.know_hint, 1),
+        (t.questions.ready, 0),
     ]
 }
 

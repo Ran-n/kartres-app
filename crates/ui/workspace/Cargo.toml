@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:44.406842
-#+ Revised: 	2026/12/23 07:49:44.406842
+#+ Revised: 	2026/12/23 13:14:41.688784
 # ------------------------------------------------------------------------------
 
 # The shell: which screen shows, and the mascot that stays mounted
@@ -17,9 +17,11 @@ publish.workspace = true
 
 [dependencies]
 kartres-ui-mascot.workspace = true
+kartres-ui-onboarding.workspace = true
 kartres-ui-settings.workspace = true
 kartres-ui-shared.workspace = true
 kartres-ui-workout.workspace = true
+kartres-workout.workspace = true
 tracing.workspace = true
 dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "document"] }
 

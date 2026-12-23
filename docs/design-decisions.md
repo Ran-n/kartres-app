@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 12:50:15.861757
++ Revised: 	2026/12/23 13:14:41.937380
 -->
 
 # Design decisions
@@ -72,3 +72,23 @@ languages need, Esperanto's included; check the same before changing a font or a
 
 Chrome 113, the web view of Android 14's system image, draws `color-mix` inside `drop-shadow` in the text's colour.
 Glows use a colour of their own instead: `--glow` in the app, `--red-rgb` in the mascot.
+
+## The log keeps the whole plan
+
+Onboarding's answers and the plan made from them are one record. The plan could be made again from the answers, but a
+later version may make a different one, and old sessions must still read as they were. A log without that record is
+read with the push, pull and legs plan the first version had. Taking up a new plan keeps the load and the mark of
+every exercise already trained.
+
+## How a plan is made
+
+`make.rs` in `crates/model/workout` goes from the days to a split, from each day to movements, and from each movement
+to a list of exercises for the equipment. The first exercise that strains no sore part is taken; with none, the
+movement is left out. Which exercise strains what (`Exercise::strains`) is a product choice: no source was found.
+
+## The body alone
+
+With no load to add, reps carry the progress. Every three reps won count as once at the top of a range, the pace of a
+load climbing through eight, nine and ten; waiting for the top of a wide range made some cycles take twice as long.
+For the estimate of strength the body counts as a fixed 60 kg: results are only compared with the same exercise, so
+the figure changes nothing.

@@ -1,19 +1,33 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.446931
-+ Revised: 	2026/12/23 07:49:41.446931
++ Revised: 	2026/12/23 13:14:39.259253
 */
 
 //! One line of the log.
 
-use crate::{Day, Exercise};
+use crate::{Day, Exercise, Plan, Profile};
 use kartres_training::SetRecord;
 use serde::{Deserialize, Serialize};
 
 /// What happened.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Event {
+    /// The person answered onboarding, and a plan was made.
+    Planned {
+        /// Their answers.
+        profile: Profile,
+        /// The plan made from them.
+        plan: Plan,
+    },
+    /// The person said what they usually lift, before their first set of an exercise.
+    Known {
+        /// The exercise.
+        exercise: Exercise,
+        /// The load, in grams.
+        load_g: u32,
+    },
     /// A session began.
     Started {
         /// The day trained.

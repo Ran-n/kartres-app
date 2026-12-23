@@ -1,39 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
-+ Created: 	2026/12/23 07:49:41.384125
-+ Revised: 	2026/12/23 07:49:41.384125
++ Created: 	2026/12/23 13:14:39.157423
++ Revised: 	2026/12/23 13:28:35.772779
 */
 
-//! The starter plan: push, pull and legs, in turn. Each day opens with its main lift, whose results decide the cycle.
+//! The plan: its training days in turn, and what each holds. Every day opens with its main lift, whose results decide
+//! the cycle. `make.rs` makes one from a person's answers.
 
-use kartres_training::{Kit, Scheme};
+use crate::{Area, Exercise, Experience, Goal};
+use kartres_training::Scheme;
 use serde::{Deserialize, Serialize};
 
-/// The exercises of the starter plan. The names in the log are these, so they never change.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Exercise {
-    /// Barbell bench press.
-    BenchPress,
-    /// Dumbbell shoulder press.
-    ShoulderPress,
-    /// Cable triceps pushdown.
-    TricepsPushdown,
-    /// Barbell row.
-    BarbellRow,
-    /// Lat pulldown.
-    LatPulldown,
-    /// Dumbbell curl.
-    DumbbellCurl,
-    /// Back squat.
-    Squat,
-    /// Romanian deadlift.
-    RomanianDeadlift,
-    /// Machine calf raise.
-    CalfRaise,
-}
-
-/// One training day of the plan.
+/// The kinds of training day. A plan holds each at most once. The names in the log are these: new ones go last.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Day {
@@ -43,107 +21,141 @@ pub enum Day {
     Pull,
     /// Legs.
     Legs,
-}
-
-impl Exercise {
-    /// Every exercise of the plan.
-    pub const ALL: [Self; 9] = [
-        Self::BenchPress,
-        Self::ShoulderPress,
-        Self::TricepsPushdown,
-        Self::BarbellRow,
-        Self::LatPulldown,
-        Self::DumbbellCurl,
-        Self::Squat,
-        Self::RomanianDeadlift,
-        Self::CalfRaise,
-    ];
-
-    /// How it is trained.
-    #[must_use]
-    pub const fn scheme(self) -> Scheme {
-        match self {
-            Self::BenchPress | Self::BarbellRow | Self::Squat => Scheme {
-                kit: Kit::Barbell,
-                sets: 3,
-                reps: (8, 10),
-                rest_s: 150,
-            },
-            Self::RomanianDeadlift => Scheme {
-                kit: Kit::Barbell,
-                sets: 3,
-                reps: (8, 10),
-                rest_s: 120,
-            },
-            Self::ShoulderPress => Scheme {
-                kit: Kit::Dumbbell,
-                sets: 3,
-                reps: (8, 10),
-                rest_s: 120,
-            },
-            Self::LatPulldown => Scheme {
-                kit: Kit::Machine,
-                sets: 3,
-                reps: (8, 10),
-                rest_s: 90,
-            },
-            Self::DumbbellCurl => Scheme {
-                kit: Kit::Dumbbell,
-                sets: 2,
-                reps: (10, 12),
-                rest_s: 75,
-            },
-            Self::TricepsPushdown | Self::CalfRaise => Scheme {
-                kit: Kit::Machine,
-                sets: 2,
-                reps: (10, 12),
-                rest_s: 75,
-            },
-        }
-    }
+    /// The upper body.
+    UpperA,
+    /// The upper body, with other exercises.
+    UpperB,
+    /// The lower body.
+    LowerA,
+    /// The lower body, with other exercises.
+    LowerB,
+    /// The whole body.
+    FullA,
+    /// The whole body, with other exercises.
+    FullB,
+    /// The whole body, a third way.
+    FullC,
 }
 
 impl Day {
-    /// The days, in the order they are trained.
-    pub const ALL: [Self; 3] = [Self::Push, Self::Pull, Self::Legs];
+    /// How many there are: the texts hold a name for each, in this order.
+    pub const COUNT: usize = Self::FullC as usize + 1;
+}
 
-    /// The day's exercises, the main lift first.
+/// An exercise in a plan, and how it is trained there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Lift {
+    /// The exercise.
+    pub exercise: Exercise,
+    /// Its sets, reps and rest.
+    pub scheme: Scheme,
+}
+
+/// One training day of a plan. It holds at least one lift, the main one first.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DayPlan {
+    /// Which day it is.
+    pub day: Day,
+    /// What is done, in order.
+    pub lifts: Vec<Lift>,
+}
+
+/// An exercise changed for the sake of a part that hurts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Swap {
+    /// What the plan would have held.
+    pub from: Exercise,
+    /// What it holds instead; `None` when nothing safer trains the same.
+    pub to: Option<Exercise>,
+    /// The part it spares.
+    pub area: Area,
+}
+
+/// A whole plan. The log keeps it whole, not only the answers behind it, so a later version that makes other plans
+/// still reads the old sessions as they were.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Plan {
+    /// The days, in the order they are trained; at least one.
+    pub days: Vec<DayPlan>,
+    /// What was changed for the parts that hurt.
+    pub swaps: Vec<Swap>,
+}
+
+impl Plan {
+    /// Push, pull and legs in the gym: the plan of a log from before onboarding.
     #[must_use]
-    pub const fn exercises(self) -> [Exercise; 3] {
-        match self {
-            Self::Push => [Exercise::BenchPress, Exercise::ShoulderPress, Exercise::TricepsPushdown],
-            Self::Pull => [Exercise::BarbellRow, Exercise::LatPulldown, Exercise::DumbbellCurl],
-            Self::Legs => [Exercise::Squat, Exercise::RomanianDeadlift, Exercise::CalfRaise],
+    pub fn starter() -> Self {
+        use Exercise::{
+            BarbellRow, BenchPress, CalfRaise, DumbbellCurl, LatPulldown, RomanianDeadlift, ShoulderPress, Squat,
+            TricepsPushdown,
+        };
+        let day = |day, exercises: [Exercise; 3]| DayPlan {
+            day,
+            lifts: exercises.map(|e| e.lift(Goal::Muscle, Experience::New)).to_vec(),
+        };
+        Self {
+            days: vec![
+                day(Day::Push, [BenchPress, ShoulderPress, TricepsPushdown]),
+                day(Day::Pull, [BarbellRow, LatPulldown, DumbbellCurl]),
+                day(Day::Legs, [Squat, RomanianDeadlift, CalfRaise]),
+            ],
+            swaps: Vec::new(),
         }
     }
 
+    /// What `day` holds, or `None` when it isn't in this plan.
+    #[must_use]
+    pub fn day(&self, day: Day) -> Option<&DayPlan> {
+        self.days.iter().find(|d| d.day == day)
+    }
+
+    /// The day after `day`; the first one when `day` isn't in this plan.
+    #[must_use]
+    pub fn after(&self, day: Day) -> Option<Day> {
+        let next = self.days.iter().position(|d| d.day == day).map_or(0, |i| i + 1);
+        self.days.get(next).or_else(|| self.days.first()).map(|d| d.day)
+    }
+
+    /// Every lift of every day; one that comes on two days comes twice.
+    pub fn lifts(&self) -> impl Iterator<Item = Lift> {
+        self.days.iter().flat_map(|d| d.lifts.iter().copied())
+    }
+
+    /// The lifts whose results decide the cycle.
+    pub fn main_lifts(&self) -> impl Iterator<Item = Exercise> {
+        self.days.iter().filter_map(DayPlan::main_lift)
+    }
+}
+
+impl DayPlan {
     /// The lift whose results decide the cycle.
     #[must_use]
-    pub const fn main_lift(self) -> Exercise {
-        self.exercises()[0]
+    pub fn main_lift(&self) -> Option<Exercise> {
+        self.lifts.first().map(|l| l.exercise)
     }
 
-    /// The day after this one.
+    /// About how long the day takes, in minutes.
     #[must_use]
-    pub const fn next(self) -> Self {
-        match self {
-            Self::Push => Self::Pull,
-            Self::Pull => Self::Legs,
-            Self::Legs => Self::Push,
+    pub fn minutes(&self) -> u32 {
+        minutes(self.lifts.iter())
+    }
+}
+
+/// About how long `lifts` take, in minutes: the sets at 45 s each, the rests, and two minutes to change exercise.
+pub(crate) fn minutes<'a>(lifts: impl Iterator<Item = &'a Lift>) -> u32 {
+    let seconds: u32 = lifts
+        .map(|l| u32::try_from(l.scheme.sets).unwrap_or(0) * (45 + l.scheme.rest_s) + 120)
+        .sum();
+    seconds.div_ceil(300) * 5
+}
+
+impl Exercise {
+    /// The exercise as someone with this goal and experience trains it.
+    #[must_use]
+    pub fn lift(self, goal: Goal, experience: Experience) -> Lift {
+        Lift {
+            exercise: self,
+            scheme: self.scheme(goal, experience),
         }
-    }
-
-    /// About how long the day takes, in minutes: the sets at 45 s each, the rests, and two minutes to change exercise.
-    #[must_use]
-    pub fn minutes(self) -> u32 {
-        let seconds: u32 = self
-            .exercises()
-            .iter()
-            .map(|e| {
-                let scheme = e.scheme();
-                u32::try_from(scheme.sets).unwrap_or(0) * (45 + scheme.rest_s) + 120
-            })
-            .sum();
-        seconds.div_ceil(300) * 5
     }
 }

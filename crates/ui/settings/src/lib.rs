@@ -1,31 +1,30 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/23 07:49:43.012103
++ Revised: 	2026/12/23 13:14:40.152623
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
 //! unfolds its choices.
 
 mod about;
-mod figures;
 
 use about::About;
 use dioxus::prelude::*;
-use figures::Figure;
 use kartres_i18n::Lang;
-use kartres_ui_mascot::Sound;
+use kartres_ui_mascot::{Figure, Sound};
 use kartres_ui_shared::{App, MascotChoice, Rule, Theme};
 
 /// The settings screen.
 #[component]
-pub fn Settings(on_back: EventHandler) -> Element {
+pub fn Settings(on_back: EventHandler, on_replan: EventHandler) -> Element {
     let words = App::get().strings();
     rsx! {
         main { class: "screen",
             h1 { {words.settings} }
             Rule {}
             div { class: "menu",
+                PlanLine { on_replan }
                 MascotLine {}
                 SoundLine {}
                 ThemeLine {}
@@ -35,6 +34,20 @@ pub fn Settings(on_back: EventHandler) -> Element {
             About {}
             div { class: "centre",
                 button { r#type: "button", class: "quiet", onclick: move |_| on_back.call(()), {words.back} }
+            }
+        }
+    }
+}
+
+/// The plan: touching it answers onboarding's questions again.
+#[component]
+fn PlanLine(on_replan: EventHandler) -> Element {
+    let words = App::get().strings().questions;
+    rsx! {
+        section {
+            button { r#type: "button", class: "line", onclick: move |_| on_replan.call(()),
+                span { class: "name", {words.plan} }
+                span { class: "value", {words.replan} }
             }
         }
     }

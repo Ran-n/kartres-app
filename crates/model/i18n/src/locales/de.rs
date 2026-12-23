@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/23 07:49:39.173731
++ Revised: 	2026/12/23 13:14:37.423117
 */
 
 //! German.
 
-use crate::Strings;
+use crate::{Questions, Strings};
 
 pub const STRINGS: Strings = Strings {
     weekdays: [
@@ -25,7 +25,18 @@ pub const STRINGS: Strings = Strings {
     level: "Stufe {}",
     level_word: "STUFE",
     todays_trial: "Die heutige Prüfung",
-    days: ["Drücken", "Ziehen", "Beine"],
+    days: [
+        "Drücken",
+        "Ziehen",
+        "Beine",
+        "Oberkörper A",
+        "Oberkörper B",
+        "Unterkörper A",
+        "Unterkörper B",
+        "Ganzkörper A",
+        "Ganzkörper B",
+        "Ganzkörper C",
+    ],
     exercises: [
         "Bankdrücken",
         "Schulterdrücken",
@@ -36,6 +47,31 @@ pub const STRINGS: Strings = Strings {
         "Kniebeuge",
         "Rumänisches Kreuzheben",
         "Wadenheben",
+        "Beinpresse",
+        "Hip Thrust",
+        "Beinbeuger",
+        "Schrägbankdrücken",
+        "Brustpresse",
+        "Seitheben",
+        "Rudern im Sitzen",
+        "Kurzhantelrudern",
+        "Hammercurls",
+        "Goblet-Kniebeuge",
+        "Split-Kniebeuge",
+        "Kreuzheben mit Kurzhanteln",
+        "Bodendrücken",
+        "Trizepsstrecken über Kopf",
+        "Wadenheben mit Kurzhanteln",
+        "Liegestütze",
+        "Pike-Liegestütze",
+        "Diamant-Liegestütze",
+        "Rudern unter dem Tisch",
+        "Rückenstrecken",
+        "Kniebeuge ohne Gewicht",
+        "Ausfallschritt rückwärts",
+        "Glute Bridge",
+        "Einbeinige Glute Bridge",
+        "Einbeiniges Wadenheben",
     ],
     cycle_step: "Einheit {} dieses Zyklus",
     first_up: "Zuerst",
@@ -45,6 +81,12 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "Gleiches Gewicht wie letztes Mal",
     last_time: "Letztes Mal {} kg × {} · {}",
     finding: "Wir finden dein Gewicht: leicht anfangen und Satz für Satz steigern",
+    reps_only: "{} Wiederholungen",
+    more_reps_than_last: "+{} Wiederholungen gegenüber letztem Mal",
+    fewer_reps_than_last: "−{} Wiederholungen gegenüber letztem Mal",
+    same_reps_as_last: "So viele wie letztes Mal",
+    last_time_reps: "Letztes Mal {} Wiederholungen · {}",
+    finding_reps: "Wir finden deine Zahl: Satz für Satz steigern",
     comeback: "{} Tage Pause: heute etwas leichter",
     about_minutes: "Etwa {} Minuten",
     never_trained: "Deine erste Einheit",
@@ -105,4 +147,31 @@ pub const STRINGS: Strings = Strings {
     licence: "PayBack-Lizenz (PBL) v{}",
     fonts: "Schriften Grenze und Spectral, SIL Open Font License 1.1",
     not_saved: "Konnte auf diesem Gerät nicht gespeichert werden. Schaffe Platz und versuche es noch einmal.",
+    questions: Questions {
+        goal: "Wofür trainierst du?",
+        goals: ["Mehr Muskeln", "Mehr Kraft", "Fett verlieren", "Fit sein"],
+        days: "Wie viele Tage pro Woche?",
+        days_a_week: "{} Tage pro Woche",
+        experience: "Wie lange trainierst du schon?",
+        experiences: ["Ich fange gerade an", "Ein paar Monate", "Jahre"],
+        equipment: "Womit trainierst du?",
+        equipments: ["Im Fitnessstudio", "Kurzhanteln zu Hause", "Nur mit dem Körper"],
+        sore: "Tut dir etwas weh?",
+        sore_hint: "Dein Plan nimmt Rücksicht darauf. Bleibt der Schmerz, frag eine Fachperson.",
+        areas: ["Schultern", "Ellenbogen", "Handgelenke", "Unterer Rücken", "Knie"],
+        none_sore: "Mir tut nichts weh",
+        mascot: "Wer begleitet dich?",
+        ready: "Dein Plan ist fertig",
+        week: "Deine Woche",
+        swapped: "Geändert, damit nichts wehtut",
+        left_out: "{}: entfällt",
+        later: "Später",
+        plan: "Dein Plan",
+        replan: "Neu beantworten",
+        know_weight: "Kennst du dein Gewicht dafür?",
+        know_hint: "Das, was du sonst für {} Wiederholungen nimmst.",
+        find_it: "Gemeinsam finden",
+        know_it: "Ich kenne es",
+        usual: "Wie viel hebst du sonst?",
+    },
 };
