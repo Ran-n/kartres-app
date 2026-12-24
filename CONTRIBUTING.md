@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.102887
-+ Revised: 	2026/12/24 03:21:15.792161
++ Revised: 	2026/12/24 12:39:10.418641
 -->
 
 
@@ -52,7 +52,7 @@ Open an issue and include:
 1. Fork the repository
 2. Branch from `main`
 3. Make your change
-4. Run `bash packaging/ci.sh` (the checks CI runs: the format check, the lint, the tests and `cargo audit`)
+4. Run `bash packaging/ci.sh` (the checks CI runs: the Python scripts' lint, the format check, the lint, the tests, `cargo audit` and the walk through the web app)
 5. Commit following the style below
 6. Open a pull request against `main` and describe *why* the change is needed
 
@@ -89,7 +89,7 @@ Commits use a bracketed title line followed by a Conventional Commits body.
 
 ## License
 
-This project is distributed under the [PayBack License (PBL) v2.0](LICENSE).
+This project is distributed under the [PayBack License (PBL) v2.1](LICENSE).
 
 Contributing does not transfer copyright. Non-trivial contributions may entitle contributors to a revenue share, subject to being listed in `CONTRIBUTORS` and a quorum vote among existing contributors.
 
