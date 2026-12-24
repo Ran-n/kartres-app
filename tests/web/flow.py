@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/24 12:39:52.531688
+Revised: 2026/12/24 13:47:23.951063
 
 Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check
 what a person would see. The account server is a stand-in (`account_server.py`), or a real one with --server.
@@ -72,8 +72,20 @@ def second_device(walk: Walk, page: Page) -> None:
     other.tap("Sign in")
     expect(page.get_by_role("alert")).to_contain_text("is wrong")
     page.get_by_label("Password").fill(PASSWORD)
+    # signed in, and then the connection drops: a plan must not be asked for while the account may have one
+    page.route("**/v1/records?*", lambda route: route.abort())
     other.tap("Sign in")
+    expect(page.get_by_text("can’t be reached")).to_be_visible(timeout=20_000)
+    other.look("fetch")
+    page.unroute("**/v1/records?*")
+    other.tap("Try again")
     expect(page.get_by_role("heading", name="Pull day")).to_be_visible(timeout=20_000)
+    leave_it(other)
+
+
+def leave_it(other: Walk) -> None:
+    """Look at the account and sign this device out: nothing of it stays."""
+    page = other.page
     press(page.get_by_role("button", name=SETTINGS))
     press(page.get_by_role("button", name="Account"))
     expect(page.get_by_text("Everything is saved")).to_be_visible()
@@ -85,7 +97,7 @@ def second_device(walk: Walk, page: Page) -> None:
     expect(page.get_by_role("button", name="Create an account")).to_be_visible()
     left = page.evaluate("Object.keys(localStorage).filter(k => /record|outbox|account/.test(k))")
     if left:
-        walk.failures.append(f"{walk.name}: signing out left {left}")
+        other.failures.append(f"{other.name}: signing out left {left}")
 
 
 def without_connection(walk: Walk) -> None:

@@ -2938,6 +2938,7 @@ name = "kartres-ui-shared"
 version = "0.1.0"
 dependencies = [
  "dioxus",
+ "futures-channel",
  "kartres-clock",
  "kartres-i18n",
  "kartres-paths",

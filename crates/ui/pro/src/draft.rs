@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.719971
-+ Revised: 	2026/12/24 12:39:33.193630
++ Revised: 	2026/12/24 13:47:22.599062
 */
 
 //! A routine being written.
@@ -29,6 +29,8 @@ pub struct Draft {
     pub cycle: Option<u32>,
     /// The exercises made while writing it.
     pub crafts: Vec<Craft>,
+    /// What was in the text and has no place here: exercises written twice in a day, and days past the last one.
+    pub left_out: Vec<String>,
     loads: Vec<(Exercise, u32)>,
 }
 
@@ -54,7 +56,14 @@ impl Draft {
     /// any other; the rest are made.
     pub fn read(written: Vec<WrittenDay>, day_words: &str, training: &Training) -> Self {
         let mut draft = Self::default();
-        for day in written.into_iter().take(MOST_DAYS) {
+        for (i, day) in written.into_iter().enumerate() {
+            if draft.is_full() {
+                let name = Some(day.name).filter(|name| !name.is_empty());
+                draft
+                    .left_out
+                    .push(name.unwrap_or_else(|| fill(day_words, &[&(i + 1).to_string()])));
+                continue;
+            }
             draft.add_day(day_words);
             let at = draft.days.len() - 1;
             if !day.name.is_empty() {
@@ -69,6 +78,10 @@ impl Draft {
 
     fn add_written(&mut self, day: usize, lift: &WrittenLift, training: &Training) {
         let exercise = self.find(&lift.name, training).unwrap_or_else(|| self.make(&lift.name));
+        if self.days[day].lifts.iter().any(|l| l.exercise == exercise) {
+            self.left_out.push(lift.name.clone());
+            return;
+        }
         self.add(day, exercise, training);
         let Some(added) = self.days[day].lifts.iter_mut().find(|l| l.exercise == exercise) else {
             return;
@@ -107,9 +120,14 @@ impl Draft {
         made.map_or_else(|| exercise_name(words, training, exercise), |craft| craft.name.clone())
     }
 
+    /// Whether it has all the days it can.
+    pub fn is_full(&self) -> bool {
+        self.days.len() >= MOST_DAYS
+    }
+
     /// Adds a day, named by its number.
     pub fn add_day(&mut self, words: &str) {
-        if self.days.len() < MOST_DAYS {
+        if !self.is_full() {
             self.days.push(DayPlan {
                 day: Day::Own(new_number()),
                 name: Some(fill(words, &[&(self.days.len() + 1).to_string()])),
@@ -152,13 +170,11 @@ impl Draft {
             .iter()
             .flat_map(|d| d.lifts.iter().map(|l| l.exercise))
             .collect();
-        for craft in self
+        let made = self
             .crafts
             .iter()
-            .filter(|craft| used.contains(&Exercise::Own(craft.id)))
-        {
-            app.log(Event::Crafted(craft.clone()));
-        }
+            .filter(|craft| used.contains(&Exercise::Own(craft.id)));
+        let mut events: Vec<Event> = made.cloned().map(Event::Crafted).collect();
         let plan = Plan {
             days: self
                 .days
@@ -170,9 +186,16 @@ impl Draft {
             own: true,
             ..Plan::default()
         };
-        app.log(Event::Planned { profile, plan });
-        for &(exercise, load_g) in self.loads.iter().filter(|(exercise, _)| used.contains(exercise)) {
-            app.log(Event::Known { exercise, load_g });
+        events.push(Event::Planned { profile, plan });
+        let loads = self.loads.iter().filter(|(exercise, _)| used.contains(exercise));
+        events.extend(loads.map(|&(exercise, load_g)| Event::Known { exercise, load_g }));
+        let account = app.reopened();
+        for event in events {
+            app.log(event);
+            // another window signed in to another account: the routine isn't theirs
+            if app.reopened() != account {
+                return;
+            }
         }
     }
 }
@@ -219,6 +242,18 @@ mod tests {
             (draft.days[0].lifts[1].scheme.rest_s, draft.days[1].lifts[0].exercise),
             (45, Exercise::PullUp)
         );
+    }
+
+    #[test]
+    fn what_has_no_place_is_named() {
+        let text = format!(
+            "Push\nBench press 1x5\nBench press 3x8\n{}",
+            (2..=16).fold(String::new(), |text, i| text + &format!("Day {i}\nSquat 5x5\n"))
+        );
+        let draft = Draft::read(read_plan(&text), "Day {}", &Training::default());
+        assert_eq!((draft.days.len(), draft.days[0].lifts[0].scheme.sets), (MOST_DAYS, 1));
+        assert_eq!(draft.left_out, ["Bench press", "Day 15", "Day 16"]);
+        assert!(draft.is_full());
     }
 
     #[test]

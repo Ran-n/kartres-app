@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/24 12:39:11.508530
++ Revised: 	2026/12/24 13:47:19.601156
 -->
 
 <div align="center">
@@ -70,7 +70,7 @@ their colours and other ways to show your level, and Pro mode. Subscribing isnâ€
 1. **Today** shows the day's first exercise and what has changed since last time. Tap **Begin**.
 2. Do the set and tap **All 8 done**, or **Fewer** and how many you managed.
 3. Tap how it felt, from **Felt nothing** to **Almost couldn't**. The mascot's sound tells you how the set went.
-4. Rest while the ring empties. A sound says when it is over.
+4. Rest while the ring empties. A sound says when it is over, as long as the screen is on.
 5. After the last set, the mascot plays the result: **Charged**, **Held**, a step back, or **Adapted**.
 
 ---

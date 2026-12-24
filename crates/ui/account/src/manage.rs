@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:16.292595
-+ Revised: 	2026/12/24 12:39:25.572592
++ Revised: 	2026/12/24 13:47:21.297703
 */
 
 //! The account in Settings: whether everything is saved, the devices signed in, the data, and the ways out.
@@ -12,12 +12,17 @@ use dioxus::prelude::*;
 use kartres_i18n::fill;
 use kartres_ui_shared::{App, Fold, Rule, Sync, save_file};
 
-/// The account's screen. `sign_in` is for a session the server ended.
+/// The account's screen. `on_out` follows leaving the account, whichever way; `sign_in` is for a session the server ended.
 #[component]
 pub fn Manage(on_back: EventHandler, on_out: EventHandler, sign_in: EventHandler) -> Element {
     let app = App::get();
     let words = app.strings();
     let account = app.account();
+    use_effect(move || {
+        if account.read().is_none() {
+            on_out.call(());
+        }
+    });
     let Some(held) = account() else { return rsx! {} };
     rsx! {
         main { class: "screen",
@@ -29,9 +34,9 @@ pub fn Manage(on_back: EventHandler, on_out: EventHandler, sign_in: EventHandler
                     Devices {}
                     Password {}
                     Download {}
-                    Delete { on_out }
+                    Delete {}
                 }
-                SignOut { on_out }
+                SignOut {}
             }
             div { class: "grow" }
             div { class: "centre",
@@ -55,9 +60,12 @@ fn Standing(expired: bool, on_sign_in: EventHandler) -> Element {
     let text = match app.syncing()() {
         Sync::Done => words.saved.into(),
         Sync::Busy | Sync::BusyAgain => words.saving.into(),
-        Sync::Offline | Sync::Failed => match app.waiting() {
-            0 => words.saved.into(),
-            waiting => fill(words.waiting, &[&waiting.to_string()]),
+        stopped @ (Sync::Offline | Sync::Failed) => match (app.waiting(), stopped) {
+            (0, _) => words.saved.into(),
+            (waiting, Sync::Offline) => fill(words.waiting, &[&waiting.to_string()]),
+            // the server took it, but there is no room here for what it answered
+            _ if (app.unsaved)() => app.strings().not_saved.into(),
+            (waiting, _) => fill(words.refused, &[&waiting.to_string()]),
         },
     };
     rsx! { p { class: "mute", role: "status", {text} } }

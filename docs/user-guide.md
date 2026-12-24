@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:24:04.230768
-+ Revised: 	2026/12/24 12:24:04.230768
++ Revised: 	2026/12/24 13:47:23.886461
 -->
 
 # User guide
@@ -27,7 +27,7 @@ Six questions make it: what you train for, how many days a week (2 to 6), how lo
 with, what hurts, and which mascot goes with you. The week then shows each day, and which exercises were changed or left
 out so they don't hurt.
 
-To change it, use **Settings › Your plan**, which asks again without losing the weights you have won.
+To change it, use **Settings › Your plan**, which asks again without losing the strength you have won.
 
 ## Training
 
@@ -39,11 +39,13 @@ something, but it won't count against you.
 - **Each set** is already filled in. Change its weight or its reps if you need to, then tap **All done**, or **Fewer** and
   how many you did.
 - **How it felt** decides the next set. "Felt nothing" adds weight; fewer reps than the exercise asks for take some off.
-- **Rest** counts down by itself. **+30 s** gives you longer, **Skip** goes on.
+- **Rest** counts down by itself. **+30 s** gives you longer, **Skip** goes on. The sound at
+  the end needs the screen on.
 - If you close the app half way, **Continue** takes you back to the same set.
 
 Reach the top of an exercise's reps and its weight goes up. Fail it two sessions in a row and it comes down a tenth. After
-more than three weeks away, the first session is lighter, and what you lift that day is your new starting point.
+more than three weeks away, the first session of every exercise is lighter, and what you lift then is your new starting
+point.
 
 ## The mascot
 
@@ -90,7 +92,8 @@ Legs
 Squat 5x5
 ```
 
-Check what it read, then **Save the routine**. Answering the plan's questions again replaces your routine, after asking.
+Each exercise goes once in a day, and a routine has at most 14 days; Kartres names what it left out. Check what it read,
+then **Save the routine**. Answering the plan's questions again replaces your routine, after asking.
 
 ## Updates
 
@@ -107,6 +110,7 @@ at once, or stops the daily check. The web app updates itself.
 | "Not saved yet" in Settings › Account | Nothing is lost: it goes up when there is a connection |
 | "Sign in again to go on saving" | Sign in with the same username; what you trained meanwhile is kept |
 | "Couldn't save on this device" | Free some space. Kartres keeps trying while it is open |
+| "The server didn't take it" | Nothing is lost: Kartres tries again by itself. If it lasts for days, report it |
 | "Too many tries" | Wait the minutes it says |
 | "The installer … stopped before it finished" | Try again; if it stops again, report it with the log it names |
 | No sound | Look at **Settings › Sound and vibration** and at the volume. A browser gives no sound before your first tap |

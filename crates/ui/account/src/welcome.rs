@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:26.498044
-+ Revised: 	2026/12/24 12:39:26.113323
++ Revised: 	2026/12/24 13:47:21.649901
 */
 
 //! The first screen: an account is made, entered or recovered. Without a connection the app can be used at once.
@@ -9,14 +9,7 @@
 use crate::field::{Field, Secret};
 use crate::refusal::refusal;
 use dioxus::prelude::*;
-use kartres_i18n::Lang;
-use kartres_ui_shared::{App, Door, Language, Rule, Typed, use_typed};
-
-/// Where the privacy pages are: one in Galician, and the English one for every other language.
-const PRIVACY: [&str; 2] = [
-    "https://github.com/Ran-n/kartres-app/blob/main/PRIVACY.gl.md",
-    "https://github.com/Ran-n/kartres-app/blob/main/PRIVACY.md",
-];
+use kartres_ui_shared::{App, Door, Language, Rule, Typed, privacy_page, use_heading, use_typed};
 
 /// The way in being shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,6 +28,7 @@ pub fn Welcome(on_in: EventHandler, start: Option<EventHandler>, on_back: Option
     let words = app.strings();
     let held = app.account().read().as_ref().map(|held| held.username.clone());
     let mut way = use_signal(|| held.is_some().then_some(Way::Known));
+    use_heading(way);
     // kept from one way in to the next
     let username = use_typed(|| held.clone().unwrap_or_default());
     let back = move |_| match way() {
@@ -129,7 +123,7 @@ fn Entry(
     rsx! {
         main { class: "screen",
             div { class: "top",
-                button { r#type: "button", class: "quiet", "data-back": "", onclick: on_back, {app.strings().back} }
+                button { r#type: "button", class: "quiet", "data-back": "", disabled: busy(), onclick: on_back, {app.strings().back} }
             }
             h1 { {title} }
             Rule {}
@@ -147,10 +141,10 @@ fn Entry(
             p { class: "wrong", role: "alert", {wrong} }
             div { class: "grow" }
             if way == Way::New {
-                a { class: "quiet link", href: PRIVACY[usize::from(app.lang() != Lang::Gl)], target: "_blank", {words.privacy} }
+                a { class: "quiet link", href: privacy_page(app.lang()), target: "_blank", {words.privacy} }
             }
             if way == Way::Known {
-                button { r#type: "button", class: "quiet", onclick: move |_| on_way.call(Way::Recovery), {words.forgot} }
+                button { r#type: "button", class: "quiet", disabled: busy(), onclick: move |_| on_way.call(Way::Recovery), {words.forgot} }
             }
             button { r#type: "submit", form: "entry", class: "act", disabled: busy() || !ready, {if busy() { words.fetching } else { action }} }
         }

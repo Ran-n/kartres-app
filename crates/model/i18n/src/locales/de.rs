@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/24 12:39:12.087164
++ Revised: 	2026/12/24 13:47:19.719729
 */
 
 //! German.
@@ -206,7 +206,7 @@ pub const STRINGS: Strings = Strings {
         offline: "Gerade gibt es keine Verbindung. Du kannst anfangen und das Konto später anlegen.",
         start: "Jetzt anfangen",
         username: "Benutzername",
-        username_hint: "3 bis 32 Buchstaben ohne Umlaute, Ziffern, _ oder -",
+        username_hint: "3 bis 32 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ oder -",
         password: "Passwort",
         password_hint: "Mindestens 10 Zeichen",
         show: "Zeigen",
@@ -227,7 +227,7 @@ pub const STRINGS: Strings = Strings {
         wrong: "Benutzername oder Passwort ist falsch.",
         wrong_code: "Benutzername oder Code ist falsch.",
         taken: "Dieser Benutzername ist vergeben.",
-        bad_username: "Dieser Name geht nicht: 3 bis 32 Buchstaben ohne Umlaute, Ziffern, _ oder -, mit einem Buchstaben am Anfang.",
+        bad_username: "Dieser Name geht nicht: 3 bis 32 Zeichen, Buchstaben ohne Umlaute, Ziffern, _ oder -, mit einem Buchstaben am Anfang.",
         weak: "Nimm 10 bis 128 Zeichen und nicht deinen Benutzernamen.",
         too_many: "Zu viele Versuche. Warte {} Min.",
         closed: "Im Moment werden keine neuen Konten angenommen.",
@@ -237,6 +237,7 @@ pub const STRINGS: Strings = Strings {
         saved: "Alles ist gespeichert",
         saving: "Wird gespeichert …",
         waiting: "Noch nicht gespeichert: {}. Das passiert, sobald es eine Verbindung gibt.",
+        refused: "Noch nicht gespeichert: {}. Der Server hat es nicht angenommen; es wird erneut versucht.",
         expired: "Melde dich neu an, um weiter zu speichern",
         change_password: "Passwort ändern",
         current_password: "Aktuelles Passwort",
@@ -327,7 +328,7 @@ pub const STRINGS: Strings = Strings {
         title: "Abo",
         pitch: [
             "Neun weitere Maskottchen, jedes mit eigenen Klängen",
-            "Deine Farbe, römische Ziffern und drei weitere Arten, die Stufe zu zeigen",
+            "Die Farbe des Maskottchens, römische Ziffern und drei weitere Arten, die Stufe zu zeigen",
             "Pro-Modus: eigene Übungen und Routinen und der Plan deines Trainers",
         ],
         free: "Training, Pläne, Verlauf und zwei Maskottchen bleiben kostenlos.",
@@ -364,7 +365,7 @@ pub const STRINGS: Strings = Strings {
         source: "Diese Kopie wurde aus dem Quellcode gebaut. Aktualisiere sie mit git pull und baue sie neu.",
         never: "Noch nicht geprüft.",
         checking: "Wird geprüft…",
-        latest: "Kartres ist aktuell (geprüft um {}).",
+        latest: "Kartres ist aktuell (letzte Prüfung: {}).",
         available: "Kartres {} ist verfügbar.",
         no_build: "Kartres {} ist da, aber noch nicht für dieses System.",
         skipped: "Kartres {} ist verfügbar; du hast es übersprungen.",

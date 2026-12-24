@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/24 12:39:12.482783
++ Revised: 	2026/12/24 13:47:19.993797
 */
 
 //! Esperanto.
@@ -198,7 +198,7 @@ pub const STRINGS: Strings = Strings {
         offline: "Nun mankas konekto. Vi povas komenci kaj krei la konton poste.",
         start: "Komenci nun",
         username: "Uzantnomo",
-        username_hint: "3 ĝis 32 literoj sen supersignoj, ciferoj, _ aŭ -",
+        username_hint: "3 ĝis 32 signoj: literoj sen supersignoj, ciferoj, _ aŭ -",
         password: "Pasvorto",
         password_hint: "Almenaŭ 10 signoj",
         show: "Montri",
@@ -219,7 +219,7 @@ pub const STRINGS: Strings = Strings {
         wrong: "La uzantnomo aŭ la pasvorto estas malĝusta.",
         wrong_code: "La uzantnomo aŭ la kodo estas malĝusta.",
         taken: "Tiu uzantnomo jam estas okupita.",
-        bad_username: "Tiu nomo ne taŭgas: 3 ĝis 32 literoj sen supersignoj, ciferoj, _ aŭ -, komence litero.",
+        bad_username: "Tiu nomo ne taŭgas: 3 ĝis 32 signoj, literoj sen supersignoj, ciferoj, _ aŭ -, komence litero.",
         weak: "Uzu 10 ĝis 128 signojn, kaj ne vian uzantnomon.",
         too_many: "Tro da provoj. Atendu {} min.",
         closed: "Novaj kontoj nun ne estas akceptataj.",
@@ -229,6 +229,7 @@ pub const STRINGS: Strings = Strings {
         saved: "Ĉio estas konservita",
         saving: "Konservante…",
         waiting: "Ankoraŭ ne konservitaj: {}. Ili iros supren, kiam estos konekto.",
+        refused: "Ankoraŭ ne konservitaj: {}. La servilo ne akceptis ilin; oni provos denove.",
         expired: "Reensalutu por plu konservi",
         change_password: "Ŝanĝi la pasvorton",
         current_password: "Nuna pasvorto",
@@ -285,7 +286,7 @@ pub const STRINGS: Strings = Strings {
     pro: ProWords {
         title: "Reĝimo Pro",
         hint: "La unua ekzerco de ĉiu tago decidas la ciklon. La aliaj sekvas siajn rezultojn.",
-        leave_sure: "Viaj ŝanĝoj ne estas konservitaj. Tuŝu Reen denove por forlasi ilin.",
+        leave_sure: "Viaj ŝanĝoj ne estas konservitaj. Tuŝu Reen denove por forĵeti ilin.",
         paste: "Alglui planon de trejnisto",
         paste_hint: "Unu linio por ĉiu tago, poste po unu ekzerco en linio kun serioj kaj ripetoj, jene:",
         read: "Legi",
@@ -319,7 +320,7 @@ pub const STRINGS: Strings = Strings {
         title: "Abono",
         pitch: [
             "Naŭ pliaj maskotoj, ĉiu kun siaj sonoj",
-            "Via koloro, romaj ciferoj kaj tri pliaj manieroj montri la nivelon",
+            "La koloro de la maskoto, romaj ciferoj kaj tri pliaj manieroj montri la nivelon",
             "Reĝimo Pro: viaj propraj ekzercoj kaj rutinoj, kaj la plano de via trejnisto",
         ],
         free: "Trejnado, planoj, historio kaj du maskotoj restas senpagaj.",
@@ -356,7 +357,7 @@ pub const STRINGS: Strings = Strings {
         source: "Ĉi tiu kopio estas kompilita el la fontkodo. Ĝisdatigu ĝin per git pull kaj rekompilu.",
         never: "Ankoraŭ ne kontrolita.",
         checking: "Kontrolas…",
-        latest: "Kartres estas ĝisdata (kontrolita je {}).",
+        latest: "Kartres estas ĝisdata (lasta kontrolo: {}).",
         available: "Kartres {} estas disponebla.",
         no_build: "Kartres {} aperis, sed ankoraŭ ne por ĉi tiu sistemo.",
         skipped: "Kartres {} estas disponebla; vi elektis preterlasi ĝin.",

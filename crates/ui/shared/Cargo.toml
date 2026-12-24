@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:43.079549
-#+ Revised: 	2026/12/23 15:31:15.596876
+#+ Revised: 	2026/12/24 13:47:22.832149
 # ------------------------------------------------------------------------------
 
 # The Forged look: tokens, fonts, controls and the state every screen reads
@@ -22,6 +22,7 @@ kartres-remote.workspace = true
 kartres-storage.workspace = true
 kartres-training.workspace = true
 kartres-workout.workspace = true
+futures-channel.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sys-locale.workspace = true

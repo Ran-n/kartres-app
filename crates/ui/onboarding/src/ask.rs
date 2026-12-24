@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.049177
-+ Revised: 	2026/12/24 12:39:31.287836
++ Revised: 	2026/12/24 13:47:22.419932
 */
 
 //! The questions, one a screen. A tap answers and moves on; only the parts that hurt take several taps.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use kartres_i18n::fill;
 use kartres_ui_mascot::Figure;
-use kartres_ui_shared::{App, Language, MascotChoice, Notches, Rule};
+use kartres_ui_shared::{App, Language, MascotChoice, Notches, Rule, use_heading};
 use kartres_workout::{Area, Equipment, Experience, Goal, Profile};
 
 /// The questions, in order.
@@ -21,6 +21,7 @@ const STEPS: u32 = 6;
 pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>) -> Element {
     let app = App::get();
     let mut step = use_signal(|| 0_u32);
+    use_heading(step);
     let mut answers = use_signal(|| app.training().peek().profile.clone());
     let mut change = move |set: &dyn Fn(&mut Profile)| {
         set(answers.write().get_or_insert_with(untouched));

@@ -1,12 +1,23 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:34.303542
-+ Revised: 	2026/12/23 15:32:34.303542
++ Revised: 	2026/12/24 13:47:23.296567
 */
 
 //! What leaves the app: text to the clipboard, files to the person's downloads, and pages in the browser.
 
 use dioxus::prelude::*;
+use kartres_i18n::Lang;
+
+/// The page that says what Kartres keeps about people: in Galician, or in English for every other language.
+#[must_use]
+pub fn privacy_page(lang: Lang) -> &'static str {
+    if lang == Lang::Gl {
+        "https://github.com/Ran-n/kartres-app/blob/main/PRIVACY.gl.md"
+    } else {
+        "https://github.com/Ran-n/kartres-app/blob/main/PRIVACY.md"
+    }
+}
 
 /// Puts `text` on the clipboard. The page does it, inside the tap that asked.
 pub fn copy(text: &str) {

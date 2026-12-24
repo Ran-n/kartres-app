@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:18.492773
-+ Revised: 	2026/12/24 12:39:25.813923
++ Revised: 	2026/12/24 13:47:21.527018
 */
 
 //! What changes a person's account and can't be taken back lightly: the password, signing out and deleting.
@@ -24,7 +24,7 @@ pub fn Password() -> Element {
     let submit = move |event: FormEvent| async move {
         event.prevent_default();
         busy.set(true);
-        let answer = app.change_password(&current.peek(), &new.peek()).await;
+        let answer = app.change_password(current.peek(), new.peek()).await;
         busy.set(false);
         match answer {
             Ok(()) => {
@@ -49,19 +49,16 @@ pub fn Password() -> Element {
 
 /// Signs out, asking first when something would be lost.
 #[component]
-pub fn SignOut(on_out: EventHandler) -> Element {
+pub fn SignOut() -> Element {
     let app = App::get();
     let words = app.strings().accounts;
     let mut lost = use_signal(|| 0_usize);
     let mut busy = use_signal(|| false);
     let leave = move |loss: Loss| async move {
         busy.set(true);
-        match app.sign_out(loss).await {
-            Ok(()) => on_out.call(()),
-            Err(waiting) => {
-                lost.set(waiting);
-                busy.set(false);
-            }
+        if let Err(waiting) = app.sign_out(loss).await {
+            lost.set(waiting);
+            busy.set(false);
         }
     };
     rsx! {
@@ -79,7 +76,7 @@ pub fn SignOut(on_out: EventHandler) -> Element {
 
 /// Deletes the account, once its password is given.
 #[component]
-pub fn Delete(on_out: EventHandler) -> Element {
+pub fn Delete() -> Element {
     let app = App::get();
     let words = app.strings().accounts;
     let password = use_typed(String::new);
@@ -88,12 +85,9 @@ pub fn Delete(on_out: EventHandler) -> Element {
     let submit = move |event: FormEvent| async move {
         event.prevent_default();
         busy.set(true);
-        match app.delete_account(&password.peek()).await {
-            Ok(()) => on_out.call(()),
-            Err(err) => {
-                wrong.set(refusal(app.strings(), &err, words.wrong));
-                busy.set(false);
-            }
+        if let Err(err) = app.delete_account(password.peek()).await {
+            wrong.set(refusal(app.strings(), &err, words.wrong));
+            busy.set(false);
         }
     };
     rsx! {

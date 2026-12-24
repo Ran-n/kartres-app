@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:59:43.745810
-+ Revised: 	2026/12/24 12:39:17.228999
++ Revised: 	2026/12/24 13:47:20.449983
 */
 
 //! Sessions: one under way, and one finished.
@@ -57,8 +57,6 @@ pub struct Live {
     pub last_at: i64,
     /// The sets done, in order.
     pub sets: Vec<(Exercise, SetRecord)>,
-    /// Whether it is the first after so long away that its loads were brought down.
-    pub(crate) is_comeback: bool,
     pub(crate) lifts: Vec<(Lift, Target)>,
 }
 

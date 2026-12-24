@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.240283
-+ Revised: 	2026/12/24 12:39:12.360238
++ Revised: 	2026/12/24 13:47:19.865910
 */
 
 //! English.
@@ -206,7 +206,7 @@ pub const STRINGS: Strings = Strings {
         offline: "There’s no connection now. You can start, and make your account later.",
         start: "Start now",
         username: "Username",
-        username_hint: "3 to 32 letters without accents, numbers, _ or -",
+        username_hint: "3 to 32 characters: letters without accents, numbers, _ or -",
         password: "Password",
         password_hint: "At least 10 characters",
         show: "Show",
@@ -227,7 +227,7 @@ pub const STRINGS: Strings = Strings {
         wrong: "The username or the password is wrong.",
         wrong_code: "The username or the code is wrong.",
         taken: "That username is taken.",
-        bad_username: "That username can’t be used: 3 to 32 letters without accents, numbers, _ or -, starting with a letter.",
+        bad_username: "That username can’t be used: 3 to 32 characters, letters without accents, numbers, _ or -, starting with a letter.",
         weak: "Use 10 to 128 characters, and not your username.",
         too_many: "Too many tries. Wait {} min.",
         closed: "New accounts are closed for now.",
@@ -237,6 +237,7 @@ pub const STRINGS: Strings = Strings {
         saved: "Everything is saved",
         saving: "Saving…",
         waiting: "Not saved yet: {}. It will go up when there’s a connection.",
+        refused: "Not saved yet: {}. The server didn’t take it; it will be tried again.",
         expired: "Sign in again to go on saving",
         change_password: "Change password",
         current_password: "Current password",
@@ -293,7 +294,7 @@ pub const STRINGS: Strings = Strings {
     pro: ProWords {
         title: "Pro mode",
         hint: "The first exercise of each day decides the cycle. The rest follow their own results.",
-        leave_sure: "Your changes aren’t saved. Tap Back again to leave them.",
+        leave_sure: "Your changes aren’t saved. Tap Back again to discard them.",
         paste: "Paste a coach’s plan",
         paste_hint: "A line for each day, then an exercise a line with its sets and reps, like this:",
         read: "Read it",
@@ -364,7 +365,7 @@ pub const STRINGS: Strings = Strings {
         source: "This copy was built from source. Update it with git pull and a new build.",
         never: "Not checked yet.",
         checking: "Checking…",
-        latest: "Kartres is up to date (checked at {}).",
+        latest: "Kartres is up to date (last check: {}).",
         available: "Kartres {} is available.",
         no_build: "Kartres {} is out, but has no build for this system yet.",
         skipped: "Kartres {} is available; you chose to skip it.",

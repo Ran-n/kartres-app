@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.554052
-+ Revised: 	2026/12/24 12:39:13.187563
++ Revised: 	2026/12/24 13:47:20.242458
 */
 
 //! Galician.
@@ -198,7 +198,7 @@ pub const STRINGS: Strings = Strings {
         offline: "Agora non hai conexión. Podes comezar e crear a conta despois.",
         start: "Comezar xa",
         username: "Nome de usuario",
-        username_hint: "De 3 a 32 letras sen acentos, números, _ ou -",
+        username_hint: "De 3 a 32 caracteres: letras sen acentos, números, _ ou -",
         password: "Contrasinal",
         password_hint: "Polo menos 10 caracteres",
         show: "Amosar",
@@ -219,7 +219,7 @@ pub const STRINGS: Strings = Strings {
         wrong: "O nome ou o contrasinal non son correctos.",
         wrong_code: "O nome ou o código non son correctos.",
         taken: "Ese nome xa está collido.",
-        bad_username: "Ese nome non vale: de 3 a 32 letras sen acentos, números, _ ou -, comezando por unha letra.",
+        bad_username: "Ese nome non vale: de 3 a 32 caracteres, letras sen acentos, números, _ ou -, comezando por unha letra.",
         weak: "Usa de 10 a 128 caracteres, e que non sexa o teu nome.",
         too_many: "Demasiados intentos. Agarda {} min.",
         closed: "Polo de agora non se admiten contas novas.",
@@ -229,6 +229,7 @@ pub const STRINGS: Strings = Strings {
         saved: "Está todo gardado",
         saving: "Gardando…",
         waiting: "Sen gardar aínda: {}. Subirá cando haxa conexión.",
+        refused: "Sen gardar aínda: {}. O servidor non o aceptou; probarase outra vez.",
         expired: "Entra outra vez para seguir gardando",
         change_password: "Cambiar o contrasinal",
         current_password: "Contrasinal actual",
@@ -277,7 +278,7 @@ pub const STRINGS: Strings = Strings {
     pro: ProWords {
         title: "Modo Pro",
         hint: "O primeiro exercicio de cada día decide o ciclo. Os demais seguen os seus resultados.",
-        leave_sure: "Os cambios non están gardados. Toca Volver outra vez para deixalos.",
+        leave_sure: "Os cambios non están gardados. Toca Volver outra vez para descartalos.",
         paste: "Pegar o plan dun adestrador",
         paste_hint: "Unha liña para cada día, e logo un exercicio por liña coas series e repeticións, así:",
         read: "Ler",
@@ -311,7 +312,7 @@ pub const STRINGS: Strings = Strings {
         title: "Subscrición",
         pitch: [
             "Nove mascotas máis, cada unha cos seus sons",
-            "A túa cor, números romanos e tres xeitos máis de amosar o nivel",
+            "A cor da mascota, números romanos e tres xeitos máis de amosar o nivel",
             "Modo Pro: exercicios e rutinas teus, e o plan do teu adestrador",
         ],
         free: "Adestrar, os plans, o historial e dúas mascotas seguen de balde.",
@@ -348,7 +349,7 @@ pub const STRINGS: Strings = Strings {
         source: "Esta copia compilouse desde o código. Actualízaa con git pull e compila de novo.",
         never: "Aínda non se comprobou.",
         checking: "Comprobando…",
-        latest: "Kartres está ao día (comprobado ás {}).",
+        latest: "Kartres está ao día (última comprobación: {}).",
         available: "Kartres {} está dispoñible.",
         no_build: "Saíu Kartres {}, pero aínda non o hai para este sistema.",
         skipped: "Kartres {} está dispoñible; escolliches saltalo.",

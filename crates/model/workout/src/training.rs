@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.514905
-+ Revised: 	2026/12/24 12:39:17.527076
++ Revised: 	2026/12/24 13:47:20.565521
 */
 
 //! Everything the log adds up to.
@@ -36,6 +36,12 @@ pub struct ExerciseState {
     pub last: Option<SetRecord>,
     /// The targets of the other rep ranges the plan trains it in, once trained in them.
     others: Vec<(Scheme, Target)>,
+    /// The days of the longest break since it was last trained; 0 when there was none long enough to matter.
+    away: u32,
+    /// Whether it hasn't been trained since a long break: the next result sets its mark again, whatever its load.
+    is_back: bool,
+    /// When the person last gave the load they lift.
+    known_at: Option<i64>,
 }
 
 impl ExerciseState {
@@ -46,6 +52,9 @@ impl ExerciseState {
             mark: Mark::default(),
             last: None,
             others: Vec::new(),
+            away: 0,
+            is_back: false,
+            known_at: None,
         }
     }
 
@@ -68,22 +77,18 @@ impl ExerciseState {
         self.others.push((*scheme, target));
     }
 
-    /// Takes up `scheme` as its first range in a plan that trains it in `ranges`. The load goes on, with its reps
-    /// brought into the new range.
-    fn take_up(&mut self, scheme: Scheme, ranges: &[(u32, u32)]) {
+    /// Takes up `scheme` as its first range in a new plan. In a range it was trained in before it goes on from there; in
+    /// a new one it takes the load its strength suggests. The range it leaves is kept, once trained in.
+    fn take_up(&mut self, scheme: Scheme) {
         if self.scheme.reps != scheme.reps {
-            let trained = self.others.iter().find(|(other, _)| other.reps == scheme.reps);
-            let clamped = Target {
-                reps: self.target.reps.clamp(scheme.reps.0, scheme.reps.1),
-                ..self.target
-            };
-            let next = trained.map_or(clamped, |(_, target)| *target);
-            self.others.push((self.scheme, self.target));
+            let next = self.target_in(&scheme);
+            if self.last.is_some() && !self.target.finding {
+                self.others.push((self.scheme, self.target));
+            }
             self.target = next;
         }
         self.scheme = scheme;
-        self.others
-            .retain(|(other, _)| other.reps != scheme.reps && ranges.contains(&other.reps));
+        self.others.retain(|(other, _)| other.reps != scheme.reps);
     }
 
     /// Scores the `sets` done of `lift`, its scheme and its target, and sets the next target. `None` when there is nothing
@@ -92,7 +97,9 @@ impl ExerciseState {
         let (scheme, target) = lift;
         let rough = live.condition == Condition::Rough;
         self.last = sets.iter().max_by_key(|s| (s.load_g, s.reps)).copied().or(self.last);
+        let is_comeback = self.is_back;
         if !sets.is_empty() {
+            self.ease();
             let next = if rough {
                 target.after_rough(scheme, sets)
             } else {
@@ -102,7 +109,7 @@ impl ExerciseState {
         }
         let estimate = session_estimate_g(sets)?;
         let is_clean = target.finding || sets.iter().all(SetRecord::met);
-        if live.is_comeback && is_clean && self.mark.come_back(estimate) {
+        if is_comeback && is_clean && self.mark.come_back(estimate) {
             return Some(Scored {
                 outcome: Outcome::Held,
                 change: None,
@@ -115,6 +122,19 @@ impl ExerciseState {
             outcome: self.mark.score(estimate, strictness),
             change,
         })
+    }
+
+    /// Brings every range's target down for the break this session ends, so the ones not trained today don't ask for the
+    /// loads from before it.
+    fn ease(&mut self) {
+        self.is_back = false;
+        let away = std::mem::take(&mut self.away);
+        let first = std::iter::once((&self.scheme, &mut self.target));
+        for (scheme, target) in first.chain(self.others.iter_mut().map(|(scheme, target)| (&*scheme, target))) {
+            *target = time_off::after_time_off(target, scheme, away);
+            // brought down by the app: it never counts as a decline
+            target.eased |= is_long(away) && !target.finding;
+        }
     }
 
     fn adapted(&mut self) {
@@ -188,7 +208,7 @@ impl Training {
         let (id, at) = (&record.id, record.at);
         match &record.event {
             Event::Planned { profile, plan } => self.adopt(Some(profile.clone()), plan.clone()),
-            Event::Known { exercise, load_g } => self.know(*exercise, *load_g),
+            Event::Known { exercise, load_g } => self.know(*exercise, *load_g, at),
             Event::Started { day, condition } => {
                 if let Some(live) = self.start(record, *day, *condition) {
                     self.open.push(live);
@@ -300,12 +320,35 @@ impl Training {
         Some(u32::try_from((now - last).max(0) / DAY_S).unwrap_or(u32::MAX))
     }
 
-    /// The target of `lift` for a session begun at `now`: the one kept ready, adjusted for the time away.
+    /// The target of `lift` for a session begun at `now`: the one kept ready, adjusted for the time away. A long break
+    /// lightens the first session of every exercise, not only the first day back.
     fn target_at(&self, lift: &Lift, now: i64) -> Target {
-        let target = self
-            .exercise(lift.exercise)
-            .map_or_else(|| Target::unknown(&lift.scheme), |state| state.target_in(&lift.scheme));
-        time_off::after_time_off(&target, &lift.scheme, self.days_away(now).unwrap_or(0))
+        let Some(state) = self.exercise(lift.exercise) else {
+            return Target::unknown(&lift.scheme);
+        };
+        // a load given since the break is the one they lift now
+        let is_told = state.known_at > self.last_at;
+        let away = if is_told {
+            0
+        } else {
+            self.days_away(now).unwrap_or(0).max(state.away)
+        };
+        time_off::after_time_off(&state.target_in(&lift.scheme), &lift.scheme, away)
+    }
+
+    /// Notes for every exercise the break that ends with a session begun at `now`.
+    fn come_back(&mut self, now: i64) {
+        let away = self.days_away(now).unwrap_or(0);
+        if !is_long(away) {
+            return;
+        }
+        let last_at = self.last_at;
+        for state in self.exercises.values_mut().filter(|state| state.last.is_some()) {
+            state.is_back = true;
+            if state.known_at <= last_at {
+                state.away = state.away.max(away);
+            }
+        }
     }
 
     /// The set to do now, or `None` when every set of the day is done or no session is under way.
@@ -314,20 +357,16 @@ impl Training {
         self.live()?.upcoming()
     }
 
-    /// Takes up `plan`. An exercise already trained keeps its load and its mark, with its reps brought into the new
-    /// range. An untouched first cycle is measured again for the new days, and the day that was next stays next when
+    /// Takes up `plan`. An exercise already trained keeps its mark, and its load too unless its rep range changes. An untouched first cycle is measured again for the new days, and the day that was next stays next when
     /// the plan still has it.
     fn adopt(&mut self, profile: Option<Profile>, plan: Plan) {
-        let mut ranges: BTreeMap<Exercise, Vec<Scheme>> = BTreeMap::new();
+        let mut first: BTreeMap<Exercise, Scheme> = BTreeMap::new();
         for Lift { exercise, scheme } in plan.lifts() {
-            ranges.entry(exercise).or_default().push(scheme);
+            first.entry(exercise).or_insert(scheme);
         }
-        for (exercise, schemes) in ranges {
-            let reps: Vec<_> = schemes.iter().map(|scheme| scheme.reps).collect();
+        for (exercise, scheme) in first {
             let state = self.exercises.entry(exercise);
-            state
-                .or_insert_with(|| ExerciseState::new(schemes[0]))
-                .take_up(schemes[0], &reps);
+            state.or_insert_with(|| ExerciseState::new(scheme)).take_up(scheme);
         }
         if self.cycle.level == 1 && self.cycle.step == 0 {
             self.cycle = Cycle::first(u32::try_from(plan.days.len() * FIRST_CYCLE_PER_DAY).unwrap_or(1));
@@ -351,12 +390,14 @@ impl Training {
     }
 
     /// Starts `exercise` from the load the person usually lifts, in the session under way too.
-    fn know(&mut self, exercise: Exercise, load_g: u32) {
+    fn know(&mut self, exercise: Exercise, load_g: u32, at: i64) {
         let Some(state) = self.exercises.get_mut(&exercise) else {
             return;
         };
         state.target = Target::known(&state.scheme, load_g);
         state.others.clear();
+        state.away = 0;
+        state.known_at = Some(at);
         let live = self.open.iter_mut().flat_map(|live| &mut live.lifts);
         for (lift, target) in live.filter(|(lift, _)| lift.exercise == exercise) {
             *target = state.target_in(&lift.scheme);
@@ -367,7 +408,6 @@ impl Training {
     fn start(&self, record: &Record, day: Day, condition: Condition) -> Option<Live> {
         let ready = |lift: &Lift| (*lift, self.target_at(lift, record.at));
         let held = || self.held_days.iter().find(|held| held.day == day);
-        let away = self.days_away(record.at).unwrap_or(0);
         Some(Live {
             id: record.id.clone(),
             day,
@@ -375,7 +415,6 @@ impl Training {
             started_at: record.at,
             last_at: record.at,
             sets: Vec::new(),
-            is_comeback: time_off::comeback_percent(away) != Some(100),
             lifts: self.plan.day(day).or_else(held)?.lifts.iter().map(ready).collect(),
         })
     }
@@ -395,6 +434,7 @@ impl Training {
         if live.sets.is_empty() {
             return;
         }
+        self.come_back(live.started_at);
         let credit = self.credit(&live);
         let before = self.cycle;
         let (after, movement) = before.advance(score::session_outcome(&credit.outcomes), self.adapted(), credit.ground);
@@ -460,16 +500,22 @@ impl Training {
     /// Whether the next session won fills the cycle: the person's own length does when they set one, and otherwise
     /// every main lift having adapted.
     fn adapted(&self) -> Adapted {
-        let ready = |e| {
-            self.exercise(e)
-                .is_some_and(|state| state.target.adapted(&state.scheme))
+        // in the range it has where it is the main lift: another day may train it in another one
+        let ready = |lift: &Lift| {
+            self.exercise(lift.exercise)
+                .is_some_and(|state| state.target_in(&lift.scheme).adapted(&lift.scheme))
         };
         let full = match self.plan.cycle {
             Some(length) => self.cycle.step + 1 >= length,
-            None => self.plan.main_lifts().all(ready),
+            None => self.plan.days.iter().filter_map(|day| day.lifts.first()).all(ready),
         };
         if full { Adapted::Yes } else { Adapted::NotYet }
     }
+}
+
+/// Whether a break of `days` is long enough to come back lighter.
+fn is_long(days: u32) -> bool {
+    time_off::comeback_percent(days) != Some(100)
 }
 
 /// What one exercise came to, and how far from its mark, in basis points; no change on a first or a lighter one.

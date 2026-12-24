@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:03.770510
-+ Revised: 	2026/12/23 15:32:03.770510
++ Revised: 	2026/12/24 13:47:20.917550
 */
 
 //! The account server, as the app talks to it: accounts, the training log, the settings and the subscription. Each
@@ -25,6 +25,8 @@ use std::time::Duration;
 pub const MOST_RECORDS: usize = 500;
 /// How long a request may take.
 const PATIENCE: Duration = Duration::from_secs(20);
+/// How long a whole account's download may take: years of training, on a phone far from the mast.
+const DOWNLOAD: Duration = Duration::from_mins(10);
 
 /// The server.
 #[derive(Clone, Debug)]
@@ -179,7 +181,7 @@ impl Signed<'_> {
     /// # Errors
     /// [`RemoteError`].
     pub async fn export(&self) -> Result<String, RemoteError> {
-        let answer = send(self.ask(Method::GET, "/v1/account/export")).await?;
+        let answer = send(self.ask(Method::GET, "/v1/account/export").timeout(DOWNLOAD)).await?;
         answer.text().await.map_err(|_| RemoteError::Offline)
     }
 

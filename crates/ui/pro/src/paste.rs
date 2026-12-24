@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:58.041540
-+ Revised: 	2026/12/23 22:26:54.675823
++ Revised: 	2026/12/24 13:47:22.707478
 */
 
 //! Pasting a coach's plan.
@@ -41,7 +41,7 @@ pub fn Paste(on_read: EventHandler<Draft>) -> Element {
             label { class: "field",
                 span { class: "spoken", {words.pro.paste} }
                 // without a value: the page holds what is typed (see TextLine)
-                textarea { rows: 10, oninput: move |event| text.set(event.value()) }
+                textarea { rows: 10, oninput: move |event| { text.set(event.value()); unread.set(false); } }
             }
             if unread() {
                 p { class: "wrong", role: "alert", {words.pro.unread} }

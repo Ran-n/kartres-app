@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.793501
-+ Revised: 	2026/12/24 12:39:35.314465
++ Revised: 	2026/12/24 13:47:22.661324
 */
 
 //! Pro mode: a routine of the person's own, written by hand or read from a coach's text. Everything is a draft until it
@@ -17,7 +17,8 @@ mod pick;
 use day::Day;
 use dioxus::prelude::*;
 use draft::Draft;
-use kartres_ui_shared::{App, Rule, use_top};
+use kartres_i18n::fill;
+use kartres_ui_shared::{App, Rule, use_heading, use_top};
 use kartres_workout::Exercise;
 use number::Number;
 
@@ -42,6 +43,7 @@ pub fn Pro(on_back: EventHandler, on_saved: EventHandler) -> Element {
     let mut leaving = use_signal(|| false);
     let mut view = use_signal(|| View::Routine);
     use_top(view);
+    use_heading(view);
     let mut read = use_signal(|| false);
     let back = move |_| match view() {
         View::Routine if leaving() || *draft.peek() == begun => on_back.call(()),
@@ -73,6 +75,9 @@ pub fn Pro(on_back: EventHandler, on_saved: EventHandler) -> Element {
                 View::Routine => rsx! {
                     if read() {
                         p { class: "gain", role: "status", {words.pro.read_ok} }
+                        if !draft.read().left_out.is_empty() {
+                            p { class: "wrong", role: "alert", {fill(words.questions.left_out, &[&draft.read().left_out.join(", ")])} }
+                        }
                     }
                     Routine { draft, on_view: move |next| view.set(next), on_saved }
                 },
@@ -106,7 +111,7 @@ fn Routine(draft: Signal<Draft>, on_view: EventHandler<View>, on_saved: EventHan
         for (i, day) in shown.days.iter().enumerate() {
             Day { key: "{day.day:?}", draft, at: i, on_add: move |()| on_view.call(View::Pick(i)) }
         }
-        button { r#type: "button", class: "act alt", onclick: move |_| draft.write().add_day(words.new_day), {words.add_day} }
+        button { r#type: "button", class: "act alt", disabled: shown.is_full(), onclick: move |_| draft.write().add_day(words.new_day), {words.add_day} }
         div { class: "fields",
             Number { name: words.cycle, value: shown.cycle, most: 200, empty: true, on_set: move |cycle| draft.write().cycle = cycle }
             small { class: "mute", {words.cycle_hint} }

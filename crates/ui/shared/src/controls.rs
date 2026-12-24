@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.275147
-+ Revised: 	2026/12/23 16:42:56.835992
++ Revised: 	2026/12/24 13:47:23.144248
 */
 
 //! The controls more than one screen uses.
@@ -16,6 +16,24 @@ pub fn use_top<T: PartialEq + 'static>(view: Signal<T>) {
     use_effect(move || {
         view.read();
         document::eval("document.querySelector('.screen')?.scrollTo(0, 0);");
+    });
+}
+
+/// Moves the focus to the heading of each new part of a screen, or of each new screen, so a screen reader says it and the
+/// keyboard goes on from there. The first is left alone.
+pub fn use_heading<T: PartialEq + 'static>(view: impl Into<ReadSignal<T>>) {
+    let view = view.into();
+    let mut is_first = use_hook(|| CopyValue::new(true));
+    use_effect(move || {
+        view.read();
+        if !is_first.replace(false) {
+            document::eval(
+                "requestAnimationFrame(() => {
+                   const heading = document.querySelector('.screen h1');
+                   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+                 });",
+            );
+        }
     });
 }
 

@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:43.195553
-+ Revised: 	2026/12/24 12:39:43.564587
++ Revised: 	2026/12/24 13:47:23.459384
 */
 
 //! The updates in Settings: the version running, what the last check found, and the choices.
 
 use dioxus::prelude::*;
-use kartres_i18n::fill;
-use kartres_ui_shared::{App, Fold};
+use kartres_i18n::{Lang, fill};
+use kartres_ui_shared::{App, Fold, words::short_date};
 
 use crate::run::{Stage, Updates};
 use crate::say;
@@ -42,7 +42,10 @@ fn Choices() -> Element {
     let running = updates.version();
     let waiting = memory.waiting(&running);
     let said = match &stage {
-        Stage::Idle => say::status(&words, updates.found.read().as_ref(), memory.checked_at, waiting),
+        Stage::Idle => {
+            let checked = memory.checked_at.map(|at| when(app.lang(), at));
+            say::status(&words, updates.found.read().as_ref(), checked.as_deref(), waiting)
+        }
         Stage::Checking => words.checking.to_owned(),
         Stage::Downloading(version, step) => say::progress(&words, version, *step),
         Stage::Ready(version) => fill(words.waits, &[&version.to_string()]),
@@ -56,5 +59,15 @@ fn Choices() -> Element {
             button { r#type: "button", class: "quiet", onclick: move |_| updates.unskip(), {fill(words.unskip, &[&version.to_string()])} }
         }
         button { r#type: "button", class: "act alt", disabled: stage != Stage::Idle, onclick: move |_| updates.check(asked.clone()), {words.check} }
+    }
+}
+
+/// The time of day at `at`, after its date when it wasn't today.
+fn when(lang: Lang, at: i64) -> String {
+    let time = kartres_clock::time_of(at);
+    if kartres_clock::days_between(at, kartres_clock::now_unix()) == 0 {
+        time
+    } else {
+        format!("{} {time}", short_date(lang, at))
     }
 }

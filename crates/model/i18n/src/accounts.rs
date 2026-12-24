@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:44.075662
-+ Revised: 	2026/12/24 12:39:11.842960
++ Revised: 	2026/12/24 13:47:19.654809
 */
 
 //! The account: making one, getting in, and what can be done with it.
@@ -83,6 +83,8 @@ pub struct Accounts {
     pub saving: &'static str,
     /// Records not in the account yet: how many.
     pub waiting: &'static str,
+    /// The same, when it wasn't the connection: how many.
+    pub refused: &'static str,
     /// The server ended the session.
     pub expired: &'static str,
     /// Changes the password.

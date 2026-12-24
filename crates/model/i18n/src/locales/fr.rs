@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.489528
-+ Revised: 	2026/12/24 12:39:12.870410
++ Revised: 	2026/12/24 13:47:20.201012
 */
 
 //! French.
@@ -118,7 +118,7 @@ pub const STRINGS: Strings = Strings {
     back: "Retour",
     how_felt: "Comment c’était ?",
     feels: ["Rien senti", "Facile", "Solide", "Dur", "Presque impossible"],
-    feel_hint: "Une touche. Le son et la vibration te disent comment s’est passée la série.",
+    feel_hint: "Un seul geste. Le son et la vibration te disent comment s’est passée la série.",
     rest: "Repos",
     breathe: "Respire",
     rest_over: "C’est parti !",
@@ -203,7 +203,7 @@ pub const STRINGS: Strings = Strings {
         offline: "Pas de connexion pour l’instant. Tu peux commencer et créer ton compte plus tard.",
         start: "Commencer",
         username: "Nom d’utilisateur",
-        username_hint: "De 3 à 32 lettres sans accents, chiffres, _ ou -",
+        username_hint: "De 3 à 32 caractères : lettres sans accents, chiffres, _ ou -",
         password: "Mot de passe",
         password_hint: "Au moins 10 caractères",
         show: "Afficher",
@@ -224,7 +224,7 @@ pub const STRINGS: Strings = Strings {
         wrong: "Le nom ou le mot de passe est incorrect.",
         wrong_code: "Le nom ou le code est incorrect.",
         taken: "Ce nom est déjà pris.",
-        bad_username: "Ce nom ne convient pas : de 3 à 32 lettres sans accents, chiffres, _ ou -, en commençant par une lettre.",
+        bad_username: "Ce nom ne convient pas : de 3 à 32 caractères, lettres sans accents, chiffres, _ ou -, en commençant par une lettre.",
         weak: "Utilise de 10 à 128 caractères, et pas ton nom d’utilisateur.",
         too_many: "Trop d’essais. Attends {} min.",
         closed: "Les nouveaux comptes sont fermés pour l’instant.",
@@ -234,6 +234,7 @@ pub const STRINGS: Strings = Strings {
         saved: "Tout est enregistré",
         saving: "Enregistrement…",
         waiting: "Pas encore enregistré : {}. Ce sera fait dès qu’il y aura une connexion.",
+        refused: "Pas encore enregistré : {}. Le serveur ne l’a pas accepté ; un nouvel essai suivra.",
         expired: "Reconnecte-toi pour continuer à enregistrer",
         change_password: "Changer le mot de passe",
         current_password: "Mot de passe actuel",
@@ -304,7 +305,7 @@ pub const STRINGS: Strings = Strings {
         to: "à",
         rest: "Repos (s)",
         step: "Ajouter (kg)",
-        tops: "Hauts pour s’adapter",
+        tops: "Fois au maximum pour s’adapter",
         fails: "Échecs avant d’alléger",
         cycle: "Séances gagnées par cycle",
         cycle_hint: "Laisse vide et tes résultats décident.",
@@ -316,7 +317,7 @@ pub const STRINGS: Strings = Strings {
         title: "Abonnement",
         pitch: [
             "Neuf mascottes de plus, chacune avec ses sons",
-            "Ta couleur, les chiffres romains et trois autres façons d’afficher ton niveau",
+            "La couleur de la mascotte, les chiffres romains et trois autres façons d’afficher ton niveau",
             "Mode Pro : tes exercices et tes routines, et le plan de ton coach",
         ],
         free: "L’entraînement, les plans, l’historique et deux mascottes restent gratuits.",
@@ -353,7 +354,7 @@ pub const STRINGS: Strings = Strings {
         source: "Cette copie a été compilée depuis le code source. Mets-la à jour avec git pull et recompile.",
         never: "Pas encore vérifié.",
         checking: "Vérification…",
-        latest: "Kartres est à jour (vérifié à {}).",
+        latest: "Kartres est à jour (dernière vérification : {}).",
         available: "Kartres {} est disponible.",
         no_build: "Kartres {} est sorti, mais pas encore pour ce système.",
         skipped: "Kartres {} est disponible ; tu as choisi de l’ignorer.",

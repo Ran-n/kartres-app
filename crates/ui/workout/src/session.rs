@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.159993
-+ Revised: 	2026/12/23 15:31:24.770488
++ Revised: 	2026/12/24 13:47:23.595507
 */
 
 //! The session's loop: which of its screens shows, and what each answer leads to.
@@ -9,7 +9,7 @@
 use crate::{felt::Felt, lift::Fewer, lift::Lift, rest::Rest, usual::Usual};
 use dioxus::prelude::*;
 use kartres_training::{Feel, Kit, SetRecord};
-use kartres_ui_shared::App;
+use kartres_ui_shared::{App, use_heading};
 use kartres_workout::{Event, Experience, Live, Training, Upcoming};
 
 /// The step of the loop on screen.
@@ -94,6 +94,8 @@ pub fn Session(id: ReadSignal<String>, on_end: EventHandler) -> Element {
     let first = use_hook(upcoming);
     let mut phase = use_signal(|| first.map_or(Phase::Lift, |plan| opening(&app.training().peek(), &plan)));
     let mut draft = use_signal(|| first.map(|plan| Draft::new(plan, kartres_clock::now_unix(), 0)));
+    // a rest made longer is still the same screen
+    use_heading(use_memo(move || std::mem::discriminant(&phase())));
     let end = move |()| {
         app.end(&id.peek());
         on_end.call(());

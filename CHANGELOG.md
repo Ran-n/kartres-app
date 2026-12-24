@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 12:39:10.297244
++ Revised: 	2026/12/24 13:47:19.080971
 -->
 
 # Changelog
@@ -17,7 +17,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The DNA mascot, with the subscription: a strand that turns in space about its own axis. Each session joins its next pairs, a full cycle makes it spin, and each level leaves it better wound and with another end capped. It has its own sounds and reactions.
 - About links to the source code, the releases, what changed and where to report a problem, says which build it is, and saves the licences of everything inside the app.
 - A user guide, and a README with pictures, questions and first steps.
-- Screen readers are told each new screen's heading, and the strength and weight charts can be read as lists.
+- Screen readers are told the heading of each new screen and of each step of a session, the questions, the history and Pro mode, and the strength and weight charts can be read as lists.
 - A Windows computer without Microsoft Edge WebView2 is told so and sent to Microsoft's page: the app closed without a word.
 - The installer asks before it puts an older version over a newer one.
 - The checks fail on a dependency with a known vulnerability (`cargo audit`).
@@ -25,12 +25,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 
 - The license is now PBL v2.1; earlier releases stay under v2.0.
-- The first session after a long break sets a new starting point: it always looked like a step back.
+- After a long break the first session of every exercise is lighter and sets a new starting point. Only the first day was lighter, and it always looked like a step back.
 - When a plan changes an exercise's rep range, its weight follows from the strength shown, and the old range's weight comes back with it.
 - "Your plan" asks before it replaces a routine of the person's own, and no longer asks for the mascot again.
 - Pro mode warns before unsaved changes are left, and removes a day only after a second tap.
 - A second tap within a third of a second in the same place no longer answers the screen that has just appeared.
-- The privacy page says what the server counts and logs, what Cloudflare and GitHub can see, and that settings stay on the device.
+- The privacy page says what the server counts and logs, what Cloudflare and GitHub can see, when the app asks the servers something, and that settings stay on the device. About links to it.
+- A coach's plan names what was left out: an exercise written twice in a day, and days past the 14th.
+- "Up to date" gives the date of the last check when it wasn't today.
 - The subscription's mascots stand in threes in Settings, larger and sharper.
 - The checks run on the PC before each push, and on GitHub only for pull requests and by hand.
 - The window and the web view run on newer versions of their crates, through a patched copy of Dioxus's desktop part (`vendor/dioxus-desktop`): the app no longer depends on the six crates RustSec lists as unmaintained or unsound, and has 79 fewer in all.
@@ -41,6 +43,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- Signing in while the connection dropped went on to the questions, and answering them replaced the account's plan on every device.
+- Leaving the sign-in or sign-out screen half way stopped syncing until the app was closed.
+- Two windows open at once could mix two accounts, or lose the older history when one of them signed out.
+- A session forgotten the day before was offered again when the app had stayed open in the background.
+- In a routine with one exercise in two rep ranges, the wrong range could decide when the cycle was full.
+- Settings changed while the session had expired never reached the account.
+- The mascot that wakes with a new plan showed an old level, and stayed still when a subscription had ended.
+- "Not saved yet" blamed the connection when it was the server that had refused.
 - A session ended on one device stopped counting the sets another device added to it.
 - A session in which no rep was managed did not lighten the next one.
 - The sessions of a day the new plan no longer has were lost from the count.
@@ -52,6 +62,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Losing a level played no animation of its own.
 - Reduced motion left out the word "Adapted".
 - The mascot's sound engine ran on after its sounds had ended, and used battery.
+- A long account download on a slow connection was given up after 20 seconds.
 - An expired session, a slow answer or a refusal in the subscription and account screens left them without a word or a way to try again.
 - The same body weight touched twice was logged twice.
 - An update chosen just before the app closed was forgotten, and a version without a build for this system was not looked for again until the next day.

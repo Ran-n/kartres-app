@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/24 12:39:47.242635
++ Revised: 	2026/12/24 13:47:23.825331
 -->
 
 # Design decisions
@@ -60,6 +60,16 @@ signing out clears the device, after asking when something hasn't reached the ac
 Whoever writes records holds a lock inside the app and one on a file, which keeps a second copy out. Android has only the
 first: Rust gives it no file locks, and it never runs an app twice.
 
+## Two copies on one device
+
+Two tabs, or two windows, share what the device holds. When one signs in, out or to another account, the other notices
+(at once in a browser, within five seconds elsewhere, and before it writes anything) and reads everything again.
+
+## A plan is only asked for once the account has answered
+
+Signing in shows the questions only after everything the account holds has come down once. An answer given before that
+would log a new plan, and it would replace the real one on every device.
+
 ## Results are compared with a mark
 
 An exercise is measured against the last figure it was credited for, not the session before. Gains of 1–2% a session
@@ -68,8 +78,8 @@ would otherwise stay inside the 5% noise for ever.
 A target belongs to its rep range. When a plan changes an exercise's range, the load for the new range is worked out from
 the strength shown in the old one, and the old range's target is kept for the day it comes back.
 
-After a break long enough to lighten the load, the first session back sets the mark again. Measured against the old one,
-everyone who came back would seem to have declined.
+After a break long enough to lighten the load, the first session of each exercise is lighter and sets its mark again.
+Measured against the old one, everyone who came back would seem to have declined.
 
 A session ended on one device while another was still training it goes on: an end that has sets after it doesn't count.
 
@@ -147,7 +157,8 @@ draft is always shown before it is saved, so a wrong reading costs nothing.
 
 Each level remembers the marks of the main lifts that earned it. It is lost when, with no step left to lose, a main lift
 declines (two sessions in a row) and stands under that mark. A rough day, or a load the engine itself brought down, can
-never count as a decline.
+never count as a decline. A main lift the adaptation itself brought in has no mark from that level, so there a confirmed
+decline is enough.
 
 ## How a plan is made
 

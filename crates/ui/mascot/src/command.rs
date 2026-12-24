@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.749753
-+ Revised: 	2026/12/23 15:31:10.102418
++ Revised: 	2026/12/24 13:47:22.278275
 */
 
 //! What the app can ask of the mascot, and the vibration that goes with it.
 
 use dioxus::prelude::*;
-use kartres_training::{Move, SetReward};
+use kartres_training::{Cycle, Move, SetReward};
 use kartres_ui_shared::MascotChoice;
 use kartres_workout::Session;
 use serde::Serialize;
@@ -16,6 +16,9 @@ use serde::Serialize;
 #[serde(tag = "cmd", rename_all = "snake_case")]
 enum Command<'a> {
     Awake {
+        level: u32,
+        step: u32,
+        length: u32,
         note: &'a str,
     },
     Move {
@@ -90,15 +93,24 @@ pub fn rest_is_over() {
     vibrate("[180, 90, 180]");
 }
 
-/// Brings a newly chosen mascot to life, with `note` under it once it is still. Choosing one builds the frame again,
+/// Brings a newly chosen mascot to life where `cycle` stands, with `note` under it once it is still. Choosing one builds the frame again,
 /// so the command waits for the frame of `mascot` to be ready.
-pub fn awaken(mascot: MascotChoice, note: &str) {
-    let Ok(json) = serde_json::to_string(&Command::Awake { note }) else {
+pub fn awaken(mascot: MascotChoice, cycle: Cycle, note: &str) {
+    let Cycle { level, step, length } = cycle;
+    let command = Command::Awake {
+        level,
+        step,
+        length,
+        note,
+    };
+    let Ok(json) = serde_json::to_string(&command) else {
         return tracing::error!("the mascot could not be woken");
     };
     let voice = mascot.voice();
     run(&format!(
-        "const waiting = setInterval(() => {{
+        "let left = 200;
+         const waiting = setInterval(() => {{
+           if (left-- === 0) clearInterval(waiting);
            const frame = document.getElementById('mascot')?.contentWindow;
            if (!frame?.mascotReady || frame.KARTRES.mascot !== '{voice}') return;
            clearInterval(waiting);

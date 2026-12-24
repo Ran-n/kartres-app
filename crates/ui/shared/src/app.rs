@@ -1,20 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.204010
-+ Revised: 	2026/12/24 12:39:38.910905
++ Revised: 	2026/12/24 13:47:23.065187
 */
 
 //! The app's state: what the log adds up to, the settings and the time. Screens read it freely and change it only
 //! through [`App::log`] and [`App::set_prefs`], which also keep the change on the device.
 
-use crate::account::Held;
+use crate::account::{Held, Settled};
 use crate::{Prefs, Sync};
 use dioxus::prelude::*;
 use kartres_clock::now_unix;
 use kartres_i18n::{Lang, Strings};
 use kartres_storage::{Store, StoreError, new_record};
 use kartres_training::Move;
-use kartres_workout::{Condition, Day, Event, Journal, Record, Training};
+use kartres_workout::{Condition, Event, Journal, Record, Training};
 
 /// The handles every screen gets from the context. Copying it copies the handles, not the state.
 #[derive(Clone, Copy, PartialEq)]
@@ -38,7 +38,14 @@ pub(crate) struct Device {
     pub unkept: Vec<Record>,
     /// When the last round of syncing began.
     pub synced_at: i64,
+    /// Whether the store holds the account as it is here.
+    pub is_account_kept: bool,
 }
+
+/// How often the state was read again because another window changed the account.
+static REOPENED: GlobalSignal<u32> = Signal::global(|| 0);
+/// Seconds between two looks at whether another window did.
+const LOOK_EVERY_S: i64 = 5;
 
 impl App {
     /// Opens the store, reads what it holds, and provides the state to every component below. Call it once, at the
@@ -59,6 +66,7 @@ impl App {
             let app = Self {
                 unsaved: Signal::new(store.is_none()),
                 device: Signal::new(Device {
+                    is_account_kept: store.is_some(),
                     store,
                     ..Device::default()
                 }),
@@ -122,11 +130,40 @@ impl App {
         let now = now_unix();
         if *self.now.peek() != now {
             self.now.set(now);
+            if now % LOOK_EVERY_S == 0 {
+                self.settle();
+            }
             if !self.device.peek().unkept.is_empty() {
                 self.keep_records();
             }
             self.sync_in_time(now);
         }
+    }
+
+    /// Reads everything again: another window signed in, out or to another account, and what was here is no longer the
+    /// device's. The shell then starts over.
+    pub(crate) fn reopen(mut self) {
+        match open() {
+            Ok(opened) => {
+                tracing::info!("another window changed the account");
+                self.device.set(Device {
+                    is_account_kept: opened.store.is_some(),
+                    store: opened.store,
+                    ..Device::default()
+                });
+                self.account.set(opened.account);
+                self.journal.set(opened.journal);
+                self.prefs.set(opened.prefs);
+                *REOPENED.write() += 1;
+            }
+            Err(err) => tracing::error!(%err, "the store could not be read again"),
+        }
+    }
+
+    /// Changes whenever the state was read again from the device.
+    #[must_use]
+    pub fn reopened(&self) -> u32 {
+        REOPENED()
     }
 
     /// Adds `event` to the log, now. The state moves on even when the device can't keep it, so a workout is never
@@ -139,6 +176,9 @@ impl App {
     fn log_at(mut self, at: i64, event: Event) -> String {
         let record = new_record(at, event);
         let id = record.id.clone();
+        if self.settle() == Settled::Reopened {
+            return id;
+        }
         let alone = !matches!(record.event, Event::Set { .. } | Event::Known { .. });
         self.device.write().unkept.push(record.clone());
         self.keep_records();
@@ -151,10 +191,12 @@ impl App {
         id
     }
 
-    /// The session under way, or a new one of `day`: its id.
+    /// The session under way, or a new one of the day that is next: its id.
     #[must_use]
-    pub fn begin(self, day: Day, condition: Condition) -> String {
+    pub fn begin(self, condition: Condition) -> String {
+        self.end_forgotten();
         let open = self.training.peek().live().map(|live| live.id.clone());
+        let day = self.training.peek().next_day;
         open.unwrap_or_else(|| self.log_at(now_unix(), Event::Started { day, condition }))
     }
 
@@ -179,7 +221,7 @@ impl App {
     }
 
     /// Ends the sessions the person left open and forgot, at the moment they really ended.
-    fn end_forgotten(self) {
+    pub fn end_forgotten(self) {
         let forgotten = self.training.peek().forgotten(now_unix());
         for (session, at) in forgotten {
             self.log_at(

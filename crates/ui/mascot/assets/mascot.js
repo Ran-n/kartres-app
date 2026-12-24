@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.690216
-+ Revised: 	2026/12/24 12:39:29.379875
++ Revised: 	2026/12/24 13:47:22.096577
 */
 
 
@@ -1766,7 +1766,7 @@ const DO = {
   move: m => { clearTimeout(starting); hush(); place(m); starting = setTimeout(() => { ({ charged: turn, adapted: turn, held, slipped: slip, regressed: slip })[m.move](c); say(m); }, m.wait ?? 700); },
   /* chosen for the first time: it comes out of the dark, stirs twice, and the note fades in */
   awake: m => {
-    hush(); reset(c); place(CFG);
+    hush(); reset(c); place(m);
     if (!RM) stageOf().animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], { duration: 1400, easing: 'ease-out' });
     saying.push(setTimeout(() => poke(c), 1100), setTimeout(() => poke(c), 2300), setTimeout(() => add(c.r, 'note', m.note), 3000));
   },

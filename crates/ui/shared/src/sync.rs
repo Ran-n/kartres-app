@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:36.777347
-+ Revised: 	2026/12/24 12:39:40.776839
++ Revised: 	2026/12/24 13:47:23.398342
 */
 
 //! Keeping the device and the account the same: what was done here goes up, what other devices did comes down.
@@ -36,6 +36,9 @@ pub enum Sync {
     /// The server or the device refused something.
     Failed,
 }
+
+/// The device could not keep this window's account, or can't be read: nobody can tell what another window did.
+pub(crate) struct NoTelling;
 
 impl App {
     /// Where syncing stands.
@@ -131,14 +134,21 @@ impl App {
             }
             let fresh = self.journal.peek().unknown(page.records);
             if !self.receive(fresh) {
-                return Ok(());
+                return Err(RemoteError::Strange);
             }
             if page.next != cursor {
                 self.change_account(|held| held.cursor = page.next);
             }
             if !page.more {
+                self.all_fetched();
                 return Ok(());
             }
+        }
+    }
+
+    fn all_fetched(self) {
+        if self.account.peek().as_ref().is_some_and(|held| !held.fetched) {
+            self.change_account(|held| held.fetched = true);
         }
     }
 
@@ -203,13 +213,20 @@ impl App {
         self.token().as_deref() == Some(token) && !self.is_replaced()
     }
 
-    fn is_replaced(&self) -> bool {
+    /// Whether another tab or window has signed out or in to another account since: the device no longer holds what this one
+    /// does.
+    pub(crate) fn is_replaced(&self) -> bool {
+        let name = |held: &Held| held.username.clone();
+        self.kept_account()
+            .is_ok_and(|kept| kept.as_ref().map(name) != self.account.peek().as_ref().map(name))
+    }
+
+    /// The account as the device holds it.
+    pub(crate) fn kept_account(&self) -> Result<Option<Held>, NoTelling> {
         let device = self.device.peek();
-        let kept = device.store.as_ref().and_then(|store| store.account().ok().flatten());
-        let kept = kept.and_then(|text| serde_json::from_str::<Option<Held>>(&text).ok().flatten());
-        let here = self.account.peek();
-        kept.zip(here.as_ref())
-            .is_some_and(|(kept, here)| kept.username != here.username)
+        let store = device.store.as_ref().filter(|_| device.is_account_kept);
+        let kept = store.ok_or(NoTelling)?.account().map_err(|_| NoTelling)?;
+        kept.map_or(Ok(None), |text| serde_json::from_str(&text).map_err(|_| NoTelling))
     }
 
     fn outbox(&self) -> Result<Vec<Record>, StoreError> {

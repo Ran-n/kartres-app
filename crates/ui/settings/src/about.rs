@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 08:00:40.030634
-+ Revised: 	2026/12/24 12:39:35.873062
++ Revised: 	2026/12/24 13:47:22.765761
 */
 
 //! Who made the app, under what terms, and where to find the rest.
 
 use dioxus::prelude::*;
 use kartres_i18n::fill;
-use kartres_ui_shared::{App, save_file};
+use kartres_ui_shared::{App, privacy_page, save_file};
 
 const BREREN: Asset = asset!("/assets/breren-logo.svg");
 /// The licence's version, as the LICENSE file names it.
@@ -21,7 +21,8 @@ const THIRD_PARTY: &str = include_str!("../assets/third-party-licences.txt");
 /// The About section.
 #[component]
 pub fn About() -> Element {
-    let words = App::get().strings();
+    let app = App::get();
+    let words = app.strings();
     let mut saved = use_signal(String::new);
     let third_party = move |_| async move {
         saved.set(match save_file("kartres-licences.txt", THIRD_PARTY).await {
@@ -36,6 +37,7 @@ pub fn About() -> Element {
         (words.releases, page("releases")),
         (words.changelog, page("blob/main/CHANGELOG.md")),
         (words.report, page("issues")),
+        (words.accounts.privacy, privacy_page(app.lang()).to_owned()),
     ];
     rsx! {
         section { class: "about", aria_label: words.about,

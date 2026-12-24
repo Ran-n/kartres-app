@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:04.639217
-+ Revised: 	2026/12/24 12:39:27.320834
++ Revised: 	2026/12/24 13:47:21.793148
 */
 
 //! What was done, in a carved list: sessions, strength, levels, body weight and cardio. Touching a line opens it.
@@ -16,7 +16,7 @@ mod weight;
 
 use dioxus::prelude::*;
 use kartres_i18n::{fill, kilos};
-use kartres_ui_shared::{App, Rule, use_top};
+use kartres_ui_shared::{App, Rule, use_heading, use_top};
 
 /// What is open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,6 +36,7 @@ pub fn History(#[props(default)] at_levels: bool, on_back: EventHandler, on_play
     let words = app.strings();
     let mut view = use_signal(|| at_levels.then_some(View::Levels));
     use_top(view);
+    use_heading(view);
     let title = match view() {
         None => words.history.title,
         Some(View::Sessions) => words.history.sessions,

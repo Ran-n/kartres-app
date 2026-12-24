@@ -1,30 +1,28 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:47.626269
-+ Revised: 	2026/12/24 12:39:44.833276
++ Revised: 	2026/12/24 13:47:23.521171
 */
 
 //! What the updater says, in the app's language.
 
-use kartres_clock::time_of;
 use kartres_i18n::{UpdateWords, fill};
 use kartres_network::HttpError;
 use kartres_updater::{DownloadError, Progress, ReleaseError, Status, UpdateError};
 use semver::Version;
 
-/// The last answer, as Settings says it; `checked_at` is when the forges last answered, and `waiting` a newer version
+/// The last answer, as Settings says it; `checked` is when the forges last answered, and `waiting` a newer version
 /// an earlier run found.
 pub(crate) fn status(
     words: &UpdateWords,
     found: Option<&Status>,
-    checked_at: Option<i64>,
+    checked: Option<&str>,
     waiting: Option<&Version>,
 ) -> String {
-    let time = checked_at.map(time_of).unwrap_or_default();
     match found {
         None if let Some(version) = waiting => fill(words.available, &[&version.to_string()]),
-        None if checked_at.is_none() => words.never.to_owned(),
-        None | Some(Status::UpToDate) => fill(words.latest, &[&time]),
+        None if checked.is_none() => words.never.to_owned(),
+        None | Some(Status::UpToDate) => fill(words.latest, &[checked.unwrap_or_default()]),
         Some(Status::SourceBuild) => words.source.to_owned(),
         Some(Status::Available(offer)) => fill(words.available, &[&offer.release.version.to_string()]),
         Some(Status::NoBuild(version)) => fill(words.no_build, &[&version.to_string()]),
@@ -115,10 +113,10 @@ mod tests {
         let words = &Lang::En.strings().updates;
         let newer = Version::new(1, 2, 3);
         assert_eq!(
-            status(words, None, Some(0), Some(&newer)),
+            status(words, None, Some("14:03"), Some(&newer)),
             "Kartres 1.2.3 is available."
         );
-        assert!(status(words, None, Some(0), None).starts_with("Kartres is up to date"));
+        assert!(status(words, None, Some("14:03"), None).contains("14:03"));
     }
 
     #[test]

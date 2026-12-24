@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:59:44.357701
-+ Revised: 	2026/12/24 12:39:18.615820
++ Revised: 	2026/12/24 13:48:02.399739
 */
 
 //! Levels won and lost, rough days and a cycle of the person's own length.
@@ -62,6 +62,71 @@ fn coming_back_lighter_is_no_decline() {
         !since.contains(&Move::Slipped) && !since.contains(&Move::Regressed),
         "{since:?}"
     );
+    assert!(log.training().cycle.level >= level);
+}
+
+#[test]
+fn every_exercise_comes_back_lighter_not_only_the_first_day() {
+    let (mut log, from) = adapted();
+    let back = from + 60 * DAY_S;
+    for i in 0..3 {
+        let training = log.training();
+        let lift = training.next_plan().expect("a day").lifts[0];
+        let kept = training
+            .exercise(lift.exercise)
+            .expect("trained")
+            .target_in(&lift.scheme);
+        let asked = training.opening(back + i * DAY_S).expect("a set");
+        assert!(asked.load_g < kept.load_g, "day {i}: {asked:?} after {kept:?}");
+        train(&mut log, back + i * DAY_S, Feel::Solid);
+    }
+    let again = log.training();
+    let lift = again.next_plan().expect("a day").lifts[0];
+    let kept = again.exercise(lift.exercise).expect("trained").target_in(&lift.scheme);
+    let asked = again.opening(back + 3 * DAY_S).expect("a set");
+    assert_eq!(asked.load_g, kept.load_g, "the second time it is no longer a comeback");
+}
+
+#[test]
+fn a_weight_given_after_a_break_is_the_one_asked_for() {
+    let (mut log, from) = adapted();
+    let back = from + 120 * DAY_S;
+    let second = log.training().plan.days[1].lifts[0].exercise;
+    let first = log.training().next_plan().expect("a day").lifts[0].exercise;
+    for (id, exercise) in [("k1", first), ("k2", second)] {
+        let load_g = 100_000;
+        log.add([record(id, back - 60, Event::Known { exercise, load_g })]);
+    }
+    for i in 0..3 {
+        let next = log.training().opening(back + i * DAY_S).expect("a set");
+        if [first, second].contains(&next.exercise) {
+            assert_eq!((next.load_g, next.finding), (100_000, false), "day {i}");
+        }
+        train(&mut log, back + i * DAY_S, Feel::Solid);
+    }
+}
+
+#[test]
+fn a_lighter_weight_given_after_a_break_is_no_decline() {
+    let (mut log, from) = adapted();
+    let level = log.training().cycle.level;
+    let back = from + 120 * DAY_S;
+    let days = log.training().plan.days.clone();
+    for (i, day) in days.iter().enumerate() {
+        let exercise = day.lifts[0].exercise;
+        let load_g = log.training().exercise(exercise).expect("trained").target.load_g / 2;
+        log.add([record(
+            format!("k{i}").as_str(),
+            back - 60,
+            Event::Known { exercise, load_g },
+        )]);
+    }
+    for i in 0..9 {
+        train(&mut log, back + i * DAY_S, Feel::Solid);
+    }
+    let since: Vec<Move> = moves(&log).split_off(moves(&log).len() - 9);
+    let lost = |m: &Move| matches!(m, Move::Slipped | Move::Regressed);
+    assert!(!since.iter().any(lost), "{since:?}");
     assert!(log.training().cycle.level >= level);
 }
 
@@ -136,6 +201,13 @@ fn an_exercise_in_two_ranges_keeps_a_load_for_each() {
     assert_eq!(asked.iter().map(|a| a.0).collect::<Vec<_>>(), [5, 12, 5, 12]);
     assert_eq!(asked[0].1, 100_000);
     assert!(asked[1].1 < 90_000, "{asked:?}");
+    // after a long break the range trained second comes back lighter too, not with the load from before
+    for i in 0..2 {
+        let next = log.training().opening((90 + i) * DAY_S).expect("a set");
+        let kept = asked[2 + usize::try_from(i).expect("small")].1;
+        assert!(next.load_g < kept, "{next:?} after {kept}");
+        train(&mut log, (90 + i) * DAY_S, Feel::Solid);
+    }
     assert!(
         asked[2].1 > asked[0].1 && asked[3].1 > asked[1].1,
         "both climb: {asked:?}"

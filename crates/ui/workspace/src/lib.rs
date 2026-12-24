@@ -1,20 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/24 12:39:46.498057
++ Revised: 	2026/12/24 13:47:23.751226
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
 
 use dioxus::prelude::*;
 use kartres_remote::Remote;
-use kartres_ui_account::{Code, Manage, Welcome};
+use kartres_ui_account::{Code, Fetch, Manage, Welcome};
 use kartres_ui_history::History;
 use kartres_ui_mascot::Mascot;
 use kartres_ui_onboarding::{Onboarding, Waking, Week};
 use kartres_ui_pro::Pro;
 use kartres_ui_settings::Settings;
-use kartres_ui_shared::{App, Look, use_bars};
+use kartres_ui_shared::{App, Look, use_bars, use_heading};
 use kartres_ui_shop::Subscription;
 use kartres_ui_updates::{News, use_updates};
 use kartres_ui_workout::{Session, SessionEnd, Today};
@@ -25,6 +25,8 @@ use kartres_workout::{Condition, Event, Plan, Profile};
 enum Screen {
     Welcome,
     Code,
+    /// Signed in, and what the account holds hasn't come down yet.
+    Fetch,
     Account,
     Onboarding,
     Waking,
@@ -65,12 +67,22 @@ pub fn Shell() -> Element {
     };
     // a session left open goes on: a new plan starts with the next one
     let mut begin = move |condition: Condition| {
-        let day = app.training().peek().next_day;
-        session.set(app.begin(day, condition));
+        session.set(app.begin(condition));
         screen.set(Screen::Session);
     };
     // the questions can be left only when there is a plan to go back to
     let mut home = move || screen.set(first_screen(app));
+    use_effect(move || {
+        if app.reopened() > 0 {
+            home();
+        }
+    });
+    // an app left in the background goes on for days, and so would a session nobody ended
+    use_effect(move || {
+        if screen() == Screen::Today && app.now() % 60 == 0 {
+            app.end_forgotten();
+        }
+    });
     let reach = use_reach(app);
     // an account is wanted as soon as the server can be reached, but never in the middle of something
     use_effect(move || {
@@ -96,6 +108,7 @@ pub fn Shell() -> Element {
             match screen() {
                 Screen::Welcome => rsx! { Welcome { on_in: move |()| home(), start, on_back: app.account().read().is_some().then(|| EventHandler::new(move |()| screen.set(Screen::Account))) } },
                 Screen::Code => rsx! { Code { on_kept: move |()| screen.set(after_account(app)) } },
+                Screen::Fetch => rsx! { Fetch { on_in: move |()| screen.set(after_account(app)), on_out: move |()| home() } },
                 Screen::Account => rsx! { Manage { on_back: move |()| screen.set(Screen::Settings), on_out: move |()| home(), sign_in: move |()| screen.set(Screen::Welcome) } },
                 Screen::Onboarding => rsx! { Onboarding { on_done: planned, on_back: leave } },
                 Screen::Waking => rsx! { Waking { on_done: move |()| screen.set(Screen::Week) } },
@@ -130,9 +143,11 @@ fn first_screen(app: App) -> Screen {
     }
 }
 
-/// The questions come next, unless there is a plan already.
+/// The questions come next, unless there is a plan already, or there may be one that hasn't come down.
 fn after_account(app: App) -> Screen {
-    if app.training().peek().profile.is_none() {
+    if app.is_fetching() {
+        Screen::Fetch
+    } else if app.training().peek().profile.is_none() {
         Screen::Onboarding
     } else {
         Screen::Today
@@ -190,22 +205,6 @@ fn use_page() {
                 if (e.key === null || (e.key === 'kartres-account' && name(e.oldValue) !== name(e.newValue))) location.reload();
               });",
         );
-    });
-}
-
-/// Moves the focus to each new screen's heading, so a screen reader says it and the keyboard goes on from there.
-fn use_heading(screen: Signal<Screen>) {
-    let mut is_first = use_hook(|| CopyValue::new(true));
-    use_effect(move || {
-        screen.read();
-        if !is_first.replace(false) {
-            document::eval(
-                "requestAnimationFrame(() => {
-                   const heading = document.querySelector('.screen h1');
-                   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-                 });",
-            );
-        }
     });
 }
 

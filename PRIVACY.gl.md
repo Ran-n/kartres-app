@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:33.378822
-+ Revised: 	2026/12/24 12:39:10.819807
++ Revised: 	2026/12/24 13:47:19.410783
 -->
 
 # Que garda Kartres de ti
@@ -47,12 +47,15 @@ En Axustes › Conta:
 - **Borrar a conta** borra no momento todo o do servidor, e o adestramento do aparello, e remata a subscrición de pago. As copias de
   seguridade de cada noite, que só pode ler o propio servizo, consérvano 14 días máis como moito.
 
-Sen conta, nada do que escribes sae do teu aparello.
+Sen conta, nada do que escribes sae do teu aparello. A aplicación si lle pregunta ao servidor de contas cada medio minuto
+se está accesible, e así el e Cloudflare ven o teu enderezo de rede.
 
 ## Actualizacións
 
 Unha vez ao día, as aplicacións de Windows e Android pregúntanlles a GitHub e a GitLab cal é a última versión, e só
-baixan unha nova cando ti o dis. Se unha comprobación falla, volven preguntar cada hora. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non se manda nada. Podes
+baixan unha nova cando ti o dis. Volven preguntar cada hora se unha
+comprobación falla ou se a versión nova aínda non ten ficheiro para o teu sistema, en cada inicio mentres haxa unha
+agardando, e no momento se outro aparello teu ten un Kartres máis novo. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non se manda nada. Podes
 apagar a comprobación diaria en Axustes › Actualizacións. Unha copia que compilases ti non pregunta nunca, e a aplicación
 web tampouco.
 

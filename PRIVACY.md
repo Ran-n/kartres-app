@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:37.253405
-+ Revised: 	2026/12/24 12:39:11.270014
++ Revised: 	2026/12/24 13:47:19.514721
 -->
 
 # What Kartres keeps about you
@@ -47,12 +47,15 @@ In Settings › Account:
 - **Delete account** deletes all of it from the server and the training from the device at once, and ends a paid subscription. The server's
   nightly backups, which only the service itself can read, keep it up to 14 days more.
 
-Without an account, nothing you write leaves your device.
+Without an account, nothing you write leaves your device. The app still asks the account server every half minute whether
+it can be reached, which shows it and Cloudflare your network address.
 
 ## Updates
 
 Once a day, the Windows and Android apps ask GitHub and GitLab which version is the latest, and fetch a new one only when
-you say so. After a check that failed they ask again every hour. Like any visit to them, that shows them your network address; nothing about you is sent. Turn the daily check
+you say so. They ask again every hour after a failed
+check or while a new version has no file for your system, at each start while one is waiting, and at once when another of
+your devices has a newer Kartres. Like any visit to them, that shows them your network address; nothing about you is sent. Turn the daily check
 off in Settings › Updates. A copy you built yourself never asks, nor does the web app.
 
 ## Questions

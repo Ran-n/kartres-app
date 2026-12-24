@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.799552
-+ Revised: 	2026/12/23 15:31:06.915850
++ Revised: 	2026/12/24 13:47:20.772627
 */
 
 //! Plans made from answers, and logs that hold them.
@@ -121,7 +121,7 @@ fn a_known_weight_is_lifted_at_once() {
 }
 
 #[test]
-fn a_new_plan_keeps_the_loads_already_won() {
+fn a_new_plan_keeps_the_strength_already_won() {
     let mut log = Journal::default();
     let before = train(&mut log, 0, Feel::Hard);
     let won = before.exercise(Exercise::BenchPress).expect("trained");
@@ -131,8 +131,21 @@ fn a_new_plan_keeps_the_loads_already_won() {
     log.add([record("s", 9_000, Event::Planned { profile: answers, plan })]);
     let training = log.training();
     let state = training.exercise(Exercise::BenchPress).expect("still there");
-    assert_eq!((state.target.load_g, &state.mark), (won.target.load_g, &won.mark));
-    assert_eq!((state.target.reps, training.cycle.step), (6, 1));
+    // fewer reps take a heavier load for the same strength
+    assert!(state.target.load_g > won.target.load_g);
+    assert_eq!(state.mark, won.mark);
+    assert_eq!((state.target.reps, training.cycle.step), (4, 1));
+
+    // and the first range goes on from where it was left
+    let first = profile(4, Equipment::Gym, &[]);
+    let plan = Plan::make(&first);
+    log.add([record("t", 9_001, Event::Planned { profile: first, plan })]);
+    let back = log
+        .training()
+        .exercise(Exercise::BenchPress)
+        .expect("still there")
+        .target;
+    assert_eq!(back.load_g, won.target.load_g);
 }
 
 #[test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.416154
-+ Revised: 	2026/12/24 12:39:15.286848
++ Revised: 	2026/12/24 13:47:20.374482
 */
 
 //! Double progression: reps climb to the top of the range, then the load goes up and the reps start again. With the
@@ -83,7 +83,10 @@ impl Target {
             };
         }
         let load_g = u64::from(self.load_g) * u64::from(30 + self.reps) / u64::from(30 + scheme.reps.0);
-        Self::known(scheme, u32::try_from(load_g).unwrap_or(self.load_g))
+        Self {
+            eased: self.eased,
+            ..Self::known(scheme, u32::try_from(load_g).unwrap_or(self.load_g))
+        }
     }
 
     /// Whether the exercise has met its adaptation rule.
