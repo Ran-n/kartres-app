@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:33:59.066507
-Revised: 2026/12/24 18:58:19.638947
+Revised: 2026/12/24 21:13:56.998614
 
 Try the Windows installer as a person would, silently: into a folder that holds their own files, over itself, and into
 a new folder with the desktop shortcut. It checks the program, its record among the installed apps, both shortcuts and
@@ -32,6 +32,7 @@ SCRATCH = ROOT / "target" / "installer-test"
 RECORD = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{003CFBA9-0DCC-4A64-A1FB-31FDDC8E40A3}_is1"
 SILENT = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 PROGRAMS = Path(os.environ["PROGRAMFILES"]) / "Kartres"
+COPIES = f"Get-Process kartres -EA SilentlyContinue | ? Path -like '{PROGRAMS}*'"
 ONE_USER, ALL_USERS = winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE
 INSTALLED = {"kartres.exe", "unins000.dat", "unins000.exe"}
 
@@ -124,8 +125,14 @@ def check_their_files_stay(setup: Path) -> None:
 
 
 def kill_copies() -> None:
-    """End the copies that run from Program Files."""
-    powershell(f"Get-Process kartres -EA SilentlyContinue | ? Path -like '{PROGRAMS}*' | Stop-Process -Force")
+    """End the copies that run from Program Files. One may end by itself first, an error to Stop-Process."""
+    powershell(f"{COPIES} | Stop-Process -Force -EA SilentlyContinue; exit 0")
+    wait_until(lambda: not copies())
+
+
+def copies() -> int:
+    """How many copies run from Program Files."""
+    return int(powershell(f"@({COPIES}).Count; exit 0"))
 
 
 def check_all_users(setup: Path, version: str) -> None:
@@ -139,9 +146,10 @@ def check_all_users(setup: Path, version: str) -> None:
         need(record() is None, "a copy for all users wrote this user's record")
         install(setup, PROGRAMS, "/ALLUSERS", f"/PENDING={note}", "/WAITQUIT=5")
         need(not note.exists(), "the update's note is still there")
-        running = f"@(Get-Process kartres -EA SilentlyContinue | ? Path -like '{PROGRAMS}*').Count"
-        wait_until(lambda: powershell(running) != "0")
-        need(powershell(running) != "0", "the app didn't open again after its update")
+        wait_until(lambda: copies() > 0)
+        need(copies() > 0, "the app didn't open again after its update")
+        time.sleep(5)
+        need(copies() > 0, "the app opened again after its update, and closed by itself")
         kill_copies()
         check_installed(PROGRAMS, version, ALL_USERS)
         uninstall(PROGRAMS, ALL_USERS)
