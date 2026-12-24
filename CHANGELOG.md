@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 21:14:05.841063
++ Revised: 	2026/12/24 21:24:51.821623
 -->
 
 # Changelog
@@ -19,7 +19,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The Windows installer proposes everybody on the computer, in Program Files, and still offers one user alone. Copies already installed stay as they are and update without an administrator.
 - An update of a copy installed for everybody asks for an administrator, and after a no the version there was opens again.
 - The app has a new icon: a barbell woven as one Celtic ribbon, rising from light to heavy.
-- A release is drafted only after the installer for everybody, the start as an administrator it needs, and the app opening again after such an update have been tried on Windows.
+- A release is drafted only after the installer for everybody, the start as an administrator it needs, and the app opening again and staying open after such an update have been tried on Windows.
 
 ### Fixed
 

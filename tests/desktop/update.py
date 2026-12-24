@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/24 18:58:19.780290
+Revised: 2026/12/24 21:38:18.048297
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
@@ -37,6 +37,7 @@ from test_installer import clean_up, record, uninstall, wait_until
 APP = ROOT / "crates" / "app" / "kartres"
 BUILT = ROOT / "target" / "dx" / "kartres" / "debug" / "windows" / "app"
 SCRATCH = ROOT / "target" / "update-test"
+OFFERED_MS = 300_000  # the first check comes a minute after the start, and a start took two on a busy computer
 
 
 def free_port() -> int:
@@ -89,9 +90,12 @@ class Copy:
         subprocess.Popen([str(self.program)], env=self.env)
 
     def says(self) -> str:
-        """The version of the program on the disk."""
+        """The version of the program on the disk; empty between the old file leaving and the new one coming."""
         command = [str(self.program), "--version"]
-        return subprocess.run(command, capture_output=True, text=True, check=True, timeout=30).stdout.strip()
+        try:
+            return subprocess.run(command, capture_output=True, text=True, check=True, timeout=30).stdout.strip()
+        except OSError:
+            return ""
 
     def running(self) -> bool:
         """Whether a copy runs from this folder."""
@@ -124,7 +128,7 @@ def check_update(playwright: object, copy: Copy, picture: str) -> None:
     copy.start()
     page = window_of(playwright, copy)
     news = page.locator(".news")
-    expect(news).to_contain_text(f"Kartres {NEWER}", timeout=100_000)
+    expect(news).to_contain_text(f"Kartres {NEWER}", timeout=OFFERED_MS)
     page.screenshot(path=str(SCRATCH / f"{picture}-offered.png"))
     news.get_by_role("button").first.click()
     wait_until(lambda: copy.says() == f"Kartres {NEWER}")
@@ -141,7 +145,7 @@ def check_refusal(playwright: object, copy: Copy) -> None:
     copy.start()
     page = window_of(playwright, copy)
     news = page.locator(".news")
-    expect(news).to_contain_text(NEWER, timeout=100_000)
+    expect(news).to_contain_text(NEWER, timeout=OFFERED_MS)
     news.get_by_role("button").first.click()
     expect(news.locator(".pair button")).to_have_count(2, timeout=60_000)
     page.screenshot(path=str(SCRATCH / "refused.png"))
