@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/24 18:58:18.890278
++ Revised: 	2026/12/24 20:02:26.063289
 -->
 
 <div align="center">
 
-<img src="packaging/icons/icon.png" width="150" alt="The Kartres wheel, part of the way through its cycle">
+<img src="packaging/icons/icon.png" width="150" alt="The Kartres logo: a barbell woven as one Celtic ribbon, rising from light to heavy">
 
 # Kartres
 

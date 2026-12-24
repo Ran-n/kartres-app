@@ -2,13 +2,13 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:19.885382
-Revised: 2026/12/23 18:22:50.696723
+Revised: 2026/12/24 20:02:25.984353
 
 What the phone shows of the app outside its page, put into the Gradle project dx generated (dx 0.7.10 writes its own
 launcher icon on every build and has no setting for either):
 
 - the launcher icon, from packaging/icons/icon.png: one picture for launchers before Android 8, and an adaptive icon
-  for the rest, the same picture over its background's colour (the wheel stays inside the circle launchers cut);
+  for the rest, the same picture over its background's colour (the logo stays inside the circle launchers cut);
 - the theme `Kartres`, named in the manifest: Android draws its window background behind the icon while the app starts,
   and it shows through the web view until the page's first frame, so it is the page's own colour, night or day.
 """
