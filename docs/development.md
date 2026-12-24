@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/24 03:21:15.832449
++ Revised: 	2026/12/24 09:08:16.040147
 -->
 
 # Development
@@ -56,7 +56,8 @@ The APK is `target/dx/kartres/debug/android/app/app/build/outputs/apk/debug/app-
 (`adb -s emulator-5554 …`), so nothing reaches a real phone that is plugged in.
 
 32-bit ARM phones need a patched copy of Dioxus's asset crate, `vendor/manganis`; its `PATCHED.md` says what changed and
-what to do when Dioxus is upgraded.
+what to do when Dioxus is upgraded. `vendor/dioxus-desktop` is a patched copy too, of the part that opens the window:
+it uses newer window and web view crates, free of the security advisories the published one brings in.
 
 ## Driving the app itself
 

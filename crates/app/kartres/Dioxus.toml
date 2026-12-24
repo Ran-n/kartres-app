@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.608370
-#+ Revised: 	2026/12/23 18:23:41.878550
+#+ Revised: 	2026/12/24 09:08:16.131423
 # ------------------------------------------------------------------------------
 
 [application]
@@ -22,3 +22,5 @@ icon = ["../../../packaging/icons/kartres.ico"]
 
 [android]
 identifier = "com.breren.kartres"
+# the web view's activity needs it, and dx's own list doesn't have it (vendor/dioxus-desktop/PATCHED.md)
+gradle_dependencies = ["androidx.lifecycle:lifecycle-process:2.8.7"]

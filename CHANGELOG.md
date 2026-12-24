@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 03:21:15.752969
++ Revised: 	2026/12/24 09:08:15.991431
 -->
 
 # Changelog
@@ -19,6 +19,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 
 - The checks run on the PC before each push, and on GitHub only for pull requests and by hand.
+- The window and the web view run on newer versions of their crates, through a patched copy of Dioxus's desktop part (`vendor/dioxus-desktop`): the app no longer depends on the six crates RustSec lists as unmaintained or unsound, and has 79 fewer in all.
 
 ### Removed
 

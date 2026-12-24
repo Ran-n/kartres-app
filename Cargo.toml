@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.203440
-#+ Revised: 	2026/12/23 18:23:29.543937
+#+ Revised: 	2026/12/24 09:08:16.083256
 # ------------------------------------------------------------------------------
 
 # Kartres: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -73,6 +73,8 @@ allow_attributes_without_reason = "deny"
 # Dioxus's asset crate refuses 32-bit Android; the copy builds armeabi-v7a (vendor/manganis/PATCHED.md)
 [patch.crates-io]
 manganis = { path = "vendor/manganis" }
+# Dioxus 0.7 is held to window crates with security advisories; the copy uses newer ones (vendor/dioxus-desktop/PATCHED.md)
+dioxus-desktop = { path = "vendor/dioxus-desktop" }
 
 [profile.release]
 lto = true

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:07.577606
-+ Revised: 	2026/12/23 18:24:20.915069
++ Revised: 	2026/12/24 09:08:16.168789
 */
 
 package dev.dioxus.main
@@ -47,6 +47,9 @@ typealias BuildConfig = com.breren.kartres.BuildConfig
 class MainActivity : WryActivity() {
     private val bars = Bars()
     private var page: WebView? = null
+
+    /** Off, or the web view's own way back would come before `back()`. */
+    override val handleBackNavigation = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
