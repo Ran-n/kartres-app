@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:51.188007
-+ Revised: 	2026/12/24 12:39:41.637975
++ Revised: 	2026/12/24 20:30:03.644405
 */
 
 //! The subscription: what it gives and costs, or until when it runs. It is paid and cancelled on Stripe's own pages,
@@ -22,10 +22,12 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
     let app = App::get();
     let words = app.strings();
     let shop = words.shop;
-    let mut open = use_signal(|| false);
+    let subscribed = app.subscribed();
+    // the page last opened, and whether it was the subscriber's
+    let mut open = use_signal(|| None::<(String, bool)>);
     let mut wrong = use_signal(|| "");
     let mut busy = use_signal(|| false);
-    let turn = use_memo(move || open().then(|| app.now() / LOOK_EVERY_S));
+    let turn = use_memo(move || open.read().is_some().then(|| app.now() / LOOK_EVERY_S));
     use_effect(move || {
         if turn().is_some() {
             app.send();
@@ -34,7 +36,7 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
     let mut opened = move |url: Result<String, RemoteError>| match url {
         Ok(url) => {
             open_page(&url);
-            open.set(true);
+            open.set(Some((url, subscribed)));
             wrong.set("");
         }
         Err(RemoteError::Offline) => wrong.set(words.accounts.unreachable),
@@ -56,7 +58,6 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
             busy.set(false);
         }
     };
-    let subscribed = app.subscribed();
     let account = app.account();
     let held = account
         .read()
@@ -81,8 +82,8 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
             p { class: "mute", {shop.free} }
             div { class: "grow" }
             p { class: "wrong", role: "alert", {wrong} }
-            if open() && !subscribed {
-                p { class: "mute centre", role: "status", {shop.finish} }
+            if let Some((url, _)) = open().filter(|(_, was)| *was == subscribed) {
+                Opened { url, finish: !subscribed }
             }
             if !subscribed {
                 Pay { token: account.read().as_ref().map(|held| held.token.is_some()), busy: busy(), on_pay: pay, on_account }
@@ -92,6 +93,21 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
             div { class: "centre",
                 button { r#type: "button", class: "quiet", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
             }
+        }
+    }
+}
+
+/// The page that opened, and a button for when it didn't: a browser lets a window open only just after a touch, and the
+/// server's answer can come later than that. `finish` says that something is to be done there.
+#[component]
+fn Opened(url: String, finish: bool) -> Element {
+    let shop = App::get().strings().shop;
+    rsx! {
+        div { class: "centre",
+            if finish {
+                p { class: "mute", role: "status", {shop.finish} }
+            }
+            button { r#type: "button", class: "quiet", onclick: move |_| open_page(&url), {shop.reopen} }
         }
     }
 }

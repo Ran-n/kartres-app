@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:50.611235
-+ Revised: 	2026/12/24 09:53:49.272292
++ Revised: 	2026/12/24 20:30:03.609685
 */
 
 //! The subscription, and the looks it opens.
@@ -25,6 +25,8 @@ pub struct ShopWords {
     pub account_first: &'static str,
     /// The payment page is open.
     pub finish: &'static str,
+    /// The button that opens that page when the browser held it back.
+    pub reopen: &'static str,
     /// The account is subscribed.
     pub active: &'static str,
     /// When it renews: the date.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/24 13:47:19.993797
++ Revised: 	2026/12/24 20:30:03.431518
 */
 
 //! Esperanto.
@@ -329,6 +329,7 @@ pub const STRINGS: Strings = Strings {
         closed: "Abonado ankoraŭ ne eblas.",
         account_first: "Ĝi ligiĝas al via konto. Unue kreu ĝin.",
         finish: "Finu en la malfermita paĝo. Ĉi tiu ekrano rimarkos.",
+        reopen: "Ĉu ĝi ne malfermiĝis? Malfermu ĝin ĉi tie",
         active: "Vi abonas",
         renews: "Ĝi renoviĝos je {}",
         ends: "Ĝi finiĝos je {}",

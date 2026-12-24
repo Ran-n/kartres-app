@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 20:18:23.231202
++ Revised: 	2026/12/24 20:30:03.324145
 -->
 
 # Changelog
@@ -20,6 +20,10 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - An update of a copy installed for everybody asks for an administrator, and after a no the version there was opens again.
 - The app has a new icon: a barbell woven as one Celtic ribbon, rising from light to heavy.
 - A release is drafted only after the installer for everybody, and the start as an administrator it needs, have been tried on Windows.
+
+### Fixed
+
+- When a slow answer from the server made the browser hold back the payment page, nothing opened and the screen said to finish there. A button under that text opens it.
 
 ## [0.2.0] - 2026-12-24
 

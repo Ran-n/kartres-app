@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:39:56.646046
-Revised: 2026/12/24 12:39:56.646046
+Revised: 2026/12/24 20:30:03.676394
 
 The walk through an account with months of training behind it: its history, the subscription, Pro mode and a lost level.
 """
@@ -82,6 +82,13 @@ Squat 5x5
 Leg curl 3x12"""
 
 
+# what a browser does to a window opened too long after the touch: nothing happens, and nothing says so
+HOLD_ONE_BACK = """() => {
+  const real = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = real; };
+}"""
+
+
 def subscribe(old: Walk, accounts: Accounts | RealAccounts) -> None:
     """Meet the lock, subscribe, and dress the mascot in what it gave."""
     page = old.page
@@ -108,8 +115,10 @@ def paid(walk: Walk) -> None:
     page = walk.page
     expect(page.get_by_text("€2.99 a month")).to_be_visible()
     walk.look("shop", scrolls=True)
+    page.evaluate(HOLD_ONE_BACK)
+    walk.tap("Subscribe")
     with page.expect_popup():
-        walk.tap("Subscribe")
+        walk.tap("It didn’t open? Open it here")
     expect(page.get_by_text("Subscribed")).to_be_visible(timeout=15_000)
     expect(page.get_by_text("It renews on 15 Jan 2099.")).to_be_visible()
     walk.look("shop-on", scrolls=True)

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/24 13:47:19.719729
++ Revised: 	2026/12/24 20:30:03.360430
 */
 
 //! German.
@@ -337,6 +337,7 @@ pub const STRINGS: Strings = Strings {
         closed: "Das Abo ist noch nicht verfügbar.",
         account_first: "Es gehört zu deinem Konto. Leg zuerst eins an.",
         finish: "Schließ es auf der geöffneten Seite ab. Dieser Bildschirm merkt es.",
+        reopen: "Nicht geöffnet? Hier öffnen",
         active: "Abo aktiv",
         renews: "Es verlängert sich am {}",
         ends: "Es endet am {}",
