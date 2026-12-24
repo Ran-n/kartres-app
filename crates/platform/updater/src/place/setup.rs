@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:35:20.153709
-+ Revised: 	2026/12/24 18:58:19.300042
++ Revised: 	2026/12/24 23:01:49.304074
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -12,16 +12,15 @@
 //! means it stopped part-way, unless its process is still running. A copy installed for all users needs an
 //! administrator: Windows asks as this copy closes, and after a no this version opens again.
 
-use std::fs::File;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use crate::{
-    InstallError, PENDING_NOTE, PendingSetup, Replacer, RunningCopy, SetupRun, Staged, copy_has_hash, setup_log_name,
-    staged_setup_name,
+    ALL_USERS_LOG, InstallError, PENDING_NOTE, PendingSetup, Replacer, RunningCopy, SetupRun, Staged, copy_has_hash,
+    setup_log_name, staged_setup_name,
 };
-use kartres_desktop::{InstalledFor, copy_fresh, create_fresh, launch_detached_pid, launch_elevated_pid};
+use kartres_desktop::{HeldFile, InstalledFor, copy_fresh, create_fresh, launch_detached_pid, launch_elevated_pid};
 use semver::Version;
 
 pub use note::failed_setup;
@@ -83,9 +82,9 @@ impl RunSetup {
     fn start(&self, running: RunningCopy) -> io::Result<()> {
         let kept = self.kept().ok_or_else(|| io::Error::other("no setup is kept"))?;
         // held from the check until it runs: what the person agrees to is the file that was checked
-        let _held = hold(&kept.path)?;
-        copy_has_hash(&kept.path, &kept.blake3)?;
-        let log = self.updates.join(setup_log_name(&kept.version));
+        let held = HeldFile::hold(&kept.path)?;
+        copy_has_hash(held.path(), &kept.blake3)?;
+        let log = self.log(&kept.version);
         let note = self.updates.join(PENDING_NOTE);
         let pending = PendingSetup {
             version: kept.version.clone(),
@@ -103,6 +102,7 @@ impl RunSetup {
             whose: self.whose,
             log: &log,
             note: &note,
+            account: &account(),
             running,
         };
         tracing::info!(target: LOG, "starting the installer for {}", kept.version);
@@ -110,9 +110,18 @@ impl RunSetup {
             InstalledFor::AllUsers => launch_elevated_pid,
             InstalledFor::OneUser => launch_detached_pid,
         };
-        let pid = launch(&kept.path, &run.arguments()).inspect_err(|_| discard_note(&note))?;
+        let pid = launch(held.path(), &run.arguments()).inspect_err(|_| discard_note(&note))?;
         note_pid(&note, &pending, pid);
         Ok(())
+    }
+
+    /// Where the setup writes its log. One for all users is an administrator's, and the download folder is the person's:
+    /// any program of theirs could have turned it into a link to somewhere else.
+    fn log(&self, version: &Version) -> PathBuf {
+        match self.whose {
+            InstalledFor::AllUsers => self.folder.join(ALL_USERS_LOG),
+            InstalledFor::OneUser => self.updates.join(setup_log_name(version)),
+        }
     }
 
     /// Tells the next start that the kept setup never ran, as if it had stopped: its note, and why in its log.
@@ -167,17 +176,10 @@ impl Replacer for RunSetup {
     }
 }
 
-/// The file opened so that, on Windows, nobody can write over it, rename it or delete it until it is closed.
-fn hold(path: &Path) -> io::Result<File> {
-    let mut options = File::options();
-    options.read(true);
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::OpenOptionsExt;
-        const FILE_SHARE_READ: u32 = 1;
-        options.share_mode(FILE_SHARE_READ);
-    }
-    options.open(path)
+/// The account this copy runs as, `COMPUTER\name`, as the installer's script tells its own.
+fn account() -> String {
+    let part = |name: &str| std::env::var(name).unwrap_or_default();
+    format!(r"{}\{}", part("USERDOMAIN"), part("USERNAME"))
 }
 
 #[cfg(test)]

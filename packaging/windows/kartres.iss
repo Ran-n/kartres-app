@@ -1,7 +1,7 @@
 ﻿; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/24 18:58:19.556954
+;+ Revised: 	2026/12/24 23:01:49.549378
 ; ------------------------------------------------------------------------------
 
 ; Kartres's installer: for all users, into Program Files with administrator rights. The dialog, or /CURRENTUSER, installs
@@ -98,6 +98,8 @@ Filename: "{app}\kartres.exe"; Description: "{cm:LaunchProgram,Kartres}"; Flags:
 Type: files; Name: "{app}\kartres.exe.old"
 Type: files; Name: "{app}\kartres.exe.new"
 Type: files; Name: "{app}\kartres.exe.probe"
+; The log of an update for all users (ALL_USERS_LOG in crates/platform/updater/src/install/setup.rs).
+Type: files; Name: "{app}\kartres-setup.log"
 
 ; Uninstalling removes only what was installed. The training and the settings stay in %APPDATA%\Breren\kartres.
 
@@ -162,8 +164,10 @@ begin
 end;
 
 // The app's own update runs Setup with these (crates/platform/updater/src/install/setup.rs): /WAITQUIT=<seconds>
-// waits for the closing copy to end, /PENDING=<note> names the note to delete when Setup finishes, and
-// /DIR is the folder the installed copy is in. A reinstall passes none of them.
+// waits for the closing copy to end, and /DIR is the folder the installed copy is in. For one user, /PENDING=<note>
+// names the note to delete when Setup finishes. For all users, /REOPEN=<COMPUTER\name> says whose app it is instead:
+// Setup is an administrator's then, and writes or deletes nothing in a folder of the person's, which any program of
+// theirs can turn into a link to somewhere else. A reinstall passes none of them.
 function SwitchValue(const Name: String): String;
 begin
   Result := ExpandConstant('{param:' + Name + '|}');
@@ -202,20 +206,29 @@ begin
   begin
     // The note goes only when the install finished: a failed or stopped update leaves it for the app.
     Note := SwitchValue('PENDING');
-    if (Note <> '') and FileExists(Note) and not DeleteFile(Note) then
+    if not IsAdminInstallMode and (Note <> '') and FileExists(Note) and not DeleteFile(Note) then
       Log('The update''s note could not be deleted: ' + Note);
   end;
 end;
 
 // After the app's own update, finished or not, the app comes back on its own, as a window. Nothing reopens after a plain install or reinstall. A copy still running (Setup stopped before
 // it closed) is left alone: this program has no single-instance lock, so a second copy would show twice.
+// As an administrator Setup may run as another account, whose password was given: the app would open as theirs.
+function MayReopen(): Boolean;
+begin
+  if IsAdminInstallMode then
+    Result := CompareText(SwitchValue('REOPEN'), GetEnv('USERDOMAIN') + '\' + GetEnv('USERNAME')) = 0
+  else
+    Result := SwitchValue('PENDING') <> '';
+end;
+
 procedure DeinitializeSetup();
 var
   Folder, ProgramPath: String;
   Code: Integer;
   Started: Boolean;
 begin
-  if SwitchValue('PENDING') = '' then
+  if not MayReopen() then
     Exit;
   Folder := SwitchValue('DIR');
   if Folder = '' then

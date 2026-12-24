@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.614743
-+ Revised: 	2026/12/24 12:39:22.916627
++ Revised: 	2026/12/24 23:01:49.111458
 */
 
 //! Putting a verified download in place of the running program, restarting it, and clearing
@@ -24,7 +24,7 @@ mod replacing;
 mod setup;
 
 pub use replacing::{copy_has_hash, replace_program_file};
-pub use setup::{PENDING_NOTE, PendingSetup, RunningCopy, SetupRun, setup_log_name, staged_setup_name};
+pub use setup::{ALL_USERS_LOG, PENDING_NOTE, PendingSetup, RunningCopy, SetupRun, setup_log_name, staged_setup_name};
 
 /// A verified download, as the replacement needs it: where it is and its BLAKE3 hash.
 pub trait Staged {

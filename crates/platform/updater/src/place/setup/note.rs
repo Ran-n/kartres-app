@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:12:00.838260
-+ Revised: 	2026/12/23 18:22:30.573432
++ Revised: 	2026/12/24 23:01:49.353200
 */
 
 //! The pending note the installer leaves: what it says about a setup that stopped, and whether a setup
@@ -84,8 +84,12 @@ fn setup_running(note: &Path, pending: &PendingSetup) -> bool {
     process_running_since(pid, written)
 }
 
-/// The stopped setup's log under a name the clean-up leaves; where it was when it can't be moved.
+/// The stopped setup's log under a name the clean-up leaves; where it was when it can't be moved, or is not a download's:
+/// one for all users stays beside the program.
 fn keep_log(updates: &Path, log: &Path) -> PathBuf {
+    if log.parent() != Some(updates) {
+        return log.to_owned();
+    }
     let kept = updates.join(FAILED_LOG);
     match std::fs::rename(log, &kept) {
         Ok(()) => kept,

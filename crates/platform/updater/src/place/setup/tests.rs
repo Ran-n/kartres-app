@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:12:02.391718
-+ Revised: 	2026/12/24 18:58:19.355858
++ Revised: 	2026/12/24 23:01:49.428425
 */
 
 use crate::signature::hashes::digest;
@@ -112,18 +112,17 @@ fn a_setup_that_could_not_start_is_told_at_the_next_start() {
     assert!(log.starts_with("The installer could not be started"), "{log}");
 }
 
-/// Between the check and the answer to Windows' prompt, nothing of the user's may put another file in its place.
-#[cfg(windows)]
+/// The person's download folder can be made a link to anywhere: an administrator's setup may not write there.
 #[test]
-fn a_held_setup_can_be_read_but_not_changed_moved_or_deleted() {
-    let updates = tempfile::tempdir().expect("a folder");
-    let path = updates.path().join("setup.exe");
-    std::fs::write(&path, b"setup").expect("the setup");
-    let held = hold(&path).expect("held");
-    assert!(copy_has_hash(&path, &digest(b"setup").blake3_hex()).is_ok());
-    assert!(std::fs::write(&path, b"other").is_err());
-    assert!(std::fs::rename(&path, updates.path().join("moved.exe")).is_err());
-    assert!(std::fs::remove_file(&path).is_err());
-    drop(held);
-    std::fs::remove_file(&path).expect("free again");
+fn a_setup_for_all_users_logs_beside_the_program() {
+    let (folder, updates) = (Path::new("app"), Path::new("downloads"));
+    let log = |whose| {
+        let setup = RunSetup::new(folder.to_owned(), whose, updates.to_owned());
+        setup.log(&Version::new(1, 2, 0))
+    };
+    assert_eq!(log(InstalledFor::AllUsers), folder.join("kartres-setup.log"));
+    assert_eq!(
+        log(InstalledFor::OneUser),
+        updates.join("kartres-update-setup-1.2.0.log")
+    );
 }

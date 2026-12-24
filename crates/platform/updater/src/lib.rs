@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.668015
-+ Revised: 	2026/12/23 18:22:27.344523
++ Revised: 	2026/12/24 23:01:49.231362
 */
 
 //! The in-app updater, without any window: every rule here is testable on its own.
@@ -26,8 +26,9 @@ mod target;
 pub use check::{CHECK_DEADLINE, Offer, Status, Want, check, decide, is_offered, own_release};
 pub use download::{DownloadError, DownloadJob, Limits, Progress, VerifiedFile, Watch, download};
 pub use install::{
-    DOWNLOAD_PREFIX, InstallError, LEFTOVER_AGE, PENDING_NOTE, PendingSetup, Replacer, RunningCopy, SetupRun, Staged,
-    clean_leftovers, copy_has_hash, download_folder, install, replace_program_file, setup_log_name, staged_setup_name,
+    ALL_USERS_LOG, DOWNLOAD_PREFIX, InstallError, LEFTOVER_AGE, PENDING_NOTE, PendingSetup, Replacer, RunningCopy,
+    SetupRun, Staged, clean_leftovers, copy_has_hash, download_folder, install, replace_program_file, setup_log_name,
+    staged_setup_name,
 };
 pub use place::{UpdateError, Updater};
 pub use registration::{

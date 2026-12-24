@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/24 18:58:19.457237
++ Revised: 	2026/12/24 23:01:49.502205
 -->
 
 # Design decisions
@@ -183,8 +183,12 @@ the figure changes nothing.
 - **The installer proposes all users.** Windows then asks for an administrator at every update, which a copy for one user,
   still offered, never needs. An update keeps the kind the copy has: the record's place says which it is, and the app
   names it to the installer. After a no, the version there was opens again.
-- **The installer is checked and then held** until it has started, so nothing can put another file in its place while
-  Windows waits for the person's answer.
+- **The installer is held, checked and started where it really is** until Windows has its answer, so nothing can put
+  another file in its place meanwhile, not even by pointing a link in its path elsewhere.
+- **An administrator's installer writes nothing in a folder of the person's**, which any program of theirs can turn into a
+  link to somewhere else. The log of an update for all users is beside the program, and the app itself removes the note
+  once it finds itself at the new version. When another account's password was given, the app isn't opened: it would open
+  as theirs.
 - **It never interrupts a set.** Its message stays off the workout and the mascot's screens, and an update made in the
   middle of a session waits until the app closes.
 - **Only a release updates itself.** A build is told which file it is (`KARTRES_RELEASE_TARGET`); one without that is

@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:33:59.066507
-Revised: 2026/12/24 21:13:56.998614
+Revised: 2026/12/24 23:01:49.641864
 
 Try the Windows installer as a person would, silently: into a folder that holds their own files, over itself, and into
 a new folder with the desktop shortcut. It checks the program, its record among the installed apps, both shortcuts and
@@ -35,6 +35,7 @@ PROGRAMS = Path(os.environ["PROGRAMFILES"]) / "Kartres"
 COPIES = f"Get-Process kartres -EA SilentlyContinue | ? Path -like '{PROGRAMS}*'"
 ONE_USER, ALL_USERS = winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE
 INSTALLED = {"kartres.exe", "unins000.dat", "unins000.exe"}
+LOG = "kartres-setup.log"  # beside the program after an update for all users
 
 
 def powershell(script: str) -> str:
@@ -96,7 +97,7 @@ def uninstall(folder: Path, whose: int = ONE_USER) -> None:
 def check_installed(folder: Path, version: str, whose: int = ONE_USER) -> None:
     """The program, its record, its shortcuts and what it says of itself."""
     found = {path.relative_to(folder).as_posix() for path in folder.rglob("*")}
-    need(found == INSTALLED, f"the folder holds {sorted(found)}")
+    need(found - {LOG} == INSTALLED, f"the folder holds {sorted(found)}")
     values = record(whose) or {}
     need(bool(values), "no record among the installed apps")
     need((values["DisplayName"], values["DisplayVersion"]) == ("Kartres", version), f"the record says {values}")
@@ -135,24 +136,35 @@ def copies() -> int:
     return int(powershell(f"@({COPIES}).Count; exit 0"))
 
 
-def check_all_users(setup: Path, version: str) -> None:
-    """Asked for nothing, it installs for all users; run as the app runs it, it updates that copy and opens it again."""
-    note = SCRATCH / "pending.txt"
+def update_for_all(setup: Path) -> None:
+    """Run it as the app does, as another account's administrator and then as this one's."""
+    note, me = SCRATCH / "pending.txt", f"{os.environ['USERDOMAIN']}\\{os.environ['USERNAME']}"
     note.parent.mkdir(parents=True, exist_ok=True)
     note.write_text("an update", encoding="utf-8")
+    as_the_app = ["/ALLUSERS", f"/LOG={PROGRAMS / LOG}", f"/PENDING={note}", "/WAITQUIT=5"]
+    install(setup, PROGRAMS, *as_the_app, "/REOPEN=ANOTHER\\account")
+    need(note.exists(), "an administrator's setup deleted a file it was pointed to")
+    time.sleep(5)
+    need(copies() == 0, "the app opened as another account")
+    install(setup, PROGRAMS, *as_the_app, f"/REOPEN={me}")
+    need((PROGRAMS / LOG).is_file(), "the update left no log beside the program")
+    wait_until(lambda: copies() > 0)
+    need(copies() > 0, "the app didn't open again after its update")
+    time.sleep(5)
+    need(copies() > 0, "the app opened again after its update, and closed by itself")
+    kill_copies()
+
+
+def check_all_users(setup: Path, version: str) -> None:
+    """Asked for nothing, it installs for all users, and keeps to that when it updates."""
     try:
         subprocess.run([str(setup), *SILENT, "/TASKS=desktopicon"], check=True)
         check_installed(PROGRAMS, version, ALL_USERS)
         need(record() is None, "a copy for all users wrote this user's record")
-        install(setup, PROGRAMS, "/ALLUSERS", f"/PENDING={note}", "/WAITQUIT=5")
-        need(not note.exists(), "the update's note is still there")
-        wait_until(lambda: copies() > 0)
-        need(copies() > 0, "the app didn't open again after its update")
-        time.sleep(5)
-        need(copies() > 0, "the app opened again after its update, and closed by itself")
-        kill_copies()
+        update_for_all(setup)
         check_installed(PROGRAMS, version, ALL_USERS)
         uninstall(PROGRAMS, ALL_USERS)
+        need(not (PROGRAMS / LOG).exists(), "the uninstaller left the update's log")
     finally:
         kill_copies()
         if (PROGRAMS / "unins000.exe").is_file():

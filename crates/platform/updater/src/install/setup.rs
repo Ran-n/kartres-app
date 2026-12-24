@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/21 17:10:49.010956
-+ Revised: 	2026/12/24 18:58:19.121094
++ Revised: 	2026/12/24 23:01:49.188042
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -41,8 +41,12 @@ pub struct SetupRun<'a> {
     pub whose: InstalledFor,
     /// Setup's own log, kept for a failure.
     pub log: &'a Path,
-    /// The note the setup deletes when it finishes.
+    /// The note a setup for one user deletes when it finishes. One for all users is an administrator's and touches
+    /// nothing of the person's: the app removes the note when it finds itself at the new version.
     pub note: &'a Path,
+    /// The person's account, `COMPUTER\\name`: a setup for all users opens the app again only when it runs as them, and
+    /// not as another account whose password was given.
+    pub account: &'a str,
     /// What the setup does about the copy running in the folder.
     pub running: RunningCopy,
 }
@@ -59,7 +63,10 @@ impl SetupRun<'_> {
         });
         arguments.push(format!("/DIR={}", self.folder.display()));
         arguments.push(format!("/LOG={}", self.log.display()));
-        arguments.push(format!("/PENDING={}", self.note.display()));
+        arguments.push(match self.whose {
+            InstalledFor::AllUsers => format!("/REOPEN={}", self.account),
+            InstalledFor::OneUser => format!("/PENDING={}", self.note.display()),
+        });
         if self.running == RunningCopy::WaitForItToQuit {
             arguments.push(format!("/WAITQUIT={QUIT_WAIT_SECONDS}"));
         }
@@ -120,6 +127,10 @@ pub fn staged_setup_name(version: &Version) -> String {
     format!("{}setup-{version}.exe", super::DOWNLOAD_PREFIX)
 }
 
+/// The log's name for a copy for all users, beside the program: only an administrator can write there, or lead a write
+/// elsewhere. The installer's script removes it with the app.
+pub const ALL_USERS_LOG: &str = "kartres-setup.log";
+
 /// Its log's name, beside it.
 #[must_use]
 pub fn setup_log_name(version: &Version) -> String {
@@ -137,6 +148,7 @@ mod tests {
             whose: InstalledFor::OneUser,
             log: Path::new(r"C:\cache\updates\setup.log"),
             note: Path::new(r"C:\cache\updates\kartres-setup-pending.txt"),
+            account: r"PC\Ada",
             running: RunningCopy::WaitForItToQuit,
         };
         assert_eq!(
@@ -159,6 +171,11 @@ mod tests {
         }
         .arguments();
         assert!(other.contains(&"/ALLUSERS".to_owned()), "{other:?}");
+        assert!(other.contains(&r"/REOPEN=PC\Ada".to_owned()), "{other:?}");
+        assert!(
+            !other.iter().any(|argument| argument.starts_with("/PENDING")),
+            "an administrator was sent to the person's note: {other:?}"
+        );
         assert!(
             !other.iter().any(|argument| argument.starts_with("/WAITQUIT")),
             "{other:?}"
