@@ -2749,7 +2749,7 @@ dependencies = [
 
 [[package]]
 name = "kartres"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-desktop",
@@ -2764,7 +2764,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-android"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "ndk-context",
@@ -2774,14 +2774,14 @@ dependencies = [
 
 [[package]]
 name = "kartres-clock"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
 ]
 
 [[package]]
 name = "kartres-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "self-replace",
  "tempfile",
@@ -2792,11 +2792,11 @@ dependencies = [
 
 [[package]]
 name = "kartres-i18n"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "kartres-network"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror 2.0.23",
  "tracing",
@@ -2805,7 +2805,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-paths"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "kartres-android",
@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-remote"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "kartres-workout",
  "reqwest",
@@ -2827,7 +2827,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-sign"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "kartres-updater",
  "minisign-verify",
@@ -2839,7 +2839,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "kartres-paths",
  "kartres-workout",
@@ -2852,11 +2852,11 @@ dependencies = [
 
 [[package]]
 name = "kartres-test-forge"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "kartres-training"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2864,7 +2864,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-account"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-i18n",
@@ -2875,7 +2875,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-history"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-clock",
@@ -2887,7 +2887,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-mascot"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-i18n",
@@ -2901,7 +2901,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-onboarding"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-i18n",
@@ -2912,7 +2912,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-pro"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-i18n",
@@ -2924,7 +2924,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-settings"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-i18n",
@@ -2935,7 +2935,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-shared"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "futures-channel",
@@ -2954,7 +2954,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-shop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-clock",
@@ -2965,7 +2965,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-updates"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "futures-channel",
@@ -2985,7 +2985,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-workout"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-clock",
@@ -2998,7 +2998,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-ui-workspace"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "kartres-remote",
@@ -3018,7 +3018,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-updater"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "blake2",
@@ -3041,7 +3041,7 @@ dependencies = [
 
 [[package]]
 name = "kartres-workout"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "kartres-training",
  "serde",
