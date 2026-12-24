@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:44.644817
-#+ Revised: 	2026/12/23 18:24:22.383441
+#+ Revised: 	2026/12/24 03:21:15.872746
 # ------------------------------------------------------------------------------
 
 # Every check CI runs, runnable on this PC: `bash packaging/ci.sh` for all, or one part: scripts, rust, web.
@@ -15,6 +15,7 @@ rust() {
   cargo clippy -p kartres --features desktop -- -D warnings
   cargo clippy -p kartres --features web --target wasm32-unknown-unknown -- -D warnings
   cargo test --workspace
+  cargo audit  # known vulnerabilities in Cargo.lock; cargo install cargo-audit --version 0.22.2 --locked
 }
 
 scripts() {

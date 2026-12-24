@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 01:09:02.335849
++ Revised: 	2026/12/24 03:21:15.752969
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- The checks fail on a dependency with a known vulnerability (`cargo audit`).
 
 ### Changed
 

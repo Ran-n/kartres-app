@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.102887
-+ Revised: 	2026/12/23 07:49:38.102887
++ Revised: 	2026/12/24 03:21:15.792161
 -->
 
 
@@ -52,7 +52,7 @@ Open an issue and include:
 1. Fork the repository
 2. Branch from `main`
 3. Make your change
-4. Run `bash packaging/ci.sh` (the checks CI runs: the format check, the lint and the tests)
+4. Run `bash packaging/ci.sh` (the checks CI runs: the format check, the lint, the tests and `cargo audit`)
 5. Commit following the style below
 6. Open a pull request against `main` and describe *why* the change is needed
 

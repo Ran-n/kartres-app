@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/24 01:09:02.380832
++ Revised: 	2026/12/24 03:21:15.832449
 -->
 
 # Development
@@ -16,7 +16,7 @@ on Windows 10, starting it from a script has crashed the whole PC.
 | Run the desktop app | `cd crates/app/kartres && dx serve --platform desktop` |
 | Run it in a browser | `cd crates/app/kartres && dx serve --platform web` |
 | Run every check | `bash packaging/ci.sh` |
-| Only format, lint and Rust tests | `bash packaging/ci.sh rust` |
+| Only format, lint, Rust tests and `cargo audit` | `bash packaging/ci.sh rust` |
 | Only the Python scripts' lint | `bash packaging/ci.sh scripts` |
 | Only the web walk-through, keeping its pictures | `bash packaging/ci.sh web --shots <folder>` |
 
