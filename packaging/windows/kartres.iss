@@ -1,11 +1,12 @@
 ﻿; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/24 12:39:49.132600
+;+ Revised: 	2026/12/24 18:58:19.556954
 ; ------------------------------------------------------------------------------
 
-; Kartres's installer: per user, without administrator rights, into %LOCALAPPDATA%\Programs\Kartres, so the in-app
-; updater can run it silently. Built by build.py, which passes every define below.
+; Kartres's installer: for all users, into Program Files with administrator rights. The dialog, or /CURRENTUSER, installs
+; for this user alone instead, into %LOCALAPPDATA%\Programs\Kartres. An update keeps the kind the copy has.
+; Built by build.py, which passes every define below.
 
 #ifndef AppVersion
   #error AppVersion must be passed: /DAppVersion=X.Y.Z
@@ -40,10 +41,15 @@ AppPublisher=Breren
 AppPublisherURL=https://github.com/Ran-n/kartres-app
 AppSupportURL=https://github.com/Ran-n/kartres-app/issues
 AppUpdatesURL=https://github.com/Ran-n/kartres-app/releases
-DefaultDirName={localappdata}\Programs\{#AppDisplayName}
+; {autopf} is Program Files for all users, %LOCALAPPDATA%\Programs for one.
+DefaultDirName={autopf}\{#AppDisplayName}
 DisableProgramGroupPage=yes
 DisableDirPage=auto
-PrivilegesRequired=lowest
+; "dialog" has to stay: without it Setup ignores UsePreviousPrivileges, which keeps an existing copy of its own kind and in
+; its folder. A copy for one user (all of them, up to 0.2.0) would then become a second one, for all users.
+PrivilegesRequired=admin
+PrivilegesRequiredOverridesAllowed=dialog
+UsePreviousPrivileges=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -80,8 +86,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "kartres.exe"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\{#AppDisplayName}"; Filename: "{app}\kartres.exe"
-Name: "{userdesktop}\{#AppDisplayName}"; Filename: "{app}\kartres.exe"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppDisplayName}"; Filename: "{app}\kartres.exe"
+Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\kartres.exe"; Tasks: desktopicon
 
 [Run]
 ; A normal install offers to open the app at the end; a silent one never does.
@@ -117,7 +123,7 @@ var
   Theirs, Ours: Int64;
 begin
   Result := True;
-  if not RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{003CFBA9-0DCC-4A64-A1FB-31FDDC8E40A3}_is1', 'DisplayVersion', Installed) then
+  if not RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{003CFBA9-0DCC-4A64-A1FB-31FDDC8E40A3}_is1', 'DisplayVersion', Installed) then
     Exit;
   if StrToVersion(Installed, Theirs) and StrToVersion('{#NumericVersion}', Ours) and (ComparePackedVersion(Theirs, Ours) > 0) then
     Result := SuppressibleMsgBox(FmtMessage(CustomMessage('Newer'), [Installed, '{#AppVersion}']), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDYES) = IDYES;
@@ -189,8 +195,8 @@ var
 begin
   if CurStep = ssPostInstall then
   begin
-    MatchShortcutName(ExpandConstant('{userprograms}'));
-    MatchShortcutName(ExpandConstant('{userdesktop}'));
+    MatchShortcutName(ExpandConstant('{autoprograms}'));
+    MatchShortcutName(ExpandConstant('{autodesktop}'));
   end
   else if CurStep = ssDone then
   begin
@@ -207,6 +213,7 @@ procedure DeinitializeSetup();
 var
   Folder, ProgramPath: String;
   Code: Integer;
+  Started: Boolean;
 begin
   if SwitchValue('PENDING') = '' then
     Exit;
@@ -227,7 +234,13 @@ begin
     Log('The app could not be reopened: ' + ProgramPath + ' is missing.');
     Exit;
   end;
-  if not Exec(ProgramPath, '', '', SW_SHOWNORMAL, ewNoWait, Code) then
+  // A setup for all users runs as an administrator, which the app must not: Explorer starts it as the person. Explorer
+  // doesn't pass this setup's environment on, which the update test needs, so a setup for one user starts it itself.
+  if IsAdminInstallMode then
+    Started := Exec(ExpandConstant('{win}\explorer.exe'), '"' + ProgramPath + '"', '', SW_SHOWNORMAL, ewNoWait, Code)
+  else
+    Started := Exec(ProgramPath, '', '', SW_SHOWNORMAL, ewNoWait, Code);
+  if not Started then
     Log('The app could not be reopened: ' + SysErrorMessage(Code));
 end;
 

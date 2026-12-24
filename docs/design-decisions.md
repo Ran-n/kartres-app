@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/24 13:47:23.825331
++ Revised: 	2026/12/24 18:58:19.457237
 -->
 
 # Design decisions
@@ -180,7 +180,11 @@ the figure changes nothing.
   checksum. A forge taken over can hold an update back, but can't make one.
 - **A copy put in place by the installer runs the next installer; a portable one swaps its own file.** Android's own
   installer takes the package, and asks the person.
-- **The installer is per user only.** One for all users would need an administrator at every update.
+- **The installer proposes all users.** Windows then asks for an administrator at every update, which a copy for one user,
+  still offered, never needs. An update keeps the kind the copy has: the record's place says which it is, and the app
+  names it to the installer. After a no, the version there was opens again.
+- **The installer is checked and then held** until it has started, so nothing can put another file in its place while
+  Windows waits for the person's answer.
 - **It never interrupts a set.** Its message stays off the workout and the mascot's screens, and an update made in the
   middle of a session waits until the app closes.
 - **Only a release updates itself.** A build is told which file it is (`KARTRES_RELEASE_TARGET`); one without that is

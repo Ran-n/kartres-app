@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:35:19.986488
-+ Revised: 	2026/12/23 18:22:29.418636
++ Revised: 	2026/12/24 18:58:19.249041
 */
 
 //! The installed-app record in the registry, as the updater reads and writes it.
@@ -9,16 +9,16 @@
 use std::path::PathBuf;
 
 use crate::{InstallRecord, RecordValues, UNINSTALL_KEY};
-use kartres_desktop::{RecordFields, UninstallEntry};
+use kartres_desktop::{InstalledFor, RecordFields, UninstallEntry};
 
-/// The installer's uninstall entry for this user.
+/// The installer's uninstall entry.
 pub struct WindowsRecord(UninstallEntry);
 
 impl WindowsRecord {
-    /// This user's entry, or in a debug build the `KARTRES_UPDATE_RECORD` override's.
-    pub fn per_user() -> Self {
+    /// The entry of a copy installed for `whose`, or in a debug build the one `KARTRES_UPDATE_RECORD` names.
+    pub fn of(whose: InstalledFor) -> Self {
         let key = crate::overrides::value(crate::overrides::RECORD_VAR);
-        Self(UninstallEntry::new(key.as_deref().unwrap_or(UNINSTALL_KEY)))
+        Self(UninstallEntry::new(whose, key.as_deref().unwrap_or(UNINSTALL_KEY)))
     }
 }
 

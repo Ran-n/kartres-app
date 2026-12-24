@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.711861
-+ Revised: 	2026/12/23 18:22:33.856032
++ Revised: 	2026/12/24 18:58:19.401675
 */
 
 //! Keeping the system's installed-app record at the running version after an in-app update,
@@ -15,7 +15,7 @@ use crate::target::APP_DISPLAY;
 
 /// The installer's application id; it never changes, so a newer installer upgrades in place.
 pub const APP_ID: &str = "{003CFBA9-0DCC-4A64-A1FB-31FDDC8E40A3}";
-/// Where Inno Setup records a per-user install, under `HKEY_CURRENT_USER`.
+/// Where Inno Setup records an install: under `HKEY_LOCAL_MACHINE` for all users, `HKEY_CURRENT_USER` for one.
 pub const UNINSTALL_KEY: &str =
     r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{003CFBA9-0DCC-4A64-A1FB-31FDDC8E40A3}_is1";
 

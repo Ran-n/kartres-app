@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/24 12:39:51.137603
+Revised: 2026/12/24 18:58:19.780290
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
@@ -162,7 +162,8 @@ def install() -> Path:
     """The program as it is now, put in place by its installer."""
     folder, setup = SCRATCH / "installed", SCRATCH / "setup.exe"
     pack(find_iscc(), SCRATCH / f"{version()}.exe", (version(), setup))
-    subprocess.run([str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}"], check=True)
+    silent = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER"]
+    subprocess.run([str(setup), *silent, f"/DIR={folder}"], check=True)
     return folder
 
 

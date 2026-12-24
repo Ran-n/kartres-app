@@ -1,16 +1,27 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:27.041526
-+ Revised: 	2026/12/23 18:22:02.492938
++ Revised: 	2026/12/24 18:58:19.026085
 */
 
-//! The installer's entry under `…\Uninstall`, in `HKEY_CURRENT_USER`: Kartres only installs
-//! per user. Other systems have no such record.
+//! The installer's entry under `…\Uninstall`: in `HKEY_LOCAL_MACHINE` when it installed for all users, in
+//! `HKEY_CURRENT_USER` when for one. Other systems have no such record.
 
 use std::path::PathBuf;
 
+/// Whom a copy was installed for, which is also where its record is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InstalledFor {
+    /// Everybody on this computer: only an administrator may change the copy or its record.
+    AllUsers,
+    /// This user alone.
+    OneUser,
+}
+
 /// One uninstall entry, by its key path under the hive.
 pub struct UninstallEntry {
+    #[cfg_attr(not(windows), expect(dead_code, reason = "only Windows has an installed-app record"))]
+    whose: InstalledFor,
     #[cfg_attr(not(windows), expect(dead_code, reason = "only Windows has an installed-app record"))]
     key: String,
 }
@@ -29,12 +40,15 @@ pub struct RecordFields<'a> {
 }
 
 impl UninstallEntry {
-    /// The entry at `key`, a path under `HKEY_CURRENT_USER` (for example
+    /// The entry at `key`, a path under the hive `whose` names (for example
     /// `Software\Microsoft\Windows\CurrentVersion\Uninstall\<app>`). Creating it is not done here:
     /// the installer writes it, and [`UninstallEntry::write`] only updates an existing one.
     #[must_use]
-    pub fn new(key: &str) -> Self {
-        Self { key: key.to_owned() }
+    pub fn new(whose: InstalledFor, key: &str) -> Self {
+        Self {
+            whose,
+            key: key.to_owned(),
+        }
     }
 }
 
@@ -43,13 +57,17 @@ mod windows {
     use std::io;
 
     use winreg::RegKey;
-    use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
+    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WRITE};
 
-    use super::{PathBuf, RecordFields, UninstallEntry};
+    use super::{InstalledFor, PathBuf, RecordFields, UninstallEntry};
 
     impl UninstallEntry {
         fn open(&self, access: u32) -> io::Result<Option<RegKey>> {
-            match RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(&self.key, access) {
+            let hive = match self.whose {
+                InstalledFor::AllUsers => HKEY_LOCAL_MACHINE,
+                InstalledFor::OneUser => HKEY_CURRENT_USER,
+            };
+            match RegKey::predef(hive).open_subkey_with_flags(&self.key, access) {
                 Ok(key) => Ok(Some(key)),
                 Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
                 Err(error) => Err(error),
@@ -140,8 +158,10 @@ mod tests {
 
     #[test]
     fn a_missing_entry_reads_as_not_installed() {
-        let entry = UninstallEntry::new(r"Software\kartres-tests\no-such-entry");
-        assert_eq!(entry.install_location().unwrap(), None);
-        assert_eq!(entry.display_version().unwrap(), None);
+        for whose in [InstalledFor::AllUsers, InstalledFor::OneUser] {
+            let entry = UninstallEntry::new(whose, r"Software\kartres-tests\no-such-entry");
+            assert_eq!(entry.install_location().unwrap(), None);
+            assert_eq!(entry.display_version().unwrap(), None);
+        }
     }
 }

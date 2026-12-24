@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:38.354730
-+ Revised: 	2026/12/24 13:47:19.601156
++ Revised: 	2026/12/24 18:58:18.890278
 -->
 
 <div align="center">
@@ -83,7 +83,7 @@ Every version is on [GitHub](https://github.com/Ran-n/kartres-app/releases/lates
 | On | Get |
 |---|---|
 | **Android** 7 or later | **`kartres-X.Y.Z-android-universal.apk`**. Open it, and allow your browser to install apps if Android asks. |
-| **Windows** 10 or 11 | **`kartres-X.Y.Z-windows-x86_64-setup.exe`, the installer.** It installs for you alone and needs no administrator. `…-portable.exe` is the same app in one file, with nothing to install. |
+| **Windows** 10 or 11 | **`kartres-X.Y.Z-windows-x86_64-setup.exe`, the installer.** It installs for everybody on the computer and asks for an administrator; choose "only for me" to do without. `…-portable.exe` is the same app in one file, with nothing to install. |
 | **Any browser** | [kartres.breren.com](https://kartres.breren.com). Add it to the home screen to open it like an app. |
 
 The Android and Windows apps tell you when there is a new version, and install it when you say so. Your training and

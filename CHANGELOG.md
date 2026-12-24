@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 14:19:24.687798
++ Revised: 	2026/12/24 18:58:18.682440
 -->
 
 # Changelog
@@ -11,6 +11,13 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-24
+
+### Changed
+
+- The Windows installer proposes everybody on the computer, in Program Files, and still offers one user alone. Copies already installed stay as they are and update without an administrator.
+- An update of a copy installed for everybody asks for an administrator, and after a no the version there was opens again.
 
 ## [0.2.0] - 2026-12-24
 

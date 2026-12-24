@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:35:20.153709
-+ Revised: 	2026/12/24 12:39:24.627566
++ Revised: 	2026/12/24 18:58:19.300042
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -9,8 +9,10 @@
 //! closes, then run without a window: it waits for this copy to end, installs, and reopens the app
 //! as a window. A note beside it says a setup started and carries the setup's
 //! process id; the setup deletes the note when it finishes, so a note still there at the next start
-//! means it stopped part-way, unless its process is still running.
+//! means it stopped part-way, unless its process is still running. A copy installed for all users needs an
+//! administrator: Windows asks as this copy closes, and after a no this version opens again.
 
+use std::fs::File;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
@@ -19,7 +21,7 @@ use crate::{
     InstallError, PENDING_NOTE, PendingSetup, Replacer, RunningCopy, SetupRun, Staged, copy_has_hash, setup_log_name,
     staged_setup_name,
 };
-use kartres_desktop::{copy_fresh, create_fresh, launch_detached_pid};
+use kartres_desktop::{InstalledFor, copy_fresh, create_fresh, launch_detached_pid, launch_elevated_pid};
 use semver::Version;
 
 pub use note::failed_setup;
@@ -56,15 +58,17 @@ impl Staged for Kept {
 pub struct RunSetup {
     /// The folder the installed program is in.
     folder: PathBuf,
+    whose: InstalledFor,
     /// The download folder, where the setup, its log and the note are kept.
     updates: PathBuf,
     kept: Mutex<Option<Kept>>,
 }
 
 impl RunSetup {
-    pub fn new(folder: PathBuf, updates: PathBuf) -> Self {
+    pub fn new(folder: PathBuf, whose: InstalledFor, updates: PathBuf) -> Self {
         Self {
             folder,
+            whose,
             updates,
             kept: Mutex::new(None),
         }
@@ -78,6 +82,8 @@ impl RunSetup {
     /// it runs, and the note removed again if it never starts.
     fn start(&self, running: RunningCopy) -> io::Result<()> {
         let kept = self.kept().ok_or_else(|| io::Error::other("no setup is kept"))?;
+        // held from the check until it runs: what the person agrees to is the file that was checked
+        let _held = hold(&kept.path)?;
         copy_has_hash(&kept.path, &kept.blake3)?;
         let log = self.updates.join(setup_log_name(&kept.version));
         let note = self.updates.join(PENDING_NOTE);
@@ -94,13 +100,19 @@ impl RunSetup {
         }
         let run = SetupRun {
             folder: &self.folder,
+            whose: self.whose,
             log: &log,
             note: &note,
             running,
         };
         tracing::info!(target: LOG, "starting the installer for {}", kept.version);
-        let started = launch(&kept.path, &run.arguments(), &note, &pending);
-        started.inspect_err(|_| discard_note(&note))
+        let launch = match self.whose {
+            InstalledFor::AllUsers => launch_elevated_pid,
+            InstalledFor::OneUser => launch_detached_pid,
+        };
+        let pid = launch(&kept.path, &run.arguments()).inspect_err(|_| discard_note(&note))?;
+        note_pid(&note, &pending, pid);
+        Ok(())
     }
 
     /// Tells the next start that the kept setup never ran, as if it had stopped: its note, and why in its log.
@@ -155,11 +167,17 @@ impl Replacer for RunSetup {
     }
 }
 
-/// Starts the setup as this user, then writes its process id into the note.
-fn launch(path: &Path, arguments: &[String], note: &Path, pending: &PendingSetup) -> io::Result<()> {
-    let pid = launch_detached_pid(path, arguments)?;
-    note_pid(note, pending, pid);
-    Ok(())
+/// The file opened so that, on Windows, nobody can write over it, rename it or delete it until it is closed.
+fn hold(path: &Path) -> io::Result<File> {
+    let mut options = File::options();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_READ: u32 = 1;
+        options.share_mode(FILE_SHARE_READ);
+    }
+    options.open(path)
 }
 
 #[cfg(test)]

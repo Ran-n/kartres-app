@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:28.139619
-+ Revised: 	2026/12/24 12:39:23.884505
++ Revised: 	2026/12/24 18:58:19.197296
 */
 
 //! What the app uses: this copy's own way to update, from the check to the restart. A copy the installer put in place
@@ -21,7 +21,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, SystemTime};
 
-use kartres_desktop::{launch_detached, remove_leftovers};
+use kartres_desktop::{InstalledFor, launch_detached, remove_leftovers};
 use kartres_network::{HttpClient, HttpOptions, UreqHttp};
 use semver::Version;
 
@@ -38,6 +38,8 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 /// A backstop only: the download has its own limits.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_mins(31);
+/// The kinds of copy the installer makes.
+const KINDS: [InstalledFor; 2] = [InstalledFor::AllUsers, InstalledFor::OneUser];
 
 /// Why an update wasn't made.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -69,7 +71,7 @@ impl Updater {
         let program = scratch.clone().unwrap_or_else(program_path);
         let downloads = download_folder(&cache_dir());
         let installed = if scratch.is_none() {
-            installed_folder(&program)
+            installation(&program)
         } else {
             None
         };
@@ -179,9 +181,11 @@ impl Updater {
             return;
         };
         remove_leftovers(&self.program);
-        match sync_registration(&WindowsRecord::per_user(), folder, &|| Ok(self.version.clone())) {
-            Ok(outcome) => tracing::debug!(target: LOG, ?outcome, "installed-app record"),
-            Err(error) => tracing::warn!(target: LOG, %error, "installed-app record not updated"),
+        for whose in KINDS {
+            match sync_registration(&WindowsRecord::of(whose), folder, &|| Ok(self.version.clone())) {
+                Ok(outcome) => tracing::debug!(target: LOG, ?whose, ?outcome, "installed-app record"),
+                Err(error) => tracing::warn!(target: LOG, ?whose, %error, "installed-app record not updated"),
+            }
         }
     }
 
@@ -218,29 +222,37 @@ fn cache_dir() -> PathBuf {
         .join("kartres")
 }
 
-/// The program's folder when it is the copy the installer put in place.
-fn installed_folder(program: &Path) -> Option<PathBuf> {
+/// The program's folder and whom it was installed for, when it is the copy the installer put in place.
+fn installation(program: &Path) -> Option<(PathBuf, InstalledFor)> {
     let folder = program.parent()?;
-    match is_installed_copy(&WindowsRecord::per_user(), folder) {
-        Ok(installed) => installed.then(|| folder.to_owned()),
-        Err(error) => {
-            tracing::warn!(target: LOG, %error, "the installed-app record couldn't be read; updating as a portable copy");
-            None
-        }
-    }
+    let is_ours = |whose: &InstalledFor| {
+        is_installed_copy(&WindowsRecord::of(*whose), folder).unwrap_or_else(|error| {
+            tracing::warn!(target: LOG, ?whose, %error, "an installed-app record couldn't be read; passed over");
+            false
+        })
+    };
+    KINDS.into_iter().find(is_ours).map(|whose| (folder.to_owned(), whose))
 }
 
 #[cfg(target_os = "android")]
-fn replacer(_scratch: Option<PathBuf>, _installed: Option<PathBuf>, _downloads: &Path) -> Arc<dyn Replacer> {
+fn replacer(
+    _scratch: Option<PathBuf>,
+    _installed: Option<(PathBuf, InstalledFor)>,
+    _downloads: &Path,
+) -> Arc<dyn Replacer> {
     Arc::new(android::HandOver)
 }
 
 /// The scratch file in tests, the installer for an installed copy, else the program's own swap.
 #[cfg(not(target_os = "android"))]
-fn replacer(scratch: Option<PathBuf>, installed: Option<PathBuf>, downloads: &Path) -> Arc<dyn Replacer> {
+fn replacer(
+    scratch: Option<PathBuf>,
+    installed: Option<(PathBuf, InstalledFor)>,
+    downloads: &Path,
+) -> Arc<dyn Replacer> {
     match (scratch, installed) {
         (Some(target), _) => Arc::new(swap::MoveOnto { target }),
-        (None, Some(folder)) => Arc::new(setup::RunSetup::new(folder, downloads.to_owned())),
+        (None, Some((folder, whose))) => Arc::new(setup::RunSetup::new(folder, whose, downloads.to_owned())),
         (None, None) => Arc::new(swap::SelfReplace {
             program: program_path(),
         }),

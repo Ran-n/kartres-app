@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/21 17:10:49.010956
-+ Revised: 	2026/12/23 18:22:26.961140
++ Revised: 	2026/12/24 18:58:19.121094
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -13,6 +13,7 @@
 
 use std::path::{Path, PathBuf};
 
+use kartres_desktop::InstalledFor;
 use semver::Version;
 
 /// Every setup run with no window and no question: an error ends it instead of asking.
@@ -36,6 +37,8 @@ pub enum RunningCopy {
 pub struct SetupRun<'a> {
     /// The folder the installed copy is in: the setup installs there, whatever it remembers.
     pub folder: &'a Path,
+    /// Whom that copy is for, said outright so that it never becomes a second one of the other kind.
+    pub whose: InstalledFor,
     /// Setup's own log, kept for a failure.
     pub log: &'a Path,
     /// The note the setup deletes when it finishes.
@@ -50,6 +53,10 @@ impl SetupRun<'_> {
     #[must_use]
     pub fn arguments(&self) -> Vec<String> {
         let mut arguments: Vec<String> = SILENT.iter().map(|flag| (*flag).to_owned()).collect();
+        arguments.push(match self.whose {
+            InstalledFor::AllUsers => "/ALLUSERS".to_owned(),
+            InstalledFor::OneUser => "/CURRENTUSER".to_owned(),
+        });
         arguments.push(format!("/DIR={}", self.folder.display()));
         arguments.push(format!("/LOG={}", self.log.display()));
         arguments.push(format!("/PENDING={}", self.note.display()));
@@ -127,6 +134,7 @@ mod tests {
     fn the_setup_runs_silent_into_the_running_folder_and_waits_for_the_copy() {
         let run = SetupRun {
             folder: Path::new(r"C:\Users\x\AppData\Local\Programs\kartres"),
+            whose: InstalledFor::OneUser,
             log: Path::new(r"C:\cache\updates\setup.log"),
             note: Path::new(r"C:\cache\updates\kartres-setup-pending.txt"),
             running: RunningCopy::WaitForItToQuit,
@@ -137,6 +145,7 @@ mod tests {
                 "/VERYSILENT",
                 "/SUPPRESSMSGBOXES",
                 "/NORESTART",
+                "/CURRENTUSER",
                 r"/DIR=C:\Users\x\AppData\Local\Programs\kartres",
                 r"/LOG=C:\cache\updates\setup.log",
                 r"/PENDING=C:\cache\updates\kartres-setup-pending.txt",
@@ -145,9 +154,11 @@ mod tests {
         );
         let other = SetupRun {
             running: RunningCopy::CloseIt,
+            whose: InstalledFor::AllUsers,
             ..run
         }
         .arguments();
+        assert!(other.contains(&"/ALLUSERS".to_owned()), "{other:?}");
         assert!(
             !other.iter().any(|argument| argument.starts_with("/WAITQUIT")),
             "{other:?}"

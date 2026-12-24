@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:24:04.230768
-+ Revised: 	2026/12/24 13:47:23.886461
++ Revised: 	2026/12/24 18:58:19.508578
 -->
 
 # User guide
@@ -112,7 +112,7 @@ at once, or stops the daily check. The web app updates itself.
 | "Couldn't save on this device" | Free some space. Kartres keeps trying while it is open |
 | "The server didn't take it" | Nothing is lost: Kartres tries again by itself. If it lasts for days, report it |
 | "Too many tries" | Wait the minutes it says |
-| "The installer … stopped before it finished" | Try again; if it stops again, report it with the log it names |
+| "The installer … stopped before it finished" | When Kartres is installed for everybody, Windows asks for an administrator at each update: say yes to it. Otherwise try again; if it stops again, report it with the log it names |
 | No sound | Look at **Settings › Sound and vibration** and at the volume. A browser gives no sound before your first tap |
 
 ## Help
