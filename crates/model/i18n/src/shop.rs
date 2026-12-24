@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:50.611235
-+ Revised: 	2026/12/23 16:33:50.611235
++ Revised: 	2026/12/24 09:53:49.272292
 */
 
 //! The subscription, and the looks it opens.
@@ -36,7 +36,7 @@ pub struct ShopWords {
     /// Over what the subscription opens.
     pub with_it: &'static str,
     /// The subscription's mascots, in the order of `MascotChoice::PAID`.
-    pub mascots: [&'static str; 8],
+    pub mascots: [&'static str; 9],
     /// The mascot's colour.
     pub accent: &'static str,
     /// The colours, in the order of `Accent`.

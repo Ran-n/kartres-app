@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:50.979063
-+ Revised: 	2026/12/23 16:33:50.979063
++ Revised: 	2026/12/24 09:53:49.700980
 */
 
-//! What the subscription opens for the mascot: eight more of them, its colour, and how it shows the level. Without a
+//! What the subscription opens for the mascot: nine more of them, its colour, and how it shows the level. Without a
 //! subscription they can be seen, and touching one says how to get it.
 
 use dioxus::prelude::*;

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 09:08:15.991431
++ Revised: 	2026/12/24 09:53:58.928886
 -->
 
 # Changelog
@@ -14,10 +14,12 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Added
 
+- The DNA mascot, with the subscription: a strand that turns in space about its own axis. Each session joins its next pairs, a full cycle makes it spin, and each level leaves it better wound and with another end capped. It has its own sounds and reactions.
 - The checks fail on a dependency with a known vulnerability (`cargo audit`).
 
 ### Changed
 
+- The subscription's mascots stand in threes in Settings, larger and sharper.
 - The checks run on the PC before each push, and on GitHub only for pull requests and by hand.
 - The window and the web view run on newer versions of their crates, through a patched copy of Dioxus's desktop part (`vendor/dioxus-desktop`): the app no longer depends on the six crates RustSec lists as unmaintained or unsound, and has 79 fewer in all.
 
@@ -27,6 +29,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- A setting this version did not know, such as a newer mascot chosen on another device, threw away every other setting: now only that one takes its default.
 - Publishing stopped before it was done when GitLab refused to tell the size of each file: it is asked for all of them at once.
 
 ## [0.1.0] - 2026-12-23

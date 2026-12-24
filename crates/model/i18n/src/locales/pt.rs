@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.681441
-+ Revised: 	2026/12/23 18:24:01.879898
++ Revised: 	2026/12/24 09:53:49.148151
 */
 
 //! Portuguese.
@@ -309,7 +309,7 @@ pub const STRINGS: Strings = Strings {
     shop: ShopWords {
         title: "Subscrição",
         pitch: [
-            "Mais oito mascotes, cada uma com os seus sons",
+            "Mais nove mascotes, cada uma com os seus sons",
             "A tua cor, números romanos e mais três formas de mostrar o nível",
             "Modo Pro: exercícios e rotinas teus, e o plano do teu treinador",
         ],
@@ -333,6 +333,7 @@ pub const STRINGS: Strings = Strings {
             "Torques",
             "Roseta",
             "Tetrasquel",
+            "ADN",
         ],
         accent: "Cor da mascote",
         accents: ["Sangue", "Brasa", "Ouro", "Jade", "Gelo", "Violeta", "Rosa"],

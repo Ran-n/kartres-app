@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/23 18:23:56.933624
++ Revised: 	2026/12/24 09:53:48.677996
 */
 
 //! Esperanto.
@@ -309,7 +309,7 @@ pub const STRINGS: Strings = Strings {
     shop: ShopWords {
         title: "Abono",
         pitch: [
-            "Ok pliaj maskotoj, ĉiu kun siaj sonoj",
+            "Naŭ pliaj maskotoj, ĉiu kun siaj sonoj",
             "Via koloro, romaj ciferoj kaj tri pliaj manieroj montri la nivelon",
             "Porreĝimo: viaj propraj ekzercoj kaj rutinoj, kaj la plano de via trejnisto",
         ],
@@ -333,6 +333,7 @@ pub const STRINGS: Strings = Strings {
             "Torko",
             "Rozeto",
             "Tetraskelo",
+            "DNA",
         ],
         accent: "Koloro de la maskoto",
         accents: ["Sango", "Ardaĵo", "Oro", "Jado", "Glacio", "Violo", "Rozo"],

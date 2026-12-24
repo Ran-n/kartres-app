@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/23 18:24:24.986551
+Revised: 2026/12/24 09:53:50.323397
 
 Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check
 what a person would see. The account server is a stand-in (`account_server.py`), or a real one with --server.
@@ -208,6 +208,9 @@ def subscribe(walk: Walk, page: Page, accounts: Accounts | RealAccounts) -> None
         granted(old, accounts)
     else:
         paid(old)
+    old.tap("DNA")
+    page.locator(".figures.many").evaluate("e => e.scrollIntoView({block: 'center'})")
+    old.look("settings-mascots", scrolls=True)
     old.tap("Oak")
     for line, choice in (("Mascot’s colour", "Jade"), ("Level shown", "Ogham strokes"), ("Numerals", "I, II, III")):
         page.get_by_role("button", name=line).click()

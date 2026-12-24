@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 16:33:51.339995
-Revised: 2026/12/23 18:24:23.161064
+Revised: 2026/12/24 09:53:50.154559
 
 Draw the subscription's mascots for Settings, from the mascots' own code, into `crates/ui/mascot/assets/pictures`.
 
@@ -18,8 +18,8 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ASSETS = Path(__file__).parent.parent / "crates/ui/mascot/assets"
-VOICES = ("stag", "snake", "spiral", "oak", "maze", "torc", "rose", "tetra")
-SIZE = 240
+VOICES = ("stag", "snake", "spiral", "oak", "maze", "torc", "rose", "tetra", "dna")
+SIZE = 360
 
 
 def main() -> None:
@@ -33,7 +33,7 @@ def main() -> None:
         browser = p.chromium.launch()
         for voice in VOICES:
             page = browser.new_page(
-                viewport={"width": 360, "height": 480}, reduced_motion="reduce", device_scale_factor=2
+                viewport={"width": 360, "height": 480}, reduced_motion="reduce", device_scale_factor=3
             )
             config = json.dumps({"mascot": voice} | options | where)
             page.set_content(

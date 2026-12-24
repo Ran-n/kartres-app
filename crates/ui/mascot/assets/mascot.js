@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.690216
-+ Revised: 	2026/12/23 13:14:39.608092
++ Revised: 	2026/12/24 09:53:49.427727
 */
 
 
@@ -376,8 +376,8 @@ const SFX = (() => {
   let ctx = null, out = null, noise = null, on = true; const chans = {};
   on = CFG.sound;
   /* LOUD evens them out (measured peaks: the wheel's bells and drums ran three times louder than the pipes) */
-  const SHELF = { wheel: { f:3000, db:0 }, tri: { f:2500, db:-12 }, stag: { f:3000, db:0 }, snake: { f:2200, db:-15 }, spiral: { f:2600, db:-10 }, oak: { f:2600, db:-9 }, maze: { f:2600, db:-9 }, torc: { f:2600, db:-8 }, rose: { f:2400, db:-11 }, tetra: { f:1500, db:-12 } };
-  const PAN = { wheel: -.55, tri: -.18, stag: .18, snake: .55, spiral: -.36, oak: .36, maze: -.72, torc: .72, rose: -.08, tetra: .08 }, WET = { wheel: .4, tri: .35, stag: .35, snake: .3, spiral: .38, oak: .38, maze: .45, torc: .4, rose: .36, tetra: .36 }, LOUD = { wheel: .5, tri: 1.08, stag: .75, snake: 1.25, spiral: 1.13, oak: 1.45, maze: 2.1, torc: 2.25, rose: .76, tetra: .74 };
+  const SHELF = { wheel: { f:3000, db:0 }, tri: { f:2500, db:-12 }, stag: { f:3000, db:0 }, snake: { f:2200, db:-15 }, spiral: { f:2600, db:-10 }, oak: { f:2600, db:-9 }, maze: { f:2600, db:-9 }, torc: { f:2600, db:-8 }, rose: { f:2400, db:-11 }, tetra: { f:1500, db:-12 }, dna: { f:2400, db:-9 } };
+  const PAN = { wheel: -.55, tri: -.18, stag: .18, snake: .55, spiral: -.36, oak: .36, maze: -.72, torc: .72, rose: -.08, tetra: .08, dna: .27 }, WET = { wheel: .4, tri: .35, stag: .35, snake: .3, spiral: .38, oak: .38, maze: .45, torc: .4, rose: .36, tetra: .36, dna: .42 }, LOUD = { wheel: .5, tri: 1.08, stag: .75, snake: 1.25, spiral: 1.13, oak: 1.45, maze: 2.1, torc: 2.25, rose: .76, tetra: .74, dna: 1.42 };
   function space(){ const n = ctx.sampleRate * 2.8, ir = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1) * (1 - i/n) ** 3.2; }
     const cv = ctx.createConvolver(); cv.buffer = ir; return cv; }
@@ -647,6 +647,20 @@ const SFX = (() => {
     low: (ch, at, f) => acordeon(ch, at, f, [0, 3, 7], { a:.1, hold:.8, dec:1.2, peak:.06 }),
     /* its scream: a raw, reedy cry */
     cry: { pts:[[0, 360], [.12, 720], [.6, 520], [1.4, 180]], grunt:[[0, 320], [.07, 410], [.38, 230]], forms:[[750,1],[1250,.6],[2700,.3]], formsTo:[[500,1],[900,.5],[2400,.2]], dist:3, rasp:.35, wob:7, peak:.055 } };
+  /* double helix: life itself. Glass tones (rubbed glass, round and clean), a heartbeat for its blows, a thread twisted tight, and the pairs
+     latching. Its scale is spelled with the four letters DNA is written in: A, C, G and T, sung as ti (B) */
+  const ACGT = [0,2,3,10,12,14,15,22,24,26,27], DD = 220;
+  const glass = (dst, at, f, pk = .05, dec = 1.4, to) => { osc(dst, at, f, { a:.018, dec, peak:pk*1.5, to }); osc(dst, at, f*1.004, { a:.03, dec:dec*.8, peak:pk*.5, to }); osc(dst, at, f*2.32, { a:.004, dec:dec*.22, peak:pk*.2 }); };
+  const latch = (dst, at, f, pk = .03) => { osc(dst, at, f, { type:'triangle', a:.002, dec:.05, peak:pk, to:f*1.3, glide:.03 }); osc(dst, at + 14, f/2, { a:.002, dec:.07, peak:pk*.9 }); air(dst, at, { kind:'lowpass', f:1200, a:.001, dec:.014, peak:pk*.5 }); };
+  const pulseBeat = (dst, at, pk = .5) => { osc(dst, at, 88, { a:.006, dec:.2, peak:pk*.42, to:46 }); osc(dst, at, 168, { type:'triangle', a:.004, dec:.08, peak:pk*.12, to:110 }); air(dst, at, { kind:'lowpass', f:260, dec:.06, peak:pk*.18 }); };
+  const heartbeat = (dst, at, pk = .5) => { pulseBeat(dst, at, pk); pulseBeat(dst, at + 170, pk*.62); };
+  /* a thread wound tight: fibres catching as it turns, and its note climbing with the strain */
+  const thread = (dst, at, ms, f, to, pk = .02) => { osc(dst, at, f, { type:'triangle', a:ms/1000*.7, dec:ms/1000*.3, peak:pk, to, glide:ms/1000 }); pulse(dst, at, { f:620, q:4, rate:16, rateTo:44, shape:'triangle', a:ms/1000*.6, dec:ms/1000*.4, peak:pk*1.3 }); };
+  const zip = (dst, at, ms, n, up = true, pk = .025) => { for (let i = 0; i < n; i++) latch(dst, at + ms*(1 - Math.pow(1 - i/n, 1.5)), hz(DD*2, ACGT[up ? i % 7 : 6 - i % 7]), pk*(.7 + .3*i/n)); };
+  const DNA_KIT = { root: DD, scale: ACGT, crack: 1700, blow: pulseBeat, tone: (ch, at, f, pk, dur, to) => glass(ch, at, f, pk, dur*1.2, to), rattle: (ch, at, ms, k) => zip(ch, at, ms, Math.max(3, Math.round(ms/50)), true, .04*k),
+    low: (ch, at, f) => { heartbeat(ch, at, .8); glass(ch, at, f, .06, 2.4, f*.8); },
+    /* its scream: a clear voice that frays */
+    cry: { pts:[[0, 420], [.12, 820], [.6, 590], [1.4, 200]], grunt:[[0, 370], [.07, 470], [.37, 270]], forms:[[820,1],[1500,.6],[2800,.3]], formsTo:[[560,1],[1050,.5],[2500,.2]], dist:2.4, rasp:.3, wob:8, peak:.065 } };
   /* the wheel's timing, shared by the six new voices (every figure turns on the same keyframes): ticks speeding up through the drawing,
      a quick run through the wind-up, and four beats building to the impact, louder each time */
   const TICKS = [0, .3, .52, .7, .84, .94].map(x => Math.round(x*DRAW)), WINDS = [0, 55, 100, 138, 168].map(ms => DRAW + ms), BUILD = [HIT - 330, HIT - 200, HIT - 110, HIT - 50];
@@ -944,6 +958,33 @@ const SFX = (() => {
       drain: ch => { water(ch, 0, DRAIN_MS*.8, .014); millstone(ch, 200, 1400, .025); },
       reveal: (ch, lv) => { const r = hz(DV, deg(HMIN, (lv - 1) % 5)); [0, 280].forEach(ms => clunk(ch, ms, .45)); clunk(ch, 560, .9); clarinete(ch, 560, r, { hold:1, dec:1, peak:.05 }); acordeon(ch, 560, r/2, [0, 7], { hold:1, dec:1, peak:.035 }); },
       burst: (ch, lv, ts) => { const r = hz(DV, deg(HMIN, (lv - 1) % 5)); clunk(ch, 0, 1); clarinete(ch, 0, r, { hold:.4, dec:.8, peak:.045 }); ts.forEach(ms => pawl(ch, 100 + ms, .022)); },
+    }),
+    dna: Object.assign(kit(DNA_KIT), {
+      /* the pairs latch up the strand as they join, climbing its four letters; the thread is wound tight through the wind-up, and a heartbeat builds
+         to the impact, where it is let go into the session's note on glass */
+      turn: (ch, p) => { const r = hz(DD, stepAt(ACGT, p)); TICKS.forEach((ms, i) => latch(ch, ms, hz(DD*2, ACGT[i]), .028 + i*.004)); thread(ch, DRAW, HIT - DRAW - 20, r/2, r*.94, .022);
+        WINDS.forEach((ms, i) => latch(ch, ms, hz(DD, ACGT[5 - i]), .016)); BUILD.forEach((ms, i) => pulseBeat(ch, ms, .12 + i*.08)); },
+      hit: (ch, p) => { const r = hz(DD, stepAt(ACGT, p)); latch(ch, -24, r*2, .05); pulseBeat(ch, 0, .9); drum(ch, 0, 48, .34, .7); pulseBeat(ch, 170, .4); glass(ch, 0, r, .062, 2); glass(ch, 40, hz(r, 7), .024, 1.6); glass(ch, 80, r/2, .03, 2.2); },
+      slip: (ch, p) => { const r = hz(DD, stepAt(ACGT, p)); zip(ch, 0, 620, 7, false, .026); thread(ch, 640, SLIP_HIT - 660, r, r*.6, .02); pulseBeat(ch, SLIP_HIT, .5); glass(ch, SLIP_HIT + 40, r, .03, .9, r*.75); },
+      held: (ch, p) => { const r = hz(DD, stepAt(ACGT, p)); thread(ch, 0, HELD_C1, r/2, r*.7, .016); pulseBeat(ch, HELD_C1, .3); glass(ch, HELD_C1, r, .034, .8); thread(ch, HELD_C1 + 110, HELD_AT - HELD_C1 - 120, r/2, r*.75, .02); pulseBeat(ch, HELD_AT, .5); glass(ch, HELD_AT, r, .05, 1.8); },
+      poke: (ch, s, i) => { const r = hz(DD, deg(ACGT, i)); ({
+        up: () => { zip(ch, 0, 240, 4, true, .042); glass(ch, 240, r, .058, .9); },
+        down: () => { zip(ch, 0, 240, 4, false, .042); glass(ch, 240, r/2, .04, .9); },
+        rattle: () => zip(ch, 0, 420, 9, true, .03),
+        land: () => { pulseBeat(ch, 0, .2); pulseBeat(ch, 430, .45); glass(ch, 430, r, .054, .9); },
+        squish: () => { pulseBeat(ch, 0, .35); glass(ch, 80, r/2, .054, .6, r); },
+        wobble: () => [0, 200, 400].forEach((ms, n) => glass(ch, ms, hz(r, n % 2 ? 2 : 0), .03, .5)),
+        pulse: () => { thread(ch, 0, 240, r/2, r, .035); heartbeat(ch, 240, .35); glass(ch, 240, r, .058, 1.2); },
+        snap: () => { zip(ch, 0, 200, 4, false, .042); zip(ch, 340, 120, 4, true, .054); },
+        float: () => [0, 3, 10].forEach((st, n) => glass(ch, n*130, hz(r, st), .045, 1.1)) })[s](); },
+      /* the adaptation: a pair latches each time a backbone passes the front as it spins (faster as it speeds up) over a racing heartbeat, the thread
+         winds up and up, and it is let go into all four letters at once on "Adapted" */
+      adapt: ch => { const SPIN = [[0, 0], [.1, -40, bez(.4, 0, .6, 1)], [.14, -40, x => x], [SPUN, 1094, bez(.45, 0, .3, 1)], [1, 1080, x => x]]; heartbeat(ch, 0, .6); glass(ch, 0, DD/2, .05, 2);
+        passes(60, ADAPT_MS, SPIN).forEach((ms, i) => latch(ch, ms, hz(DD, ACGT[i % 9]), .03)); [420, 760, 1040, 1270, 1460, 1610, 1740].forEach((ms, i) => pulseBeat(ch, ms, .18 + i*.04)); thread(ch, 500, STAMP_AT - 540, DD/2, DD*1.9, .024);
+        drum(ch, STAMP_AT, 42, .52, 1.2); heartbeat(ch, STAMP_AT, .6); [0, 3, 10, 14, 24].forEach((st, n) => glass(ch, STAMP_AT + n*26, hz(DD, st), .032 - n*.003, 2.6)); glass(ch, STAMP_AT, DD/2, .04, 2.8); },
+      drain: ch => { zip(ch, 0, DRAIN_MS*.75, 12, false, .018); [300, 1000, 1700].forEach((ms, i) => heartbeat(ch, ms, .3 - i*.05)); },
+      reveal: (ch, lv) => { const r = hz(DD, deg(ACGT, (lv - 1) % 5)); heartbeat(ch, 0, .45); pulseBeat(ch, 560, .9); [0, 3, 7].forEach((st, n) => glass(ch, 560 + n*30, hz(r, st), .046 - n*.008, 2.6)); },
+      burst: (ch, lv, ts) => { const r = hz(DD, deg(ACGT, (lv - 1) % 5)); pulseBeat(ch, 0, 1); glass(ch, 0, r, .055, 2.2); ts.forEach((ms, i) => latch(ch, 100 + ms, hz(DD*2, ACGT[i % 7]), .022)); },
     }),
   };
   const play = (c, cue, ...a) => { if (!ready()) return; try { V[c.o.voice][cue](chans[c.o.voice], ...a); } catch (e) { console.error(`sound ${cue} failed`, e); } };
@@ -1292,7 +1333,96 @@ const TETRA = { voice:'tetra', kick:'Tetraskele, castro stone', name:'Tetraskele
     $(r,'spin').animate(kf.filter((k, i, a) => i === 0 || (k.offset ?? 1) >= (a[i - 1].offset ?? 0)),{duration:ADAPT_MS}); glow(r); },
   reset: (r, st) => { if (!RM){ const e = $(r,'spin'); e.getAnimations().forEach(a => a.cancel()); e.animate([{transform:'rotate(-180deg) scale(.08)',opacity:0},{transform:'rotate(10deg) scale(1.08)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:1100,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}); }
     ringPop(tierSmall(r, 'td', st.lv)); } };
-OPTIONS.push(MAZE, TORC, ROSE, TETRA);
+/* the double helix: a strand of DNA turning about its own upright axis (asked for: "instead of just spinning like in a circle, it spins around the
+   central edge, so you can see the strand moving, three-dimensionally"). It is worked out in space and drawn flat: every point of the two backbones
+   has a depth, which gives the ribbon its width and tone and says what passes in front. Each session joins the next base pairs, from the bottom up,
+   and turns it on; a whole cycle is one whole turn. Drawn frame by frame (requestAnimationFrame) on the same curves as the other figures. */
+const DN_H = 116, DN_R = 54, DN_NR = 14, DN_GROOVE = 2.5, DN_NS = 84, DN_TILT = 8, DN_STUB = .5;
+const DN_TONES = [['#857e71', -1.01], ['#b7af9f', -.5], [BONE, 0]];
+const dnTurns = lv => 1.3 + .1*Math.min(lv - 1, 4);
+/* a point of backbone s at height y (-1 bottom, 1 top): [x, y on the page, depth from -1 (far) to 1 (near)] */
+const dnAt = (o, s, y) => { const a = (o.phi*Math.PI/180) + (o.turns + o.tw)*Math.PI*y + s*DN_GROOVE, z = Math.cos(a); return [DN_R*o.amp*Math.sin(a), -DN_H*o.h*y + DN_TILT*z*o.amp, z]; };
+const dnW = z => 12.5 + 3.5*z;
+/* level marks: the four ends of the strand get their caps (telomeres, which keep a strand from fraying), one per level; a big one is a gilded bead
+   on a backbone, a great one a glowing stone. [backbone, height] of each slot */
+const DN_MARKS = { ts: [[0, 1], [1, 1], [0, -1], [1, -1]], tb: [[0, .56], [1, -.56], [1, .56], [0, -.56]], tg: [[0, .28], [1, -.28], [1, .28], [0, -.28]] };
+const DN_MARK = { ts: `<circle r="10.5" fill="#0c0c0e"/><circle r="8.6" fill="${BONE}"/><circle r="4.4" fill="none" stroke="${SHADE}" stroke-width="2.4"/>`,
+  tb: `<circle r="11" fill="#0c0c0e"/><circle r="9" fill="${GILT}"/><circle r="4.6" fill="none" stroke="${GILT_D}" stroke-width="1.8"/>`,
+  tg: `<circle r="11" fill="#0c0c0e"/><circle r="9" fill="none" stroke="${GILT}" stroke-width="1.8"/><circle r="6.4" fill="${BASE_RED}" ${GLOW}/>` };
+const dnMarks = Object.keys(DN_MARKS).map(k => DN_MARKS[k].map((_, i) => `<g data-k="p${k}${i}"><g class="fade" data-k="${k}${i}" opacity="0">${DN_MARK[k]}</g></g>`).join('')).join('');
+const f2 = v => v.toFixed(1);
+function dnDraw(r, o){
+  let shade = ''; const side = DN_TONES.map(() => ['', '']), D = DN_TONES.map(([, z]) => z);
+  for (const s of [0, 1]){
+    const P3 = Array.from({ length: DN_NS + 1 }, (_, k) => dnAt(o, s, -1 + 2*k/DN_NS));
+    /* the two edges of the ribbon */
+    const E = P3.map((q, k) => { const a = P3[Math.max(0, k - 1)], b = P3[Math.min(DN_NS, k + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, w = dnW(q[2])/2*Math.min(1, .35 + o.amp*.65);
+      return [f2(q[0] - dy/m*w), f2(q[1] + dx/m*w), f2(q[0] + dy/m*w), f2(q[1] - dx/m*w), f2(q[0] - dy/m*w*.36), f2(q[1] + dx/m*w*.36)]; });
+    const tone = k => { const z = (P3[k][2] + P3[k + 1][2])/2; let t = 0; D.forEach((d, i) => { if (z >= d) t = i; }); return t; };
+    for (let k = 0; k < DN_NS;){ const t = tone(k); let j = k + 1; while (j < DN_NS && tone(j) === t) j++;
+      const L = E.slice(k, j + 1), l = L.map(e => `${e[0]} ${e[1]}`).join('L'), q = L.map(e => `${e[2]} ${e[3]}`);
+      side[t][0] += `M${l}M${q.join('L')}`; side[t][1] += `M${l}L${q.slice().reverse().join('L')}Z`; if (t === 2) shade += `M${l}L${L.map(e => `${e[4]} ${e[5]}`).reverse().join('L')}Z`; k = j; }
+  }
+  side.forEach(([edge, fill], t) => { set(r, 'de' + t, 'd', edge || 'M0 0'); set(r, 'df' + t, 'd', fill || 'M0 0'); });
+  set(r, 'dh', 'd', shade || 'M0 0');
+  /* the base pairs: two halves reaching for each other from the backbones, of unequal length as real pairs are; joined, they take the accent */
+  let bone = '', fire = '', flash = '', heat = 0;
+  for (let i = 0; i < DN_NR; i++){
+    const y = (-1 + 2*(i + .5)/DN_NR)*.93, a = dnAt(o, 0, y), b = dnAt(o, 1, y), c = i % 2 ? .57 : .43, f = clamp01(o.p*DN_NR - i), open = clamp01(o.gap);
+    const at = u => `${f2(a[0] + (b[0] - a[0])*u)} ${f2(a[1] + (b[1] - a[1])*u)}`, reach = (DN_STUB + (1 - DN_STUB)*f)*(1 - open*.55);
+    bone += `M${at(0)}L${at(c*reach)}M${at(1)}L${at(1 - (1 - c)*reach)}`;
+    if (f > .02){ const g = f*(1 - open*.55); fire += `M${at(0)}L${at(c*g)}M${at(1)}L${at(1 - (1 - c)*g)}`; }
+    if (o.lit && f > .45 && f < 1){ const g = c - .16, h = c + .16; flash += `M${at(g)}L${at(h)}`; heat = 1; }
+  }
+  set(r, 'ro', 'd', bone); set(r, 'rb', 'd', bone); set(r, 'rr', 'd', fire || 'M0 0'); set(r, 'rf', 'd', flash || 'M0 0'); $(r, 'rf').style.opacity = heat;
+  /* a mark rides its backbone, and passes behind with it */
+  for (const k in DN_MARKS) DN_MARKS[k].forEach(([s, y], i) => { const [x, yy, z] = dnAt(o, s, y), e = $(r, `p${k}${i}`), home = $(r, z < 0 ? 'back' : 'front');
+    e.setAttribute('transform', `translate(${f2(x)} ${f2(yy)}) scale(${(.88 + .14*z).toFixed(3)})`); if (e.parentNode !== home) home.appendChild(e); });
+}
+/* the keyframes of a turn as numbers: values at KO, eased as KE */
+const DN_E = [x => x, bez(.4,0,.6,1), x => x, bez(.7,0,1,.6), bez(.2,.6,.4,1), bez(.42,0,.58,1)], DN_DRAWN = bez(.3,.1,.3,1), DN_DRAIN = bez(.4,0,.2,1);
+const dnKf = (u, at, vs, es) => { let i = 1; while (i < at.length - 1 && u > at[i]) i++; const w = clamp01((u - at[i - 1])/(at[i] - at[i - 1])), e = es[i - 1] || (x => x); return vs[i - 1] + (vs[i] - vs[i - 1])*e(w); };
+function dnState(r){ if (r._dn) return r._dn;
+  const S = r._dn = { p: 0, phi: 0, turns: dnTurns(1), acts: [], raf: 0, last: 0, seen: true };
+  if (!RM && window.IntersectionObserver) new IntersectionObserver(es => { S.seen = es[es.length - 1].isIntersecting; if (S.seen) dnWake(r); }).observe($(r, 'dnb'));
+  return S; }
+/* main acts replace each other (a turn, the adaptation, the drain); a poke plays on top. fn(u, o) changes the drawn state o at u from 0 to 1 */
+function dnAct(r, ms, fn, main = true){ const S = dnState(r); if (main) S.acts = []; if (!RM) S.acts.push({ t0: performance.now(), ms, fn, main }); dnWake(r); }
+function dnFrame(r, now){ const S = r._dn, o = { p: S.p, phi: S.phi, turns: S.turns, tw: 0, amp: 1, h: 1, gap: 0, lit: false };
+  S.acts = S.acts.filter(a => now - a.t0 < a.ms); S.acts.forEach(a => a.fn(clamp01((now - a.t0)/a.ms), o));
+  /* idle, moving without moving: it sways about its axis, and now and then strains to turn, winds itself tighter and is let go. It never spins */
+  if (!RM){ const k = (now % 7000)/7000; o.phi += 10*Math.sin(now/1900) + dnKf(k, [0, .78, .86, .9, .94, .97, 1], [0, 0, -15, -17, 5, -2, 0], [, DN_E[1], DN_E[1], DN_E[3], DN_E[4], DN_E[5]]);
+    o.tw += dnKf(k, [0, .78, .86, .9, .94, 1], [0, 0, .1, .11, -.03, 0], [, DN_E[1]]); }
+  dnDraw(r, o); }
+function dnWake(r){ const S = r._dn;
+  if (RM){ dnFrame(r, 0); return; }
+  if (S.raf) return;
+  const loop = now => { S.raf = 0; if (!r.isConnected || (!S.seen && !S.acts.length)) return;
+    if (S.acts.length || now - S.last >= 32){ S.last = now; dnFrame(r, now); }
+    S.raf = requestAnimationFrame(loop); };
+  dnFrame(r, performance.now()); S.raf = requestAnimationFrame(loop); }
+const DNA = { voice:'dna', kick:'The double helix, the thread of life', name:'DNA', seed:'', sw:'20%', lvInHeart:true,
+  desc:'The strand every living thing is written in. Every stronger session joins the next pairs across it and turns it a little further round its own axis. When every pair is joined it has come full circle: you have adapted, it spins, and it is copied out again, better wound and with another of its ends capped.',
+  svg:`<svg viewBox="-150 -150 300 300" aria-hidden="true"><g class="breathe piv"><circle data-k="dnb" r="150" fill="none"/>${PIV('spin', `<g transform="rotate(14)"><g data-k="back"><path data-k="de0" fill="none" stroke="#0c0c0e" stroke-width="3.6"/><path data-k="df0" fill="${DN_TONES[0][0]}"/><path data-k="de1" fill="none" stroke="#0c0c0e" stroke-width="3.6"/><path data-k="df1" fill="${DN_TONES[1][0]}"/></g>
+<g fill="none"><path data-k="ro" stroke="#0c0c0e" stroke-width="12"/><path data-k="rb" stroke="#cfc8ba" stroke-width="8"/><path class="flick" data-k="rr" stroke="${BASE_RED}" stroke-width="8.4"/><path data-k="rf" stroke="#fff" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(0 0 5px var(--red))"/></g>
+<g data-k="front"><path data-k="de2" fill="none" stroke="#0c0c0e" stroke-width="3.6"/><path data-k="df2" fill="${BONE}"/><path data-k="dh" fill="${SHADE}"/>${dnMarks}</g></g>`)}</g>${LVTEXT().replace('<text ', '<text stroke="#0c0c0e" stroke-width="7" stroke-linejoin="round" paint-order="stroke" ')}</svg>`,
+  draw(r, st){ const { t, p, lv } = st, S = dnState(r), was = { p: S.p, phi: S.phi }, fresh = !S.set;
+    S.set = true; S.p = p; S.phi = t*360/N; S.turns = dnTurns(lv); $(r,'lv').textContent = NUM(lv);
+    if (RM || fresh || MODE === 'set'){ if (!r.dataset.dnkeep) S.acts = S.acts.filter(a => !a.main); dnWake(r); return; }
+    if (MODE === 'reset'){ dnAct(r, DRAIN, (u, o) => { o.p = was.p + (p - was.p)*DN_DRAIN(u); }); return; }
+    /* a turn: the pairs join while it holds still, it winds itself tight and back, and is let go past the mark on the impact. A slip across a level
+       opens the whole strand; its pairs are told from the count, not from the fill, so they always run one way */
+    const slip = MODE === 'slip', d = S.phi - was.phi, sg = Math.sign(d), m = Math.abs(d), back = was.phi - sg*Math.max(m*.2, 16), kf = [was.phi, was.phi, back, back, S.phi + sg*Math.max(m*.06, 7), S.phi - sg*Math.max(m*.02, 2), S.phi];
+    const from = slip && p > was.p ? 1 : was.p;
+    dnAct(r, slip ? SLIP : TURN, (u, o) => { o.p = from + (p - from)*DN_DRAWN(clamp01(u/DRAWN)); o.lit = !slip && u < DRAWN; o.phi = dnKf(u, KO, kf, DN_E);
+      o.tw += dnKf(u, KO, slip ? [0, 0, -.16, -.16, .1, -.03, 0] : [0, 0, .24, .24, -.12, .04, 0], DN_E); o.amp *= dnKf(u, KO, slip ? [1, 1, 1.05, 1.05, .9, 1.02, 1] : [1, 1, .84, .84, 1.12, .98, 1], DN_E); }); },
+  /* the adaptation: it winds back, then spins three whole turns about its axis, wound tighter and tighter, and is let go as "Adapted" lands */
+  adapt: r => { dnAct(r, ADAPT_MS, (u, o) => { o.phi += dnKf(u, [0, .1, .14, SPUN, SPUN + .08, 1], [0, -40, -40, 1094, 1080, 1080], [DN_E[1], , bez(.45,0,.3,1), DN_E[5]]);
+      o.tw += dnKf(u, [0, .14, SPUN*.8, SPUN, SPUN + .1, 1], [0, .1, .62, -.12, 0, 0], [DN_E[1], DN_E[1], DN_E[3], DN_E[5]]); o.amp *= dnKf(u, [0, .14, SPUN*.8, SPUN, SPUN + .1, 1], [1, .92, .74, 1.16, 1, 1], [DN_E[1], DN_E[1], DN_E[3], DN_E[5]]); });
+    glow(r); },
+  /* reborn: it is copied out from its middle as it unwinds, a better strand: wound closer, and the new level's end capped */
+  reset: r => { dnAct(r, 1300, (u, o) => { const at = [0, .55, .78, 1], es = [bez(.2,.7,.3,1), DN_E[5], DN_E[5]]; o.h *= dnKf(u, at, [.04, 1.07, .985, 1], es); o.amp *= dnKf(u, at, [.12, 1.1, .98, 1], es); o.phi += dnKf(u, at, [-620, 14, -4, 0], es); }); } };
+OPTIONS.push(MAZE, TORC, ROSE, TETRA, DNA);
 OPTIONS.forEach((o, i) => { o.voice = o.voice || ['wheel','tri','stag','snake'][i]; });
 /* each mascot's emblem for its big and great level marks (in a 24 x 24 box, drawn in currentColor: bone for big, the accent for great) */
 const mkSpiral = (turns, r1) => 'M' + Array.from({ length: 49 }, (_, k) => { const th = k/48*turns*2*Math.PI, rr = 1 + r1*k/48; return `${(rr*Math.cos(th)).toFixed(1)} ${(rr*Math.sin(th)).toFixed(1)}`; }).join('L');
@@ -1575,6 +1705,19 @@ POKE.tetra = [
   { n:'wobble', s:'wobble', ms:620, kf: PK.shake(8) },
   { n:'tighten', s:'pulse', q:'[data-k=w]', ms:650, kf: PK.scale(.84) },
   { n:'flip', s:'snap', ms:700, kf: PK.flip() },
+  { n:'rise', s:'float', ms:950, kf: PK.rise(10) },
+];
+/* the strand's own pokes move it in space (fx), about its axis; never a whole turn, which stays for the adaptation */
+const DN_STILL = [{transform:'none'},{transform:'none'}], dnSpring = (r, ms, key, a) => dnAct(r, ms, (u, o) => { o[key] += dnKf(u, [0, .28, .58, .8, 1], [0, a, -a*.25, a*.08, 0], [bez(.2,.7,.3,1), bez(.3,0,.4,1), DN_E[5], DN_E[5]]); }, false);
+POKE.dna = [
+  { n:'twirl', s:'up', ms:1150, kf: DN_STILL, fx: r => dnSpring(r, 1150, 'phi', 120) },
+  { n:'back', s:'down', ms:800, kf: DN_STILL, fx: r => dnSpring(r, 800, 'phi', -70) },
+  { n:'shiver', s:'rattle', ms:520, kf: DN_STILL, fx: r => dnAct(r, 520, (u, o) => { o.phi += 11*Math.sin(u*46)*(1 - u); }, false) },
+  { n:'hop', s:'land', ms:650, kf: PK.hop(14) },
+  { n:'squish', s:'squish', ms:620, kf: PK.squish() },
+  { n:'wobble', s:'wobble', ms:620, kf: PK.shake(8) },
+  { n:'coil', s:'pulse', ms:800, kf: DN_STILL, fx: r => { dnSpring(r, 800, 'tw', .55); dnSpring(r, 800, 'amp', -.16); } },
+  { n:'unzip', s:'snap', ms:700, kf: DN_STILL, fx: r => dnAct(r, 700, (u, o) => { o.gap = dnKf(u, [0, .3, .5, .62, 1], [0, 1, 1, 0, 0], [DN_E[1], , DN_E[3]]); o.amp *= 1 + .1*o.gap; }, false) },
   { n:'rise', s:'float', ms:950, kf: PK.rise(10) },
 ];
 function poke(c, e){

@@ -1,13 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.518394
-+ Revised: 	2026/12/23 13:14:40.473649
++ Revised: 	2026/12/24 09:53:50.012920
 */
 
 //! The settings, kept on the device as JSON. An unknown or missing one falls back to its default.
 
 use kartres_i18n::Lang;
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 /// Night, day, or whatever the system is in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,13 +63,15 @@ pub enum MascotChoice {
     Rosette,
     /// The four-armed spiral.
     Tetraskele,
+    /// The double helix.
+    Dna,
 }
 
 impl MascotChoice {
     /// The mascots everyone has, as Settings lists them.
     pub const FREE: [Self; 2] = [Self::Wheel, Self::Triskele];
     /// The subscription's, as Settings lists them.
-    pub const PAID: [Self; 8] = [
+    pub const PAID: [Self; 9] = [
         Self::Stag,
         Self::Serpent,
         Self::Spiral,
@@ -77,6 +80,7 @@ impl MascotChoice {
         Self::Torc,
         Self::Rosette,
         Self::Tetraskele,
+        Self::Dna,
     ];
 
     /// Its name in the mascot's own code.
@@ -93,6 +97,7 @@ impl MascotChoice {
             Self::Torc => "torc",
             Self::Rosette => "rose",
             Self::Tetraskele => "tetra",
+            Self::Dna => "dna",
         }
     }
 }
@@ -218,13 +223,23 @@ impl Default for Prefs {
 }
 
 impl Prefs {
-    /// The settings in `text`, or the defaults when it can't be read.
+    /// The settings in `text`. One that can't be read, such as a mascot only a newer version has, takes its default
+    /// and leaves the others as they are.
     #[must_use]
     pub fn parse(text: &str) -> Self {
-        serde_json::from_str(text).unwrap_or_else(|err| {
+        let given: Map<String, Value> = serde_json::from_str(text).unwrap_or_else(|err| {
             tracing::warn!(%err, "the settings could not be read; using the defaults");
-            Self::default()
-        })
+            Map::new()
+        });
+        let mut read = Map::new();
+        for (name, value) in given {
+            read.insert(name.clone(), value);
+            if let Err(err) = Self::deserialize(&Value::Object(read.clone())) {
+                tracing::warn!(%err, name, "a setting could not be read; using its default");
+                read.remove(&name);
+            }
+        }
+        Self::deserialize(&Value::Object(read)).unwrap_or_default()
     }
 
     /// How the person wants the mascot to look.
@@ -284,6 +299,18 @@ mod tests {
             }
         );
         assert_eq!(Prefs::parse("nonsense"), Prefs::default());
+    }
+
+    #[test]
+    fn a_choice_from_a_newer_version_leaves_the_other_settings_alone() {
+        assert_eq!(
+            Prefs::parse("{\"lang\":\"gl\",\"mascot\":\"a_newer_one\",\"sound\":false,\"new\":1}"),
+            Prefs {
+                lang: Some("gl".into()),
+                sound: false,
+                ..Prefs::default()
+            }
+        );
     }
 
     #[test]
