@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.352731
-+ Revised: 	2026/12/23 16:27:03.520630
++ Revised: 	2026/12/24 12:39:41.014831
 */
 
 //! The names of days, exercises, feels and sore parts, and the lines built from them.
 
-use kartres_i18n::{Lang, Strings, fill, kilos};
+use kartres_i18n::{Lang, Strings, count, fill, kilos};
 use kartres_training::{Feel, Move, SetRecord};
 use kartres_workout::{Activity, Area, Day, Exercise, Training};
 
@@ -77,7 +77,7 @@ pub fn area_name(words: &Strings, area: Area) -> &'static str {
 #[must_use]
 pub fn load_reps(lang: Lang, load_g: u32, reps: u32) -> String {
     if load_g == 0 {
-        return fill(lang.strings().reps_only, &[&reps.to_string()]);
+        return count(lang.strings().reps_only, reps, &[]);
     }
     fill(lang.strings().load_reps, &[&kilos(lang, load_g), &reps.to_string()])
 }
@@ -88,7 +88,7 @@ pub fn last_time(lang: Lang, last: &SetRecord) -> String {
     let words = lang.strings();
     let felt = feel_name(words, last.feel).to_lowercase();
     if last.load_g == 0 {
-        return fill(words.last_time_reps, &[&last.reps.to_string(), &felt]);
+        return count(words.last_time_reps, last.reps, &[&felt]);
     }
     fill(
         words.last_time,

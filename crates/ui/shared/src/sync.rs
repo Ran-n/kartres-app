@@ -1,21 +1,25 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:36.777347
-+ Revised: 	2026/12/23 15:32:36.777347
++ Revised: 	2026/12/24 12:39:40.776839
 */
 
 //! Keeping the device and the account the same: what was done here goes up, what other devices did comes down.
 //!
-//! It runs after everything logged but the sets of a session under way, and every few minutes. One round runs at a
-//! time; one asked for meanwhile follows it.
+//! It runs after everything logged but the sets of a session under way, and every few minutes outside one. One round runs
+//! at a time; one asked for meanwhile follows it.
 
+use crate::account::Held;
 use crate::{App, Prefs};
 use dioxus::prelude::*;
 use kartres_remote::{MOST_RECORDS, Preferences, Remote, RemoteError, Saved, Signed};
+use kartres_storage::{Store, StoreError};
 use kartres_workout::Record;
 
 /// Seconds between two rounds nothing asked for.
 const EVERY_S: i64 = 300;
+/// A session nothing was done in for this long no longer holds a round back.
+const PAUSED_S: i64 = 3_600;
 
 /// Where syncing stands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -40,10 +44,10 @@ impl App {
         self.sync.into()
     }
 
-    /// The records the account doesn't have yet.
+    /// The records the account doesn't have yet. When the device can't tell, there is at least one.
     #[must_use]
     pub fn waiting(&self) -> usize {
-        self.outbox().len()
+        self.outbox().map_or(1, |outbox| outbox.len()) + self.device.peek().unkept.len()
     }
 
     /// Asks for a round of syncing, without waiting for it.
@@ -53,7 +57,11 @@ impl App {
 
     /// Asks for a round when it is time for one.
     pub(crate) fn sync_in_time(self, now: i64) {
-        if now % EVERY_S == 0 && self.token().is_some() {
+        // counted from the last one: a page asleep in the background misses any fixed second
+        let since = now - self.device.peek().synced_at;
+        let training = self.training();
+        let is_training = training.peek().live().is_some_and(|live| now - live.last_at < PAUSED_S);
+        if !(0..EVERY_S).contains(&since) && !is_training && self.token().is_some() {
             self.send();
         }
     }
@@ -64,8 +72,9 @@ impl App {
             self.sync.set(Sync::BusyAgain);
             return;
         }
-        while let Some(token) = self.token() {
+        while let Some(token) = self.token().filter(|token| self.is_still(token)) {
             self.sync.set(Sync::Busy);
+            self.device.write().synced_at = kartres_clock::now_unix();
             let ended = self.round(&token).await;
             let again = *self.sync.peek() == Sync::BusyAgain;
             self.sync.set(match &ended {
@@ -98,7 +107,10 @@ impl App {
 
     async fn push(mut self, signed: &Signed<'_>, token: &str) -> Result<(), RemoteError> {
         loop {
-            let mut next = self.outbox();
+            let mut next = self.outbox().map_err(|err| {
+                tracing::error!(%err, "what waits for the account could not be read");
+                RemoteError::Strange
+            })?;
             next.truncate(MOST_RECORDS);
             if next.is_empty() {
                 return Ok(());
@@ -148,7 +160,7 @@ impl App {
             return Ok(());
         };
         let mine = self.prefs.peek().clone();
-        let document = serde_json::to_value(&mine).unwrap_or_default();
+        let document = mine.document();
         let theirs = if held.changed {
             None
         } else {
@@ -185,14 +197,26 @@ impl App {
         self.change_account(|held| held.revision = theirs.revision);
     }
 
-    /// Whether the account is still the one a round began with.
+    /// Whether the account is still the one a round began with, here and on the device: another tab or window may have
+    /// signed in to a different one.
     fn is_still(&self, token: &str) -> bool {
-        self.token().as_deref() == Some(token)
+        self.token().as_deref() == Some(token) && !self.is_replaced()
     }
 
-    fn outbox(&self) -> Vec<Record> {
-        let store = self.store.peek();
-        let outbox = store.as_ref().map(kartres_storage::Store::outbox);
-        outbox.and_then(Result::ok).unwrap_or_default()
+    fn is_replaced(&self) -> bool {
+        let device = self.device.peek();
+        let kept = device.store.as_ref().and_then(|store| store.account().ok().flatten());
+        let kept = kept.and_then(|text| serde_json::from_str::<Option<Held>>(&text).ok().flatten());
+        let here = self.account.peek();
+        kept.zip(here.as_ref())
+            .is_some_and(|(kept, here)| kept.username != here.username)
+    }
+
+    fn outbox(&self) -> Result<Vec<Record>, StoreError> {
+        self.device
+            .peek()
+            .store
+            .as_ref()
+            .map_or_else(|| Ok(Vec::new()), Store::outbox)
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:18.492773
-+ Revised: 	2026/12/23 22:26:54.165005
++ Revised: 	2026/12/24 12:39:25.813923
 */
 
 //! What changes a person's account and can't be taken back lightly: the password, signing out and deleting.
@@ -9,7 +9,7 @@
 use crate::field::Secret;
 use crate::refusal::refusal;
 use dioxus::prelude::*;
-use kartres_i18n::fill;
+use kartres_i18n::count;
 use kartres_ui_shared::{App, Fold, Loss, use_typed};
 
 /// Changes the password.
@@ -70,7 +70,7 @@ pub fn SignOut(on_out: EventHandler) -> Element {
                 p { class: "mute", {words.sign_out_hint} }
                 button { r#type: "button", class: "act alt", disabled: busy(), onclick: move |_| leave(Loss::Refused), {words.sign_out} }
             } else {
-                p { class: "wrong", role: "alert", {fill(words.sign_out_loses, &[&lost().to_string()])} }
+                p { class: "wrong", role: "alert", {count(words.sign_out_loses, u32::try_from(lost()).unwrap_or(u32::MAX), &[])} }
                 button { r#type: "button", class: "act alt", disabled: busy(), onclick: move |_| leave(Loss::Accepted), {words.sign_out_anyway} }
             }
         }

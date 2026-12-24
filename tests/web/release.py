@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:49:06.779003
-Revised: 2026/12/23 18:23:20.359374
+Revised: 2026/12/24 12:39:54.015451
 
 Open the web release (target/web-site) as a visitor would, in Playwright's own Chromium: it draws its first screen on
 the page's own colour and with its styles, day and night, with its icon and no error. Then its host goes away and it
@@ -19,7 +19,7 @@ from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
-from flow import serve
+from walker import serve
 
 # counts the frames in which a button is there with the browser's own look
 UNSTYLED = """window.unstyled = 0; (function look() {
@@ -38,14 +38,7 @@ def visit(browser: Browser, scheme: str, shots: Path | None) -> list[str]:
     page.on("requestfailed", lambda r: r.url.startswith(url) and wrong.append(f"{scheme}: {r.url} failed"))
     page.route("**/*.wasm", lambda route: (page.wait_for_timeout(500), route.continue_()))
     page.add_init_script(UNSTYLED)
-    page.goto(url, wait_until="commit")
-    page.wait_for_function("document.documentElement && document.readyState !== 'loading'")
-    colour = page.evaluate("getComputedStyle(document.documentElement).backgroundColor")
-    if colour != BACKGROUND[scheme]:
-        wrong.append(f"{scheme}: the page is {colour} before the app is drawn")
-    drawn(page)
-    if frames := page.evaluate("window.unstyled"):
-        wrong.append(f"{scheme}: {frames} frames without styles on the first visit")
+    wrong += see_first(page, scheme, url)
     if shots:
         page.screenshot(path=str(shots / f"release-{scheme}.png"))
     page.wait_for_function("navigator.serviceWorker.ready.then(() => true)")
@@ -56,6 +49,20 @@ def visit(browser: Browser, scheme: str, shots: Path | None) -> list[str]:
     if frames := page.evaluate("window.unstyled"):
         wrong.append(f"{scheme}: {frames} frames without styles")
     context.close()
+    return wrong
+
+
+def see_first(page: Page, scheme: str, url: str) -> list[str]:
+    """Open the site for the first time: it has its own colour and styles from the first frame."""
+    wrong = []
+    page.goto(url, wait_until="commit")
+    page.wait_for_function("document.documentElement && document.readyState !== 'loading'")
+    colour = page.evaluate("getComputedStyle(document.documentElement).backgroundColor")
+    if colour != BACKGROUND[scheme]:
+        wrong.append(f"{scheme}: the page is {colour} before the app is drawn")
+    drawn(page)
+    if frames := page.evaluate("window.unstyled"):
+        wrong.append(f"{scheme}: {frames} frames without styles on the first visit")
     return wrong
 
 

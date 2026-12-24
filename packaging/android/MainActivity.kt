@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:07.577606
-+ Revised: 	2026/12/24 09:08:16.168789
++ Revised: 	2026/12/24 12:39:48.007217
 */
 
 package dev.dioxus.main
@@ -92,13 +92,25 @@ class MainActivity : WryActivity() {
      */
     @Keep
     fun installApk(path: String): String? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            val screen = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-            startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return "allow"
-        }
+        if (!mayInstall()) return "allow"
         return UpdateInstaller(this).install(path)
     }
+
+    /** Whether Android lets this app install one; when it doesn't, its screen for that is open. Rust calls it by name. */
+    @Keep
+    fun mayInstall(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) return true
+        val screen = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+        startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return false
+    }
+
+    /**
+     * What came of the update handed over last: null while the person decides, empty once installed, `cancelled` when
+     * they declined, else why Android refused it. Rust calls it by name.
+     */
+    @Keep
+    fun installAnswer(): String? = UpdateInstaller.answer
 
     /**
      * Back presses the screen's own way back, the element marked `data-back`. Without one the app goes to the
@@ -161,6 +173,7 @@ class MainActivity : WryActivity() {
 class UpdateInstaller(private val activity: Activity) {
     /** Writes the APK at `path` into a session and commits it; null once committed, else why not. */
     fun install(path: String): String? {
+        answer = null
         val apk = File(path)
         val installer = activity.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
@@ -204,6 +217,7 @@ class UpdateInstaller(private val activity: Activity) {
                 val confirm = confirmation(intent)
                 if (confirm == null) {
                     Log.e(TAG, "install needs confirming but Android gave no screen for it")
+                    answer = "Android gave no screen to confirm it"
                 } else {
                     show(activity, Waiting(sessionId, this, confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
                 }
@@ -213,9 +227,18 @@ class UpdateInstaller(private val activity: Activity) {
             unregister(activity.applicationContext, this)
             val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
             when (status) {
-                PackageInstaller.STATUS_SUCCESS -> Log.i(TAG, "update installed")
-                PackageInstaller.STATUS_FAILURE_ABORTED -> Log.i(TAG, "update install cancelled: $message")
-                else -> Log.e(TAG, "update install refused: status $status: $message")
+                PackageInstaller.STATUS_SUCCESS -> {
+                    Log.i(TAG, "update installed")
+                    answer = ""
+                }
+                PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                    Log.i(TAG, "update install cancelled: $message")
+                    answer = "cancelled"
+                }
+                else -> {
+                    Log.e(TAG, "update install refused: status $status: $message")
+                    answer = message.ifEmpty { "Android refused it ($status)" }
+                }
             }
         }
     }
@@ -248,6 +271,10 @@ class UpdateInstaller(private val activity: Activity) {
     companion object {
         private const val TAG = "kartres.update"
         private const val ENTRY = "update.apk"
+
+        /** What `installAnswer` tells. Written on the main thread and the installing one, read by Rust's. */
+        @Volatile var answer: String? = null
+            private set
 
         /** A confirmation asked for while the app wasn't in front, with the session and receiver it belongs to. */
         private class Waiting(val sessionId: Int, val receiver: BroadcastReceiver, val confirm: Intent)

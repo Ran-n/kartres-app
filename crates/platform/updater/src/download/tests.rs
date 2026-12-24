@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.507234
-+ Revised: 	2026/12/23 18:22:23.512880
++ Revised: 	2026/12/24 12:39:22.329068
 */
 
 use std::sync::Arc;
@@ -60,6 +60,7 @@ pub(super) fn fixture() -> Fixture {
         binary: asset(NAME, BIN),
         checksum: asset(&format!("{NAME}.b3"), "/dl/b3"),
         signature: asset(&format!("{NAME}.minisig"), "/dl/sig"),
+        spare: None,
     };
     let options = HttpOptions {
         user_agent: "kartres/test".to_owned(),
@@ -133,6 +134,29 @@ fn progress_comes_once_per_percent() {
     let mut sorted = steps.clone();
     sorted.dedup();
     assert_eq!(sorted.len(), steps.len());
+}
+
+#[test]
+fn a_forge_that_sends_nothing_leaves_it_to_the_spare() {
+    let mut f = fixture();
+    let good = f.offer.clone();
+    f.offer.binary.url = f.forge.url("/gone");
+    f.offer.spare = Some(Box::new(good));
+    let file = f.run(Limits::default(), &AtomicBool::new(false)).unwrap();
+    assert_eq!(std::fs::read(file.path()).unwrap(), program());
+    assert_eq!(f.forge.hits("/gone"), 1);
+}
+
+#[test]
+fn a_refused_file_is_not_asked_for_elsewhere() {
+    let mut f = fixture();
+    let good = f.offer.clone();
+    f.forge.route("/tampered", Reply::ok(vec![7; 300_000]));
+    f.offer.binary.url = f.forge.url("/tampered");
+    f.offer.spare = Some(Box::new(good));
+    let refused = f.run(Limits::default(), &AtomicBool::new(false));
+    assert_eq!(refused.err(), Some(DownloadError::ChecksumMismatch));
+    assert_eq!(f.forge.hits(BIN), 0);
 }
 
 mod proof;

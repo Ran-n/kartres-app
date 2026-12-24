@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/24 09:53:49.852650
++ Revised: 	2026/12/24 12:39:37.751883
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -17,6 +17,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Spectral
 .top .side{display:flex;align-items:center;gap:8px}
 h1,h2{font-family:Grenze,serif;font-weight:700;line-height:1.02;margin:0;letter-spacing:.01em;text-wrap:balance}
 h1{font-size:40px}
+h1:focus{outline:none}
+h1,h2,.line span{overflow-wrap:anywhere}
 h2{font-size:24px}
 .over{font-family:Grenze,serif;font-weight:600;letter-spacing:.04em;font-size:16px;color:var(--mute)}
 .mute{color:var(--mute);font-size:15px}
@@ -107,6 +109,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .about{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px 0 4px}
 .about img{width:64px;height:64px;margin:10px 0 4px}
 .about small{color:var(--mute);font-size:13px}
+.about .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+.about .links>*{font-size:13px;line-height:28px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
 @media(max-height:640px){.screen{gap:9px}.feels button{min-height:52px}.stepper .num{font-size:54px}.ring{width:200px}.ring .num{font-size:54px}h1{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.medal{animation:none}.ring .halo{animation:none}.ring .left{transition:none}}
 .check{text-decoration:none;display:inline-flex;align-items:center;gap:9px}

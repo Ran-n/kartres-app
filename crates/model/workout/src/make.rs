@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.586521
-+ Revised: 	2026/12/23 15:31:03.228340
++ Revised: 	2026/12/24 12:39:16.738927
 */
 
 //! Making a plan from a person's answers: the days they have give the split, each day asks for movements, and the
 //! equipment gives each movement its exercises, best first. The first that spares every sore part is taken.
 //!
-//! The split follows `docs/engine-research.md` in the product's folder: whole body up to three days, upper and lower at
+//! The split: whole body up to three days, upper and lower at
 //! four, push, pull and legs from five.
 
 use crate::{Area, Day, DayPlan, Equipment, Exercise, Plan, Profile, Swap};

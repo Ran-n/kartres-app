@@ -1,16 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:59:43.531357
-+ Revised: 	2026/12/23 18:24:03.612810
++ Revised: 	2026/12/24 12:39:16.490934
 */
 
 //! The records a device holds and the state they add up to, kept in step.
 //!
 //! Records may come late and from other devices. They are always replayed in the same order, by their moment and then
-//! their id, so any two devices with the same records show the same training.
+//! their id, so any two devices with the same records show the same training. An end counts only while nothing of its
+//! session comes after it: a device that had not heard of the sets may have ended the session too early.
 
 use crate::{Event, Record, Training};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// A log and its state.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -62,11 +63,10 @@ impl Journal {
         let count = fresh.len();
         let Some(first) = fresh.first() else { return 0 };
         let follows = self.records.last().is_none_or(|last| last.order() < first.order());
-        let replays = !follows || fresh.iter().any(|r| matches!(r.event, Event::Removed { .. }));
+        // one record made here goes on from the state; anything else is read again from the start
+        let replays = !follows || count > 1 || self.reopens(first);
         if !replays {
-            for record in &fresh {
-                self.training.apply(record);
-            }
+            self.training.apply(first);
         }
         self.records.append(&mut fresh);
         if replays {
@@ -76,18 +76,31 @@ impl Journal {
         count
     }
 
-    /// The moment to write on `event`, now. What is done in a session never comes before the last thing done in it,
-    /// even when the device's clock is set back.
+    /// Whether `record` changes what came before it: it takes something back, or goes on with a session that ended.
+    fn reopens(&self, record: &Record) -> bool {
+        match &record.event {
+            Event::Removed { .. } => true,
+            Event::Set { session, .. } | Event::Ended { session } => self.training.open(session).is_none(),
+            _ => false,
+        }
+    }
+
+    /// The moment to write on `event`, now. What is done in a session never comes before the last thing done in it, nor
+    /// a new plan or known load before the last one, even when a device's clock is set back.
     #[must_use]
     pub fn moment(&self, event: &Event, now: i64) -> i64 {
-        let (Event::Set { session, .. } | Event::Ended { session }) = event else {
-            return now;
+        let last = match event {
+            Event::Set { session, .. } | Event::Ended { session } => {
+                self.training.open(session).map(|live| live.last_at)
+            }
+            Event::Planned { .. } | Event::Known { .. } => {
+                let is_alike = |r: &&Record| matches!(r.event, Event::Planned { .. } | Event::Known { .. });
+                self.records.iter().rev().find(is_alike).map(|r| r.at)
+            }
+            _ => None,
         };
-        self.training
-            .open
-            .iter()
-            .find(|live| live.id == *session)
-            .map_or(now, |live| now.max(live.last_at))
+        // a second later, not the same one: an id made by a clock set back sorts first
+        last.filter(|last| *last > now).map_or(now, |last| last + 1)
     }
 
     fn replay(&self) -> Training {
@@ -99,9 +112,21 @@ impl Journal {
                 _ => None,
             })
             .collect();
+        let kept = || self.records.iter().filter(|r| !removed.contains(r.id.as_str()));
+        let last: HashMap<&str, &str> = kept()
+            .filter_map(|r| match &r.event {
+                Event::Set { session, .. } | Event::Ended { session } => Some((session.as_str(), r.id.as_str())),
+                _ => None,
+            })
+            .collect();
+        let is_early = |r: &Record| match &r.event {
+            Event::Ended { session } => last.get(session.as_str()) != Some(&r.id.as_str()),
+            _ => false,
+        };
         let mut training = Training::default();
-        let kept = self.records.iter().filter(|r| !removed.contains(r.id.as_str()));
-        kept.for_each(|record| training.apply(record));
+        kept()
+            .filter(|r| !is_early(r))
+            .for_each(|record| training.apply(record));
         training
     }
 }

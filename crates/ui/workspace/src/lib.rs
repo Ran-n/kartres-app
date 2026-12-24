@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/23 18:24:17.051706
++ Revised: 	2026/12/24 12:39:46.498057
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
@@ -36,6 +36,8 @@ enum Screen {
     Subscription,
     Pro,
     History,
+    /// The history, at its levels.
+    Levels,
     Replay,
 }
 
@@ -47,6 +49,8 @@ pub fn Shell() -> Element {
     // the mascot has the whole screen, which is dark in every theme
     let staged = use_memo(move || matches!(screen(), Screen::End | Screen::Replay | Screen::Waking));
     use_ticker(app);
+    use_page();
+    use_heading(screen);
     use_bars(staged.into());
     use_updates(app);
     let mut session = use_signal(String::new);
@@ -100,7 +104,8 @@ pub fn Shell() -> Element {
                 Screen::Session => rsx! { Session { id: session, on_end: finished } },
                 Screen::End => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::Today) } },
                 Screen::History => rsx! { History { on_back: move |()| screen.set(Screen::Today), on_play: move |id| { kartres_ui_mascot::wake(); session.set(id); screen.set(Screen::Replay) } } },
-                Screen::Replay => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::History) } },
+                Screen::Levels => rsx! { History { at_levels: true, on_back: move |()| screen.set(Screen::Today), on_play: move |id| { kartres_ui_mascot::wake(); session.set(id); screen.set(Screen::Replay) } } },
+                Screen::Replay => rsx! { SessionEnd { id: session(), on_done: move |()| screen.set(Screen::Levels) } },
                 Screen::Subscription => rsx! { Subscription { on_back: move |()| screen.set(Screen::Settings), on_account: move |()| screen.set(Screen::Welcome) } },
                 Screen::Pro => rsx! { Pro { on_back: move |()| screen.set(Screen::Settings), on_saved: move |()| screen.set(Screen::Today) } },
                 Screen::Settings => rsx! { Settings { on_back: move |()| screen.set(Screen::Today), replan: move |()| screen.set(Screen::Onboarding), subscription: move |()| screen.set(Screen::Subscription), pro: move |()| screen.set(if app.subscribed() { Screen::Pro } else { Screen::Subscription }), account: move |()| screen.set(if app.account().peek().is_some() { Screen::Account } else { Screen::Welcome }) } },
@@ -164,6 +169,44 @@ fn use_reach(app: App) -> Signal<Reach> {
         }
     });
     reach
+}
+
+/// What the page itself keeps an eye on. A second tap in the same place, on something else than the first, was meant for
+/// the first: without this it would answer a question nobody has read. Another tab that signs in to another account, or
+/// out of this one, starts this tab again.
+fn use_page() {
+    use_hook(|| {
+        document::eval(
+            r"let last = { at: 0, x: 0, y: 0, on: null };
+              addEventListener('click', e => {
+                if (e.clientX === 0 && e.clientY === 0) return; // the keyboard
+                const on = e.target.closest('button, a, input, label') ?? e.target, now = performance.now();
+                const near = Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24;
+                if (near && now - last.at < 300 && on !== last.on) { e.stopPropagation(); e.preventDefault(); return; }
+                last = { at: now, x: e.clientX, y: e.clientY, on };
+              }, true);
+              const name = text => { try { return JSON.parse(text)?.username ?? null; } catch { return null; } };
+              addEventListener('storage', e => {
+                if (e.key === null || (e.key === 'kartres-account' && name(e.oldValue) !== name(e.newValue))) location.reload();
+              });",
+        );
+    });
+}
+
+/// Moves the focus to each new screen's heading, so a screen reader says it and the keyboard goes on from there.
+fn use_heading(screen: Signal<Screen>) {
+    let mut is_first = use_hook(|| CopyValue::new(true));
+    use_effect(move || {
+        screen.read();
+        if !is_first.replace(false) {
+            document::eval(
+                "requestAnimationFrame(() => {
+                   const heading = document.querySelector('.screen h1');
+                   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+                 });",
+            );
+        }
+    });
 }
 
 /// Moves the app's time on every second, on the page's own timer: it is the one timer every target has.

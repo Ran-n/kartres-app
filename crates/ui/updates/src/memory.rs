@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:43.915249
-+ Revised: 	2026/12/23 18:22:43.915249
++ Revised: 	2026/12/24 12:39:43.980062
 */
 
 //! What the updater remembers on this device. It isn't part of the settings, which go to every device of the account.
@@ -21,6 +21,8 @@ pub(crate) struct Memory {
     pub automatic: bool,
     /// The last check that got an answer, in Unix seconds.
     pub checked_at: Option<i64>,
+    /// The newest version the forges had then, when it was newer than the one running.
+    pub newest: Option<Version>,
     /// The version the person passed over.
     pub skipped: Option<Version>,
     /// The version that ran last.
@@ -32,6 +34,7 @@ impl Default for Memory {
         Self {
             automatic: true,
             checked_at: None,
+            newest: None,
             skipped: None,
             ran: None,
         }
@@ -62,6 +65,12 @@ impl Memory {
         }
     }
 
+    /// The version the last check found, when `running` is still older. The offer itself, with its files, is lost at the
+    /// app's end, so a known one is worth asking for again.
+    pub fn waiting(&self, running: &Version) -> Option<&Version> {
+        self.newest.as_ref().filter(|newest| *newest > running)
+    }
+
     /// Marks `version` as the one that ran last; answers whether an older one ran before.
     pub fn runs(&mut self, version: &Version) -> bool {
         let older = self.ran.as_ref().is_some_and(|ran| ran < version);
@@ -83,6 +92,7 @@ mod tests {
         let memory = Memory {
             automatic: false,
             checked_at: Some(7),
+            newest: Some(Version::new(1, 3, 0)),
             skipped: Some(Version::new(1, 2, 3)),
             ran: None,
         };
@@ -90,6 +100,16 @@ mod tests {
         assert_eq!(Memory::parse(&text), memory);
         assert_eq!(Memory::parse("{\"skipped\":\"no version\"}"), Memory::default());
         assert!(Memory::parse("{}").automatic);
+    }
+
+    #[test]
+    fn a_version_found_waits_until_it_runs() {
+        let memory = Memory {
+            newest: Some(Version::new(0, 2, 0)),
+            ..Memory::default()
+        };
+        assert_eq!(memory.waiting(&Version::new(0, 1, 0)), Some(&Version::new(0, 2, 0)));
+        assert_eq!(memory.waiting(&Version::new(0, 2, 0)), None);
     }
 
     #[test]

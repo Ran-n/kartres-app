@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:21:54.616504
-+ Revised: 	2026/12/23 18:21:54.616504
++ Revised: 	2026/12/24 12:39:14.527530
 */
 
 //! The updater: what the check found and the way to the new version.
@@ -67,6 +67,8 @@ pub struct UpdateWords {
     pub no_place: &'static str,
     /// The installer stopped half way: the version and its log.
     pub stopped: &'static str,
+    /// Windows lacks the part that shows the app: what to do, in a window of its own, whose OK opens Microsoft's page.
+    pub no_web_view: &'static str,
     /// Opens the release's page, to get it by hand.
     pub page: &'static str,
     /// Why it failed: too slow, no such server, no connection, an unusable answer, not secure, the server's number, the disk.

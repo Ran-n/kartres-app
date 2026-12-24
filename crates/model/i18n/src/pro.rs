@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.394212
-+ Revised: 	2026/12/23 16:42:57.394212
++ Revised: 	2026/12/24 12:39:13.723509
 */
 
 //! Pro mode: the person's own exercises and routines, and a coach's plan.
@@ -13,6 +13,8 @@ pub struct ProWords {
     pub title: &'static str,
     /// What the first exercise of a day does.
     pub hint: &'static str,
+    /// Asked first when the routine changed and wasn't saved.
+    pub leave_sure: &'static str,
     /// Goes to pasting a plan.
     pub paste: &'static str,
     /// How a plan is written.

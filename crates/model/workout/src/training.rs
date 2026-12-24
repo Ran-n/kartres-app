@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:41.514905
-+ Revised: 	2026/12/23 15:31:05.095193
++ Revised: 	2026/12/24 12:39:17.527076
 */
 
 //! Everything the log adds up to.
@@ -34,6 +34,93 @@ pub struct ExerciseState {
     pub mark: Mark,
     /// Its heaviest set of the last session that had it.
     pub last: Option<SetRecord>,
+    /// The targets of the other rep ranges the plan trains it in, once trained in them.
+    others: Vec<(Scheme, Target)>,
+}
+
+impl ExerciseState {
+    fn new(scheme: Scheme) -> Self {
+        Self {
+            scheme,
+            target: Target::unknown(&scheme),
+            mark: Mark::default(),
+            last: None,
+            others: Vec::new(),
+        }
+    }
+
+    /// What to lift next time in `scheme`'s range. One not trained yet takes the load its strength suggests.
+    #[must_use]
+    pub fn target_in(&self, scheme: &Scheme) -> Target {
+        if self.scheme.reps == scheme.reps {
+            return self.target;
+        }
+        let trained = self.others.iter().find(|(other, _)| other.reps == scheme.reps);
+        trained.map_or_else(|| self.target.moved_to(scheme), |(_, target)| *target)
+    }
+
+    fn set_target(&mut self, scheme: &Scheme, target: Target) {
+        if self.scheme.reps == scheme.reps {
+            self.target = target;
+            return;
+        }
+        self.others.retain(|(other, _)| other.reps != scheme.reps);
+        self.others.push((*scheme, target));
+    }
+
+    /// Takes up `scheme` as its first range in a plan that trains it in `ranges`. The load goes on, with its reps
+    /// brought into the new range.
+    fn take_up(&mut self, scheme: Scheme, ranges: &[(u32, u32)]) {
+        if self.scheme.reps != scheme.reps {
+            let trained = self.others.iter().find(|(other, _)| other.reps == scheme.reps);
+            let clamped = Target {
+                reps: self.target.reps.clamp(scheme.reps.0, scheme.reps.1),
+                ..self.target
+            };
+            let next = trained.map_or(clamped, |(_, target)| *target);
+            self.others.push((self.scheme, self.target));
+            self.target = next;
+        }
+        self.scheme = scheme;
+        self.others
+            .retain(|(other, _)| other.reps != scheme.reps && ranges.contains(&other.reps));
+    }
+
+    /// Scores the `sets` done of `lift`, its scheme and its target, and sets the next target. `None` when there is nothing
+    /// to measure.
+    fn credit(&mut self, live: &Live, sets: &[SetRecord], lift: (&Scheme, &Target)) -> Option<Scored> {
+        let (scheme, target) = lift;
+        let rough = live.condition == Condition::Rough;
+        self.last = sets.iter().max_by_key(|s| (s.load_g, s.reps)).copied().or(self.last);
+        if !sets.is_empty() {
+            let next = if rough {
+                target.after_rough(scheme, sets)
+            } else {
+                target.after(scheme, sets)
+            };
+            self.set_target(scheme, next);
+        }
+        let estimate = session_estimate_g(sets)?;
+        let is_clean = target.finding || sets.iter().all(SetRecord::met);
+        if live.is_comeback && is_clean && self.mark.come_back(estimate) {
+            return Some(Scored {
+                outcome: Outcome::Held,
+                change: None,
+            });
+        }
+        let change = (self.mark.credited_g > 0).then(|| change_bp(self.mark.credited_g, estimate));
+        let lenient = rough || target.eased;
+        let strictness = if lenient { Strictness::Lenient } else { Strictness::Full };
+        Some(Scored {
+            outcome: self.mark.score(estimate, strictness),
+            change,
+        })
+    }
+
+    fn adapted(&mut self) {
+        self.target.tops = 0;
+        self.others.iter_mut().for_each(|(_, target)| target.tops = 0);
+    }
 }
 
 /// The state the log adds up to.
@@ -64,6 +151,8 @@ pub struct Training {
     /// The names of the person's own days, from every plan there was.
     pub day_names: BTreeMap<u64, String>,
     exercises: BTreeMap<Exercise, ExerciseState>,
+    /// Every day any plan ever held, as it was last: a session may have begun on a device that knew only an older plan.
+    held_days: Vec<DayPlan>,
     /// What earned each level gained, the latest last: the marks of the main lifts of its cycle.
     earned: Vec<BTreeMap<Exercise, u32>>,
 }
@@ -84,6 +173,7 @@ impl Default for Training {
             crafts: BTreeMap::new(),
             day_names: BTreeMap::new(),
             exercises: BTreeMap::new(),
+            held_days: Vec::new(),
             earned: Vec::new(),
         };
         training.adopt(None, Plan::starter());
@@ -214,7 +304,7 @@ impl Training {
     fn target_at(&self, lift: &Lift, now: i64) -> Target {
         let target = self
             .exercise(lift.exercise)
-            .map_or_else(|| Target::unknown(&lift.scheme), |state| state.target);
+            .map_or_else(|| Target::unknown(&lift.scheme), |state| state.target_in(&lift.scheme));
         time_off::after_time_off(&target, &lift.scheme, self.days_away(now).unwrap_or(0))
     }
 
@@ -228,17 +318,16 @@ impl Training {
     /// range. An untouched first cycle is measured again for the new days, and the day that was next stays next when
     /// the plan still has it.
     fn adopt(&mut self, profile: Option<Profile>, plan: Plan) {
+        let mut ranges: BTreeMap<Exercise, Vec<Scheme>> = BTreeMap::new();
         for Lift { exercise, scheme } in plan.lifts() {
-            let state = self.exercises.entry(exercise).or_insert_with(|| ExerciseState {
-                scheme,
-                target: Target::unknown(&scheme),
-                mark: Mark::default(),
-                last: None,
-            });
-            if state.scheme.reps != scheme.reps {
-                state.target.reps = state.target.reps.clamp(scheme.reps.0, scheme.reps.1);
-            }
-            state.scheme = scheme;
+            ranges.entry(exercise).or_default().push(scheme);
+        }
+        for (exercise, schemes) in ranges {
+            let reps: Vec<_> = schemes.iter().map(|scheme| scheme.reps).collect();
+            let state = self.exercises.entry(exercise);
+            state
+                .or_insert_with(|| ExerciseState::new(schemes[0]))
+                .take_up(schemes[0], &reps);
         }
         if self.cycle.level == 1 && self.cycle.step == 0 {
             self.cycle = Cycle::first(u32::try_from(plan.days.len() * FIRST_CYCLE_PER_DAY).unwrap_or(1));
@@ -251,6 +340,8 @@ impl Training {
             self.next_day = first.day;
         }
         for day in &plan.days {
+            self.held_days.retain(|held| held.day != day.day);
+            self.held_days.push(day.clone());
             if let (Day::Own(id), Some(name)) = (day.day, &day.name) {
                 self.day_names.insert(id, name.clone());
             }
@@ -265,15 +356,18 @@ impl Training {
             return;
         };
         state.target = Target::known(&state.scheme, load_g);
+        state.others.clear();
         let live = self.open.iter_mut().flat_map(|live| &mut live.lifts);
-        for (_, target) in live.filter(|(lift, _)| lift.exercise == exercise) {
-            *target = state.target;
+        for (lift, target) in live.filter(|(lift, _)| lift.exercise == exercise) {
+            *target = state.target_in(&lift.scheme);
         }
     }
 
-    /// The session `record` begins; `None` when the plan doesn't have its day.
+    /// The session `record` begins; `None` when no plan ever had its day.
     fn start(&self, record: &Record, day: Day, condition: Condition) -> Option<Live> {
         let ready = |lift: &Lift| (*lift, self.target_at(lift, record.at));
+        let held = || self.held_days.iter().find(|held| held.day == day);
+        let away = self.days_away(record.at).unwrap_or(0);
         Some(Live {
             id: record.id.clone(),
             day,
@@ -281,7 +375,8 @@ impl Training {
             started_at: record.at,
             last_at: record.at,
             sets: Vec::new(),
-            lifts: self.plan.day(day)?.lifts.iter().map(ready).collect(),
+            is_comeback: time_off::comeback_percent(away) != Some(100),
+            lifts: self.plan.day(day).or_else(held)?.lifts.iter().map(ready).collect(),
         })
     }
 
@@ -305,7 +400,7 @@ impl Training {
         let (after, movement) = before.advance(score::session_outcome(&credit.outcomes), self.adapted(), credit.ground);
         match movement {
             Move::Adapted => {
-                self.exercises.values_mut().for_each(|state| state.target.tops = 0);
+                self.exercises.values_mut().for_each(ExerciseState::adapted);
                 let mark = |e| Some((e, self.exercise(e)?.mark.credited_g));
                 self.earned.push(self.plan.main_lifts().filter_map(mark).collect());
             }
@@ -342,31 +437,22 @@ impl Training {
             ground: Ground::Kept,
         };
         for (Lift { exercise, scheme }, target) in live.lifts.iter().copied() {
-            let sets = live.sets_of(exercise);
-            let (Some(estimate), Some(state)) = (session_estimate_g(&sets), self.exercises.get_mut(&exercise)) else {
+            let Some(state) = self.exercises.get_mut(&exercise) else {
                 continue;
             };
-            let change = change_bp(state.mark.credited_g, estimate);
-            let most = |(_, most): (Exercise, i64)| change.abs() > most.abs();
-            if state.mark.credited_g > 0 && credit.headline.is_none_or(most) {
+            let Some(scored) = state.credit(live, &live.sets_of(exercise), (&scheme, &target)) else {
+                continue;
+            };
+            credit.outcomes.push(scored.outcome);
+            let most = |change: &i64| credit.headline.is_none_or(|(_, most)| change.abs() > most.abs());
+            if let Some(change) = scored.change.filter(most) {
                 credit.headline = Some((exercise, change));
             }
-            let rough = live.condition == Condition::Rough;
-            let lenient = rough || target.eased;
-            let strictness = if lenient { Strictness::Lenient } else { Strictness::Full };
-            let outcome = state.mark.score(estimate, strictness);
-            credit.outcomes.push(outcome);
             let under = |mark: &u32| state.mark.credited_g < *mark;
             let lost = earned.and_then(|marks| marks.get(&exercise)).is_none_or(under);
-            if outcome == Outcome::Declined && main.contains(&exercise) && lost {
+            if scored.outcome == Outcome::Declined && main.contains(&exercise) && lost {
                 credit.ground = Ground::Lost;
             }
-            state.target = if rough {
-                target.after_rough(&scheme, &sets)
-            } else {
-                target.after(&scheme, &sets)
-            };
-            state.last = sets.iter().max_by_key(|s| (s.load_g, s.reps)).copied();
         }
         credit
     }
@@ -384,6 +470,12 @@ impl Training {
         };
         if full { Adapted::Yes } else { Adapted::NotYet }
     }
+}
+
+/// What one exercise came to, and how far from its mark, in basis points; no change on a first or a lighter one.
+struct Scored {
+    outcome: Outcome,
+    change: Option<i64>,
 }
 
 /// What a session's exercises came to.

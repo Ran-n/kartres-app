@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.818461
-+ Revised: 	2026/12/23 13:14:39.931409
++ Revised: 	2026/12/24 12:39:30.156276
 */
 
 //! The frame the mascot lives in.
@@ -10,6 +10,8 @@ use dioxus::prelude::*;
 use kartres_training::Cycle;
 use kartres_ui_shared::{App, Looks, Prefs, font_faces};
 use serde_json::json;
+
+use crate::command::{Sound, sound};
 
 const SCRIPT: &str = include_str!("../assets/mascot.js");
 const STYLE: &str = include_str!("../assets/mascot.css");
@@ -23,7 +25,10 @@ pub fn Mascot(away: bool) -> Element {
         let prefs = app.prefs().read().clone();
         page(&prefs, app.looks(), app.training().peek().cycle)
     });
-    // the frame keeps the page it was built with: the sound switch alone is a command, not a new page
+    // the frame keeps the page it was built with: the sound switch alone is a command, not a new page, wherever it was
+    // switched
+    let sounds = use_memo(move || app.prefs().read().sound);
+    use_effect(move || sound(if sounds() { Sound::On } else { Sound::Off }));
     let mut shown = use_signal(|| page.peek().clone());
     let prefs = app.prefs();
     let identity = use_memo(move || (app.looks(), prefs.read().language()));
@@ -45,7 +50,7 @@ pub fn Mascot(away: bool) -> Element {
 }
 
 fn page(prefs: &Prefs, looks: Looks, cycle: Cycle) -> String {
-    let words = prefs.language().strings();
+    let (lang, words) = (prefs.language().code(), prefs.language().strings());
     let config = json!({
         "mascot": looks.mascot.voice(), "accent": looks.accent.hex(), "roman": looks.roman, "levelMode": looks.level.code(), "sound": prefs.sound,
         "level": cycle.level, "step": cycle.step, "length": cycle.length,
@@ -56,7 +61,7 @@ fn page(prefs: &Prefs, looks: Looks, cycle: Cycle) -> String {
     });
     let fonts = font_faces();
     format!(
-        "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>{fonts}</style><style>{STYLE}</style></head>\
+        "<!DOCTYPE html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><style>{fonts}</style><style>{STYLE}</style></head>\
          <body><main class=\"grid\" id=\"grid\"></main><script>window.KARTRES={config};</script>\
          <script>{SCRIPT}</script></body></html>"
     )

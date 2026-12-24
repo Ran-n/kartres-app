@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:45.860805
-+ Revised: 	2026/12/23 18:22:45.860805
++ Revised: 	2026/12/24 12:39:44.264886
 */
 
 //! The updater at work: when it checks, what it found, and the way from the offer to the restart. The checks and the
@@ -16,8 +16,8 @@ use futures_util::StreamExt;
 use kartres_clock::now_unix;
 use kartres_ui_shared::App;
 use kartres_updater::{
-    Build, DownloadError, FIRST_CHECK_DELAY, InstallError, Offer, PendingSetup, Progress, Status, UpdateError, Updater,
-    next_check_at,
+    Build, DownloadError, FIRST_CHECK_DELAY, InstallError, Offer, PendingSetup, Progress, RETRY_INTERVAL, Status,
+    UpdateError, Updater, next_check_at,
 };
 use semver::Version;
 
@@ -67,7 +67,9 @@ pub(crate) struct Updates {
     /// The last failed check, in Unix seconds.
     failed_at: Signal<Option<i64>>,
     started_at: i64,
-    /// Whether this run already checked because the log holds a newer version's records.
+    /// Whether the check under way is one because the log holds a newer version's records.
+    rushing: Signal<bool>,
+    /// Whether such a check has been answered in this run.
     rushed: Signal<bool>,
 }
 
@@ -76,7 +78,7 @@ pub fn use_updates(app: App) {
     let updates = use_context_provider(Updates::begin);
     use_effect(move || {
         let now = app.now();
-        if app.meets_newer() && !*updates.rushed.peek() {
+        if app.meets_newer() && updates.may_hurry(now) {
             updates.hurry();
         } else if updates.is_due(now) {
             updates.check(updates.memory.peek().skipped.clone());
@@ -109,6 +111,7 @@ impl Updates {
             hidden: Signal::new(None),
             failed_at: Signal::new(None),
             started_at: now_unix(),
+            rushing: Signal::new(false),
             rushed: Signal::new(false),
         }
     }
@@ -134,12 +137,27 @@ impl Updates {
     fn is_due(&self, now: i64) -> bool {
         let memory = self.memory.peek();
         let first = self.started_at + i64::try_from(FIRST_CHECK_DELAY.as_secs()).unwrap_or(60);
-        memory.automatic && now >= next_check_at(memory.checked_at, *self.failed_at.peek(), now, first)
+        // the offer of an earlier run went with it: a version known to wait is asked for again at each start
+        let is_forgotten = self.found.peek().is_none() && memory.waiting(&self.version()).is_some();
+        let checked_at = memory.checked_at.filter(|_| !is_forgotten);
+        memory.automatic && now >= next_check_at(checked_at, *self.failed_at.peek(), now, first)
+    }
+
+    /// Whether to check at once for the version that wrote the newer records: until a check is answered, an hour after a
+    /// failed one.
+    fn may_hurry(&self, now: i64) -> bool {
+        let retry = i64::try_from(RETRY_INTERVAL.as_secs()).unwrap_or(3600);
+        let waits = self
+            .failed_at
+            .peek()
+            .is_some_and(|at| now < at.min(now).saturating_add(retry));
+        let is_free = *self.stage.peek() == Stage::Idle && self.is_release() && self.memory.peek().automatic;
+        is_free && !waits && !*self.rushed.peek()
     }
 
     /// A newer version wrote part of the log: only an update can show it, so nothing waits and nothing is passed over.
     fn hurry(mut self) {
-        self.rushed.set(true);
+        self.rushing.set(true);
         self.hidden.set(None);
         self.check(None);
     }
@@ -168,15 +186,29 @@ impl Updates {
     fn answered(mut self, status: Status) {
         self.stage.set(Stage::Idle);
         let now = now_unix();
-        if matches!(status, Status::Failed(_)) {
+        let failed = matches!(status, Status::Failed(_));
+        if self.rushing.replace(false) && !failed {
+            self.rushed.set(true);
+        }
+        if failed {
             self.failed_at.set(Some(now));
             // an offer already known stays: it is still there
             if self.offer().is_some() {
                 return;
             }
         } else {
-            self.failed_at.set(None);
-            self.remember(|memory| memory.checked_at = Some(now));
+            // a release still without this system's file may be half way up: asked again as after a failure
+            let is_partial = matches!(status, Status::NoBuild(_));
+            self.failed_at.set(is_partial.then_some(now));
+            let newest = match &status {
+                Status::Available(offer) => Some(offer.release.version.clone()),
+                Status::NoBuild(version) | Status::Skipped(version) => Some(version.clone()),
+                Status::SourceBuild | Status::UpToDate | Status::Failed(_) => None,
+            };
+            self.remember(|memory| {
+                memory.checked_at = Some(now);
+                memory.newest = newest;
+            });
         }
         self.found.set(Some(status));
     }
@@ -219,7 +251,7 @@ impl Updates {
             let made = self.fetch(offer.clone()).await;
             self.stage.set(Stage::Idle);
             match made {
-                Ok(()) if cfg!(target_os = "android") => self.note.set(Some(Note::Handed)),
+                Ok(()) if cfg!(target_os = "android") => self.hand_over(version, offer.release.page).await,
                 Ok(()) => self.put_in_place(version, app),
                 Err(
                     UpdateError::Download(DownloadError::Cancelled) | UpdateError::Install(InstallError::Cancelled),
@@ -227,10 +259,27 @@ impl Updates {
                 Err(UpdateError::Install(InstallError::Replace(why))) if why == ALLOW => {
                     self.note.set(Some(Note::Allow));
                 }
-
                 Err(err) => self.note.set(Some(Note::Failed(version, offer.release.page, err))),
             }
         });
+    }
+
+    /// Android has the update and asks the person: waits for what comes of it. A success ends this process.
+    async fn hand_over(mut self, version: Version, page: String) {
+        self.note.set(Some(Note::Handed));
+        let updater = self.updater.peek().clone();
+        let (done, result) = oneshot::channel();
+        // nobody waits for it once the app closes
+        let started = named("kartres-update-answer").spawn(move || drop(done.send(updater.outcome())));
+        if let Err(err) = started {
+            tracing::error!(%err, "Android's answer can't be waited for");
+            return;
+        }
+        match result.await {
+            Ok(Err(InstallError::Cancelled)) if *self.note.peek() == Some(Note::Handed) => self.note.set(None),
+            Ok(Ok(()) | Err(InstallError::Cancelled)) | Err(_) => {}
+            Ok(Err(err)) => self.note.set(Some(Note::Failed(version, page, err.into()))),
+        }
     }
 
     fn put_in_place(mut self, version: Version, app: App) {

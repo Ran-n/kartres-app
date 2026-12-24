@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.956890
-+ Revised: 	2026/12/23 18:24:02.685093
++ Revised: 	2026/12/24 12:39:14.343727
 */
 
 //! One language's texts.
@@ -181,6 +181,18 @@ pub struct Strings {
     pub licence: &'static str,
     /// The fonts and their licence.
     pub fonts: &'static str,
+    /// Opens the source code.
+    pub source_code: &'static str,
+    /// Opens the releases.
+    pub releases: &'static str,
+    /// Opens the changelog.
+    pub changelog: &'static str,
+    /// Opens the place to report a problem.
+    pub report: &'static str,
+    /// Saves the licences of what others made.
+    pub third_party: &'static str,
+    /// A copy no release made, beside its version.
+    pub from_source: &'static str,
     /// Something could not be kept on the device.
     pub not_saved: &'static str,
     /// Onboarding and the plan it makes.

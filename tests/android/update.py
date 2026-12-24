@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 18:46:22.190250
-Revised: 2026/12/23 18:46:22.190250
+Revised: 2026/12/24 12:39:50.466175
 
 Update the real Android app to a newer version on an emulator, as a person would, from a release served here.
 
@@ -157,9 +157,8 @@ def walk(phone: Phone) -> None:
     phone.picture("updated")
 
 
-def main() -> None:
-    """Build, install the version as it is, and update it."""
-    phone = Phone(sys.argv[1])
+def newer_release() -> Forge:
+    """A forge that holds the newer version; both are built first, unless `--built` says they are."""
     SCRATCH.mkdir(parents=True, exist_ok=True)
     secret, public = SCRATCH / "release.key", SCRATCH / "release.pub"
     if "--built" not in sys.argv:
@@ -172,6 +171,12 @@ def main() -> None:
     shutil.copyfile(SCRATCH / f"{NEWER}.apk", newer)
     forge = Forge([newer], PORT)
     forge.sign(secret)
+    return forge
+
+
+def main() -> None:
+    """Build, install the version as it is, and update it."""
+    phone, forge = Phone(sys.argv[1]), newer_release()
     phone.adb("uninstall", PACKAGE)
     if "Success" not in (told := phone.adb("install", str(SCRATCH / f"{version()}.apk"))):
         raise SystemExit(told)

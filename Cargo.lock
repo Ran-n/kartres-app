@@ -2870,6 +2870,7 @@ dependencies = [
  "kartres-i18n",
  "kartres-remote",
  "kartres-ui-shared",
+ "tracing",
 ]
 
 [[package]]

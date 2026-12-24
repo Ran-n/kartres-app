@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 15:32:05.886543
-#+ Revised: 	2026/12/23 15:32:05.886543
+#+ Revised: 	2026/12/24 12:39:25.207451
 # ------------------------------------------------------------------------------
 
 # The account: making one, getting in, and what can be done with it
@@ -19,6 +19,7 @@ publish.workspace = true
 kartres-i18n.workspace = true
 kartres-remote.workspace = true
 kartres-ui-shared.workspace = true
+tracing.workspace = true
 dioxus = { workspace = true, features = ["macro", "html", "signals", "hooks", "document"] }
 
 [lints]

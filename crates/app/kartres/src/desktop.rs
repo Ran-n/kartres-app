@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:21:53.687245
-+ Revised: 	2026/12/23 18:21:53.687245
++ Revised: 	2026/12/24 12:39:11.670080
 */
 
 //! The desktop's start and end: the window, and the updater's last step once it has closed.
@@ -9,11 +9,14 @@
 use dioxus::desktop::tao::event::Event;
 use dioxus::desktop::{Config, LogicalSize, WindowBuilder};
 use dioxus::prelude::*;
-use kartres_desktop::{RunningMark, system_is_dark};
-use kartres_ui_shared::{Theme, last_theme};
+use kartres_desktop::{RunningMark, offer_page, system_is_dark};
+use kartres_ui_shared::{Theme, last_prefs};
 use kartres_ui_workspace::Shell;
 
 use crate::bundle::use_appended_assets;
+
+/// Where Microsoft gives the web view out.
+const WEB_VIEW_PAGE: &str = "https://developer.microsoft.com/microsoft-edge/webview2/#download";
 
 /// Opens the app in a phone-shaped window without a menu bar. The web view keeps its own files beside the app's data.
 pub fn start() {
@@ -24,6 +27,13 @@ pub fn start() {
             kartres_updater::APP_DISPLAY,
             kartres_updater::current_version()
         );
+        return;
+    }
+    // a few Windows 10 computers lack it, and nothing of the app can show without it
+    if let Err(err) = dioxus::desktop::wry::webview_version() {
+        tracing::error!(%err, "there is no web view");
+        let words = last_prefs().language().strings().updates.no_web_view;
+        offer_page(kartres_updater::APP_DISPLAY, words, WEB_VIEW_PAGE);
         return;
     }
     // held until the process ends: the installer waits for it, and never replaces a running copy
@@ -52,7 +62,7 @@ pub fn start() {
 /// What the window and its web view paint until the first screen is drawn, white otherwise: the page's own colour (`--bg`
 /// in forged.css), night or day as the app was left.
 fn background() -> (u8, u8, u8, u8) {
-    let dark = match last_theme() {
+    let dark = match last_prefs().theme {
         Theme::Night => true,
         Theme::Day => false,
         Theme::System => system_is_dark(),

@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.029982
-+ Revised: 	2026/12/23 16:42:56.596495
++ Revised: 	2026/12/24 12:39:14.822661
 */
 
 //! The texts and the numbers in every language.
 
-use kartres_i18n::{Lang, clock, fill, grams, kilos, percent};
+use kartres_i18n::{Lang, clock, count, fill, grams, kilos, percent};
 
 /// The texts with values, with how many each takes.
 fn templates(lang: Lang) -> [(&'static str, usize); 30] {
@@ -49,7 +49,32 @@ fn templates(lang: Lang) -> [(&'static str, usize); 30] {
 fn every_template_has_a_place_for_each_value() {
     for lang in Lang::ALL {
         for (text, values) in templates(lang) {
-            assert_eq!(text.matches("{}").count(), values, "{}: {text}", lang.code());
+            for text in text.split('|') {
+                assert_eq!(text.matches("{}").count(), values, "{}: {text}", lang.code());
+            }
+        }
+    }
+}
+
+#[test]
+fn one_of_something_is_not_many() {
+    assert_eq!(count(Lang::En.strings().reps_only, 1, &[]), "1 rep");
+    for lang in Lang::ALL {
+        let t = lang.strings();
+        let texts = [
+            t.reps_only,
+            t.more_reps_than_last,
+            t.fewer_reps_than_last,
+            t.last_time_reps,
+        ];
+        for text in texts.into_iter().chain([t.history.best_set, t.accounts.sign_out_loses]) {
+            assert_ne!(
+                count(text, 1, &["x"]),
+                count(text, 2, &["x"]).replace('2', "1"),
+                "{}",
+                lang.code()
+            );
+            assert!(!count(text, 2, &["x"]).contains('|'), "{}: {text}", lang.code());
         }
     }
 }

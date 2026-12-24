@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:04.639217
-+ Revised: 	2026/12/23 16:42:56.682349
++ Revised: 	2026/12/24 12:39:27.320834
 */
 
 //! What was done, in a carved list: sessions, strength, levels, body weight and cardio. Touching a line opens it.
@@ -28,12 +28,13 @@ enum View {
     Cardio,
 }
 
-/// The history. `on_play` shows the end of the session with that id again.
+/// The history, or at once its levels when the person comes back from watching one. `on_play` shows the end of the session
+/// with that id again.
 #[component]
-pub fn History(on_back: EventHandler, on_play: EventHandler<String>) -> Element {
+pub fn History(#[props(default)] at_levels: bool, on_back: EventHandler, on_play: EventHandler<String>) -> Element {
     let app = App::get();
     let words = app.strings();
-    let mut view = use_signal(|| None::<View>);
+    let mut view = use_signal(|| at_levels.then_some(View::Levels));
     use_top(view);
     let title = match view() {
         None => words.history.title,

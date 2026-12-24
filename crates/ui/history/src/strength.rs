@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:04.968134
-+ Revised: 	2026/12/23 16:27:04.968134
++ Revised: 	2026/12/24 12:39:27.808378
 */
 
 //! How strong each exercise shows the person, over time.
@@ -9,7 +9,7 @@
 use crate::Empty;
 use crate::chart::{Chart, Point};
 use dioxus::prelude::*;
-use kartres_i18n::{Lang, fill, kilos};
+use kartres_i18n::{Lang, count, fill, kilos};
 use kartres_training::Kit;
 use kartres_ui_shared::App;
 use kartres_ui_shared::words::exercise_name;
@@ -47,7 +47,7 @@ fn points(lang: Lang, training: &Training, exercise: Exercise) -> Vec<Point> {
             Some(Point {
                 at: session.ended_at,
                 value: f64::from(reps),
-                text: fill(words.best_set, &[&reps.to_string()]),
+                text: count(words.best_set, reps, &[]),
             })
         });
         return best.collect();

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:05.066786
-+ Revised: 	2026/12/23 22:26:54.368524
++ Revised: 	2026/12/24 12:39:29.086932
 */
 
 //! Body weight: today's, and how it went.
@@ -10,6 +10,7 @@ use crate::Empty;
 use crate::chart::{Chart, Point};
 use crate::remove::Remove;
 use dioxus::prelude::*;
+use kartres_clock::now_unix;
 use kartres_i18n::{grams, kilos};
 use kartres_ui_shared::words::short_date;
 use kartres_ui_shared::{App, TextLine, use_typed};
@@ -17,6 +18,8 @@ use kartres_workout::Event;
 
 /// The entries listed.
 const LISTED: usize = 30;
+/// The same weight saved again within this many seconds is the same touch.
+const TWICE_S: i64 = 5;
 
 #[component]
 pub fn BodyWeight() -> Element {
@@ -27,7 +30,12 @@ pub fn BodyWeight() -> Element {
     let typed = use_typed(|| last.unwrap_or_default());
     let submit = move |event: FormEvent| {
         event.prevent_default();
-        if let Some(grams) = grams(&typed.peek()) {
+        // touched twice, it is still one weighing
+        let is_again = |grams| {
+            let last = training.peek().weights.last().map(|w| (w.grams, w.at));
+            last.is_some_and(|(before, at)| before == grams && (0..TWICE_S).contains(&(now_unix() - at)))
+        };
+        if let Some(grams) = grams(&typed.peek()).filter(|&grams| !is_again(grams)) {
             app.log(Event::Weighed { grams });
         }
     };

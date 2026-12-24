@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:50.769268
-#+ Revised: 	2026/12/23 07:49:50.769268
+#+ Revised: 	2026/12/24 12:39:10.163823
 # ------------------------------------------------------------------------------
 
 # every text file is LF in the repository and in a checkout, as the tools write them (the About section's Breren
@@ -9,3 +9,5 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.bat text eol=crlf
+# generated pictures: their data has nothing to read in a diff
+assets/screenshots/*.svg -diff

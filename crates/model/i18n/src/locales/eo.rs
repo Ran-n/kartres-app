@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/24 09:53:48.677996
++ Revised: 	2026/12/24 12:39:12.482783
 */
 
 //! Esperanto.
@@ -88,11 +88,11 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "La sama pezo kiel lastfoje",
     last_time: "Lastfoje {} kg × {} · {}",
     finding: "Ni trovu vian pezon: komencu malpeze kaj altigu ĝin serion post serio",
-    reps_only: "{} ripetoj",
-    more_reps_than_last: "+{} ripetoj kompare kun la lasta fojo",
-    fewer_reps_than_last: "−{} ripetoj kompare kun la lasta fojo",
+    reps_only: "{} ripeto|{} ripetoj",
+    more_reps_than_last: "+{} ripeto kompare kun la lasta fojo|+{} ripetoj kompare kun la lasta fojo",
+    fewer_reps_than_last: "−{} ripeto kompare kun la lasta fojo|−{} ripetoj kompare kun la lasta fojo",
     same_reps_as_last: "Tiom, kiom lastfoje",
-    last_time_reps: "Lastfoje {} ripetoj · {}",
+    last_time_reps: "Lastfoje {} ripeto · {}|Lastfoje {} ripetoj · {}",
     finding_reps: "Ni trovu vian nombron: altigu ĝin serion post serio",
     comeback: "{} tagoj da paŭzo: hodiaŭ pli malpeze",
     about_minutes: "Ĉirkaŭ {} minutoj",
@@ -156,6 +156,12 @@ pub const STRINGS: Strings = Strings {
     made_by: "Farita de {} · eldonita de Breren",
     licence: "PayBack-Permesilo (PBL) v{}",
     fonts: "Tiparoj Grenze kaj Spectral, SIL Open Font License 1.1",
+    source_code: "Fontkodo",
+    releases: "Eldonoj",
+    changelog: "Kio ŝanĝiĝis",
+    report: "Raporti problemon",
+    third_party: "Permesiloj de aliaj",
+    from_source: "kompilita el la fontkodo",
     not_saved: "Ne eblis konservi en ĉi tiu aparato. Liberigu spacon kaj provu denove.",
     questions: Questions {
         goal: "Por kio vi trejnas?",
@@ -178,6 +184,7 @@ pub const STRINGS: Strings = Strings {
         later: "Poste",
         plan: "Via plano",
         replan: "Respondi denove",
+        replan_sure: "Tio anstataŭigas vian propran rutinon. Tuŝu denove por daŭrigi.",
         know_weight: "Ĉu vi scias, kiom da pezo?",
         know_hint: "Tiu, kiun vi kutime levas por {} ripetoj.",
         find_it: "Ni trovu ĝin kune",
@@ -233,8 +240,9 @@ pub const STRINGS: Strings = Strings {
         exported: "Konservita: {}",
         sign_out: "Elsaluti",
         sign_out_hint: "Via trejnado forlasas ĉi tiun aparaton kaj restas en via konto.",
-        sign_out_loses: "Mankas konekto, kaj {} viaj notoj ankoraŭ ne estas en via konto. Ili perdiĝus.",
+        sign_out_loses: "Unu via noto ankoraŭ ne estas en via konto. Ĝi perdiĝus.|{} viaj notoj ankoraŭ ne estas en via konto. Ili perdiĝus.",
         sign_out_anyway: "Tamen elsaluti",
+        retry: "Provi denove",
         delete: "Forigi la konton",
         delete_hint: "Ĉio estas forigata de la servilo kaj de ĉi tiu aparato, tuj kaj por ĉiam. Ankaŭ pagita abono finiĝas.",
         cancel: "Nuligi",
@@ -252,7 +260,7 @@ pub const STRINGS: Strings = Strings {
         remove: "Forigi",
         remove_sure: "Tuŝu denove por forigi",
         one_rep: "Ĉirkaŭ {} kg por unu ripeto",
-        best_set: "{} ripetoj en la plej bona serio",
+        best_set: "{} ripeto en la plej bona serio|{} ripetoj en la plej bona serio",
         level_up: "Vi atingis nivelon {}",
         level_down: "Reen al nivelo {}",
         no_levels: "La unua nivelo venas, kiam la ĉefa ekzerco de ĉiu trejntago adaptiĝis.",
@@ -275,8 +283,9 @@ pub const STRINGS: Strings = Strings {
         rough: "malbona tago",
     },
     pro: ProWords {
-        title: "Porreĝimo",
+        title: "Reĝimo Pro",
         hint: "La unua ekzerco de ĉiu tago decidas la ciklon. La aliaj sekvas siajn rezultojn.",
+        leave_sure: "Viaj ŝanĝoj ne estas konservitaj. Tuŝu Reen denove por forlasi ilin.",
         paste: "Alglui planon de trejnisto",
         paste_hint: "Unu linio por ĉiu tago, poste po unu ekzerco en linio kun serioj kaj ripetoj, jene:",
         read: "Legi",
@@ -311,7 +320,7 @@ pub const STRINGS: Strings = Strings {
         pitch: [
             "Naŭ pliaj maskotoj, ĉiu kun siaj sonoj",
             "Via koloro, romaj ciferoj kaj tri pliaj manieroj montri la nivelon",
-            "Porreĝimo: viaj propraj ekzercoj kaj rutinoj, kaj la plano de via trejnisto",
+            "Reĝimo Pro: viaj propraj ekzercoj kaj rutinoj, kaj la plano de via trejnisto",
         ],
         free: "Trejnado, planoj, historio kaj du maskotoj restas senpagaj.",
         price: "{} monate, ĝis vi nuligos",
@@ -320,8 +329,8 @@ pub const STRINGS: Strings = Strings {
         account_first: "Ĝi ligiĝas al via konto. Unue kreu ĝin.",
         finish: "Finu en la malfermita paĝo. Ĉi tiu ekrano rimarkos.",
         active: "Vi abonas",
-        renews: "Ĝi renoviĝos je {}.",
-        ends: "Ĝi finiĝos je {}.",
+        renews: "Ĝi renoviĝos je {}",
+        ends: "Ĝi finiĝos je {}",
         manage: "Ŝanĝi aŭ nuligi",
         with_it: "Kun la abono",
         mascots: [
@@ -372,6 +381,7 @@ pub const STRINGS: Strings = Strings {
         no_download: "Ne eblis elŝuti Kartres {}: {}.",
         no_place: "Ne eblis instali Kartres {}: {}",
         stopped: "La instalilo de Kartres {} haltis antaŭ la fino. Ĝia protokolo: {}",
+        no_web_view: "Kartres bezonas Microsoft Edge WebView2, kiu mankas en ĉi tiu komputilo. Premu OK por akiri ĝin ĉe Microsoft (elektu la Evergreen Bootstrapper), kaj poste remalfermu Kartres.",
         page: "Paĝo de la versio",
         reasons: [
             "ĝi daŭris tro longe",

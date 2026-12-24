@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:50.692659
-+ Revised: 	2026/12/23 16:33:50.692659
++ Revised: 	2026/12/24 12:39:16.182689
 */
 
 //! Reading a plan a coach wrote as plain text: a day's name on a line of its own, then an exercise a line.
@@ -102,8 +102,12 @@ fn columns(line: &str) -> Option<WrittenLift> {
 /// An exercise in running text: whatever comes before its `sets x reps` is its name.
 fn sentence(line: &str) -> Option<WrittenLift> {
     let lower = line.to_lowercase();
-    // lower case can change a text's length, and with it where things are
-    let line = if lower.len() == line.len() { line } else { &lower };
+    // lower case can change a letter's length, and with it where things are
+    let is_alike = line
+        .char_indices()
+        .map(|(i, _)| i)
+        .eq(lower.char_indices().map(|(i, _)| i));
+    let line = if is_alike { line } else { &lower };
     let (cross, wide) = lower
         .char_indices()
         .filter(|(_, c)| matches!(c, 'x' | '×' | '*'))

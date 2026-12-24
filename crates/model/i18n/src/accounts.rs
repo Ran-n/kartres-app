@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:44.075662
-+ Revised: 	2026/12/23 15:31:44.075662
++ Revised: 	2026/12/24 12:39:11.842960
 */
 
 //! The account: making one, getting in, and what can be done with it.
@@ -109,6 +109,8 @@ pub struct Accounts {
     pub sign_out_loses: &'static str,
     /// Signs out and loses them.
     pub sign_out_anyway: &'static str,
+    /// Asks the server again.
+    pub retry: &'static str,
     /// Deletes the account.
     pub delete: &'static str,
     /// What deleting does.

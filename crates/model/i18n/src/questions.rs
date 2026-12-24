@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:42.153549
-+ Revised: 	2026/12/23 13:14:42.153549
++ Revised: 	2026/12/24 12:39:14.152023
 */
 
 //! The texts of onboarding, of the plan it makes, and of the question before an exercise's first set.
@@ -49,6 +49,8 @@ pub struct Questions {
     pub plan: &'static str,
     /// Answers the questions again.
     pub replan: &'static str,
+    /// Asked first when the plan is one the person wrote.
+    pub replan_sure: &'static str,
     /// Asks whether they know the weight they lift, before an exercise's first set.
     pub know_weight: &'static str,
     /// Under that question.

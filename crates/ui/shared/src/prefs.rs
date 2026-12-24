@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.518394
-+ Revised: 	2026/12/24 09:53:50.012920
++ Revised: 	2026/12/24 12:39:40.242599
 */
 
 //! The settings, kept on the device as JSON. An unknown or missing one falls back to its default.
@@ -206,6 +206,10 @@ pub struct Prefs {
     pub roman: bool,
     /// Whether sets and sessions sound and vibrate.
     pub sound: bool,
+    /// The settings a newer version wrote that this one can't read. They are written back as they came, so an older
+    /// device doesn't undo a newer one's choice.
+    #[serde(skip)]
+    unread: Map<String, Value>,
 }
 
 impl Default for Prefs {
@@ -218,6 +222,7 @@ impl Default for Prefs {
             level: LevelShown::default(),
             roman: false,
             sound: true,
+            unread: Map::new(),
         }
     }
 }
@@ -231,15 +236,44 @@ impl Prefs {
             tracing::warn!(%err, "the settings could not be read; using the defaults");
             Map::new()
         });
-        let mut read = Map::new();
+        let ours = Self::default().fields();
+        let (mut read, mut unread) = (Map::new(), Map::new());
         for (name, value) in given {
-            read.insert(name.clone(), value);
-            if let Err(err) = Self::deserialize(&Value::Object(read.clone())) {
-                tracing::warn!(%err, name, "a setting could not be read; using its default");
-                read.remove(&name);
+            let alone = Value::Object(Map::from_iter([(name.clone(), value.clone())]));
+            if ours.contains_key(&name) && Self::deserialize(&alone).is_ok() {
+                read.insert(name, value);
+            } else {
+                tracing::warn!(name, "a setting could not be read; using its default");
+                unread.insert(name, value);
             }
         }
-        Self::deserialize(&Value::Object(read)).unwrap_or_default()
+        Self {
+            unread,
+            ..Self::deserialize(&Value::Object(read)).unwrap_or_default()
+        }
+    }
+
+    /// The settings as they are kept and shared, with the ones this version can't read as they came.
+    #[must_use]
+    pub fn document(&self) -> Value {
+        let mut fields = self.fields();
+        fields.extend(self.unread.clone());
+        Value::Object(fields)
+    }
+
+    /// Changes them. A setting the person gives a new value is theirs again, whatever a newer version wrote in it.
+    pub(crate) fn change(&mut self, change: impl FnOnce(&mut Self)) {
+        let before = self.fields();
+        change(self);
+        let after = self.fields();
+        self.unread.retain(|name, _| before.get(name) == after.get(name));
+    }
+
+    fn fields(&self) -> Map<String, Value> {
+        match serde_json::to_value(self) {
+            Ok(Value::Object(fields)) => fields,
+            _ => Map::new(),
+        }
     }
 
     /// How the person wants the mascot to look.
@@ -289,8 +323,9 @@ mod tests {
             level: LevelShown::Ogham,
             roman: true,
             sound: false,
+            ..Prefs::default()
         };
-        assert_eq!(Prefs::parse(&serde_json::to_string(&prefs).expect("json")), prefs);
+        assert_eq!(Prefs::parse(&prefs.document().to_string()), prefs);
         assert_eq!(
             Prefs::parse("{\"theme\":\"day\"}"),
             Prefs {
@@ -303,14 +338,17 @@ mod tests {
 
     #[test]
     fn a_choice_from_a_newer_version_leaves_the_other_settings_alone() {
-        assert_eq!(
-            Prefs::parse("{\"lang\":\"gl\",\"mascot\":\"a_newer_one\",\"sound\":false,\"new\":1}"),
-            Prefs {
-                lang: Some("gl".into()),
-                sound: false,
-                ..Prefs::default()
-            }
-        );
+        let mut prefs = Prefs::parse("{\"lang\":\"gl\",\"mascot\":\"a_newer_one\",\"sound\":false,\"new\":1}");
+        assert_eq!((prefs.lang.as_deref(), prefs.sound), (Some("gl"), false));
+        assert_eq!(prefs.mascot, MascotChoice::default());
+
+        prefs.change(|p| p.theme = Theme::Day);
+        let kept = prefs.document();
+        assert_eq!((&kept["mascot"], &kept["new"]), (&"a_newer_one".into(), &1.into()));
+
+        prefs.change(|p| p.mascot = MascotChoice::Triskele);
+        let kept = prefs.document();
+        assert_eq!((&kept["mascot"], &kept["new"]), (&"triskele".into(), &1.into()));
     }
 
     #[test]

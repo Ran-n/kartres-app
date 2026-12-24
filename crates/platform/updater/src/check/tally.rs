@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 07:58:00.215878
-+ Revised: 	2026/12/23 18:22:16.935360
++ Revised: 	2026/12/24 12:39:20.838909
 */
 
 //! The sources' answers folded into one picture: the newest installable offer, the newest offered
@@ -63,14 +63,16 @@ impl Tally {
         if self.newest_offered.as_ref().is_none_or(|best| release.version > *best) {
             self.newest_offered = Some(release.version.clone());
         }
-        // Strictly newer, so on a tie the earlier source's files stay.
-        if let Some(offer) = offer_for(release, self.target, self.form)
-            && self
-                .complete
-                .as_ref()
-                .is_none_or(|best| offer.release.version > best.release.version)
-        {
-            self.complete = Some(offer);
+        let Some(offer) = offer_for(release, self.target, self.form) else {
+            return;
+        };
+        match &mut self.complete {
+            // on a tie the earlier source's files stay, and these are their spare
+            Some(best) if offer.release.version == best.release.version => {
+                best.spare.get_or_insert_with(|| Box::new(offer));
+            }
+            Some(best) if offer.release.version < best.release.version => {}
+            _ => self.complete = Some(offer),
         }
     }
 }
@@ -89,5 +91,6 @@ pub(super) fn offer_for(release: Release, target: Target, form: Form) -> Option<
         binary,
         checksum,
         signature,
+        spare: None,
     })
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:59:44.120323
-+ Revised: 	2026/12/23 14:59:44.120323
++ Revised: 	2026/12/24 12:39:18.372482
 */
 
 //! The journal: any order gives the same state, and nothing is lost that this version can't read.
@@ -98,9 +98,71 @@ fn a_clock_set_back_does_not_put_a_set_before_its_session() {
         },
     )]);
     let end = Event::Ended { session };
-    assert_eq!((log.moment(&end, 4_000), log.moment(&end, 6_000)), (5_000, 6_000));
+    assert_eq!((log.moment(&end, 4_000), log.moment(&end, 6_000)), (5_001, 6_000));
     let other = Event::Weighed { grams: 1 };
     assert_eq!(log.moment(&other, 4_000), 4_000);
+}
+
+/// A phone's session of the first day, with its sets a minute apart, and another device's too early end of it.
+fn ended_too_early(sets: i64) -> (Journal, Record) {
+    let day = Day::Push;
+    let mut phone = Journal::new([record(
+        "a",
+        0,
+        Event::Started {
+            day,
+            condition: Condition::Usual,
+        },
+    )]);
+    for i in 1..=sets {
+        let next = phone.training().upcoming().expect("a set");
+        let set = crate::done(&next, Feel::Hard);
+        let (session, exercise) = ("a".into(), next.exercise);
+        phone.add([record(format!("s{i}"), i * 60, Event::Set { session, exercise, set })]);
+    }
+    (phone, record("early", 0, Event::Ended { session: "a".into() }))
+}
+
+#[test]
+fn an_end_from_a_device_that_missed_the_sets_loses_none() {
+    let (mut phone, early) = ended_too_early(3);
+    let live = phone.training().live().cloned().expect("open");
+    phone.add([early.clone()]);
+    assert_eq!(phone.training().live(), Some(&live), "still under way");
+    let mut other = Journal::new([phone.records()[0].clone(), early]);
+    assert!(other.training().open.is_empty());
+    phone.add([record("end", 600, Event::Ended { session: "a".into() })]);
+    for record in phone.records().to_vec() {
+        other.add([record]);
+    }
+    assert_eq!(other, phone);
+    let session = other.training().session("a").expect("finished");
+    assert_eq!((session.sets.len(), session.ended_at), (3, 600));
+}
+
+#[test]
+fn a_session_of_an_older_plan_is_kept() {
+    let (mut phone, _) = ended_too_early(2);
+    let answers = crate::plans::profile(2, kartres_workout::Equipment::Body, &[]);
+    let earlier = Record {
+        at: -5,
+        ..crate::plans::planned(answers)
+    };
+    phone.add([earlier]);
+    assert_eq!(phone.training().live().expect("still open").sets.len(), 2);
+}
+
+#[test]
+fn a_new_plan_never_comes_before_the_last_one() {
+    let plan = crate::plans::planned(crate::plans::profile(3, kartres_workout::Equipment::Gym, &[]));
+    let log = Journal::new([Record {
+        at: 9_000,
+        ..plan.clone()
+    }]);
+    assert_eq!(
+        (log.moment(&plan.event, 4_000), log.moment(&plan.event, 9_500)),
+        (9_001, 9_500)
+    );
 }
 
 #[test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.487454
-+ Revised: 	2026/12/23 15:30:55.439407
++ Revised: 	2026/12/24 12:39:15.744753
 */
 
 //! Scoring: whether an exercise, and then the session, progressed, held or declined.
@@ -64,6 +64,20 @@ impl Mark {
         let changes: Vec<i64> = self.recent_g.windows(2).map(|w| change_bp(w[0], w[1]).abs()).collect();
         let mean = changes.iter().sum::<i64>() / i64::try_from(changes.len()).unwrap_or(1).max(1);
         mean.clamp(NOISE_RANGE_BP.0, NOISE_RANGE_BP.1)
+    }
+
+    /// Starts again from the estimate of a first session back, trained as asked with a load the time away brought down:
+    /// the mark from before would count the lighter load itself as a decline. Answers whether it had to.
+    pub fn come_back(&mut self, estimate_g: u32) -> bool {
+        let is_below = self.credited_g > 0 && change_bp(self.credited_g, estimate_g) <= -self.noise_bp();
+        if is_below {
+            *self = Self {
+                credited_g: estimate_g,
+                recent_g: vec![estimate_g],
+                warned: false,
+            };
+        }
+        is_below
     }
 
     /// Scores a session's estimate and moves the mark when it is credited. The first estimate of all sets the mark

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:50.876697
-+ Revised: 	2026/12/23 16:33:50.876697
++ Revised: 	2026/12/24 12:39:17.862070
 */
 
 //! Plans pasted as text, as coaches write them.
@@ -16,6 +16,11 @@ fn lift(name: &str, sets: usize, reps: Option<(u32, u32)>) -> WrittenLift {
         rest_s: None,
         load_g: None,
     }
+}
+
+#[test]
+fn letters_that_change_length_break_nothing() {
+    assert!(read_plan("\u{130}\u{130}4×8 \u{1e9e}\u{1e9e}\n").len() <= 1);
 }
 
 #[test]

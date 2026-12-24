@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.267351
-+ Revised: 	2026/12/23 16:27:03.650385
++ Revised: 	2026/12/24 12:39:45.722653
 */
 
 //! Today: the day's trial, the cycle, and the first set with its gain on last time.
 
 use crate::icons::{Gear, Trace};
 use dioxus::prelude::*;
-use kartres_i18n::{Lang, fill, kilos};
+use kartres_i18n::{Lang, count, fill, kilos};
 use kartres_training::{SetRecord, time_off::comeback_percent};
 use kartres_ui_shared::words::{day_name, exercise_name, last_time, load_reps};
 use kartres_ui_shared::{App, Notches, Rule};
@@ -108,10 +108,10 @@ fn change_line(lang: Lang, next: &Upcoming, last: Option<&SetRecord>) -> String 
         };
     };
     if body {
-        let change = next.reps.abs_diff(last.reps).to_string();
+        let change = next.reps.abs_diff(last.reps);
         return match next.reps.cmp(&last.reps) {
-            Ordering::Greater => fill(words.more_reps_than_last, &[&change]),
-            Ordering::Less => fill(words.fewer_reps_than_last, &[&change]),
+            Ordering::Greater => count(words.more_reps_than_last, change, &[]),
+            Ordering::Less => count(words.fewer_reps_than_last, change, &[]),
             Ordering::Equal => words.same_reps_as_last.into(),
         };
     }
@@ -134,7 +134,8 @@ fn date_line(lang: Lang) -> String {
 
 fn last_trained(lang: Lang, training: &Training, now: i64) -> String {
     let words = lang.strings();
-    match training.days_away(now) {
+    let days = training.last_at.map(|last| kartres_clock::days_between(last, now));
+    match days {
         None => words.never_trained.into(),
         Some(0) => words.trained_today.into(),
         Some(1) => words.trained_yesterday.into(),

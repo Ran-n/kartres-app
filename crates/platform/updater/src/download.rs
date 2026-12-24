@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.558026
-+ Revised: 	2026/12/23 18:22:20.864724
++ Revised: 	2026/12/24 12:39:21.746208
 */
 
 //! The verified download: the signed statement is checked before one byte of the program is
@@ -98,6 +98,17 @@ pub enum DownloadError {
     Disk(String),
 }
 
+impl DownloadError {
+    /// Whether the forge failed to send its files, so another one may do better. A file that came and was refused, a full
+    /// disk and a cancel are not that.
+    fn is_the_forges(&self) -> bool {
+        matches!(
+            self,
+            Self::Http(_) | Self::BadChecksumFile | Self::Stalled | Self::TookTooLong | Self::Truncated
+        )
+    }
+}
+
 /// A downloaded program whose checksum and signature both held. The file is deleted when this
 /// is dropped without being installed.
 pub struct VerifiedFile {
@@ -153,12 +164,29 @@ pub struct Watch<'a> {
     pub cancel: &'a AtomicBool,
 }
 
-/// Fetches, checks and streams the offered program into the job's folder.
+/// Fetches, checks and streams the offered program into the job's folder; from the offer's spare forge when the first
+/// one fails to send it.
 ///
 /// # Errors
 /// [`DownloadError`] when the statement cannot be verified, the transfer stops or fails a limit, or
 /// the bytes fail their checksum or signature.
 pub fn download(
+    job: DownloadJob<'_>,
+    watch: Watch<'_>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<VerifiedFile, DownloadError> {
+    let first = download_from(job, watch, progress);
+    let (Err(error), Some(spare)) = (&first, &job.offer.spare) else {
+        return first;
+    };
+    if !error.is_the_forges() {
+        return first;
+    }
+    tracing::warn!(target: LOG, %error, "asking the other forge for the files");
+    download_from(DownloadJob { offer: spare, ..job }, watch, progress)
+}
+
+fn download_from(
     job: DownloadJob<'_>,
     watch: Watch<'_>,
     progress: &mut dyn FnMut(Progress),

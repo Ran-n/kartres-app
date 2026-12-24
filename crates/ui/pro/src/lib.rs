@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.793501
-+ Revised: 	2026/12/23 16:42:57.793501
++ Revised: 	2026/12/24 12:39:35.314465
 */
 
 //! Pro mode: a routine of the person's own, written by hand or read from a coach's text. Everything is a draft until it
@@ -38,11 +38,14 @@ pub fn Pro(on_back: EventHandler, on_saved: EventHandler) -> Element {
     let app = App::get();
     let words = app.strings();
     let mut draft = use_signal(|| Draft::new(words, &app.training().peek()));
+    let begun = use_hook(|| draft.peek().clone());
+    let mut leaving = use_signal(|| false);
     let mut view = use_signal(|| View::Routine);
     use_top(view);
     let mut read = use_signal(|| false);
     let back = move |_| match view() {
-        View::Routine => on_back.call(()),
+        View::Routine if leaving() || *draft.peek() == begun => on_back.call(()),
+        View::Routine => leaving.set(true),
         View::Make(day) => view.set(View::Pick(day)),
         View::Paste | View::Pick(_) => view.set(View::Routine),
     };
@@ -60,6 +63,9 @@ pub fn Pro(on_back: EventHandler, on_saved: EventHandler) -> Element {
         main { class: "screen",
             div { class: "top",
                 button { r#type: "button", class: "quiet", "data-back": "", onclick: back, {words.back} }
+            }
+            if leaving() && view() == View::Routine {
+                p { class: "wrong", role: "alert", {words.pro.leave_sure} }
             }
             h1 { {title} }
             Rule {}

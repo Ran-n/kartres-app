@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:35:20.153709
-+ Revised: 	2026/12/23 18:22:29.900116
++ Revised: 	2026/12/24 12:39:24.627566
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -102,6 +102,25 @@ impl RunSetup {
         let started = launch(&kept.path, &run.arguments(), &note, &pending);
         started.inspect_err(|_| discard_note(&note))
     }
+
+    /// Tells the next start that the kept setup never ran, as if it had stopped: its note, and why in its log.
+    fn leave_word(&self, error: &io::Error) {
+        let Some(kept) = self.kept() else { return };
+        let log = self.updates.join(setup_log_name(&kept.version));
+        let pending = PendingSetup {
+            version: kept.version,
+            page: kept.page,
+            log: log.clone(),
+            pid: None,
+        };
+        let said = create_fresh(&log)
+            .and_then(|mut file| writeln!(file, "The installer could not be started: {error}"))
+            .and_then(|()| create_fresh(&self.updates.join(PENDING_NOTE)))
+            .and_then(|mut file| file.write_all(pending.to_text().as_bytes()));
+        if let Err(error) = said {
+            tracing::warn!(target: LOG, "the failed start couldn't be noted: {error}");
+        }
+    }
 }
 
 impl Replacer for RunSetup {
@@ -128,6 +147,7 @@ impl Replacer for RunSetup {
     /// The setup closes this copy's wait, installs and reopens the app.
     fn restart(&self, _program: &Path, _arguments: &[String]) -> io::Result<()> {
         self.start(RunningCopy::WaitForItToQuit)
+            .inspect_err(|error| self.leave_word(error))
     }
 
     fn installs_on_restart(&self) -> bool {

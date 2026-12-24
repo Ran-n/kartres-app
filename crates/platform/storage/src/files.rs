@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.332485
-+ Revised: 	2026/12/23 23:08:01.241258
++ Revised: 	2026/12/24 12:39:19.690685
 */
 
 //! The store as files in the app's data folder: `journal.jsonl` for the records the server has, `outbox.jsonl` for the
@@ -121,7 +121,8 @@ impl Store {
     /// [`StoreError::Io`] when something can't be removed.
     pub fn clear(&self) -> Result<(), StoreError> {
         let _lock = self.lock()?;
-        for name in [ACCOUNT, OUTBOX, JOURNAL] {
+        // the account goes last: training left behind without it would go to whoever signs in next
+        for name in [OUTBOX, JOURNAL, ACCOUNT] {
             match fs::remove_file(self.dir.join(name)) {
                 Err(err) if err.kind() != ErrorKind::NotFound => return Err(err.into()),
                 _ => {}

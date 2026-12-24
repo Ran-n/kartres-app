@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.398659
-+ Revised: 	2026/12/23 22:26:54.753250
++ Revised: 	2026/12/24 12:39:39.690243
 */
 
 //! What every screen shares: the Forged look (tokens, fonts, controls), the settings, and [`App`], the state the
@@ -20,7 +20,7 @@ mod typed;
 pub mod words;
 
 pub use account::{Door, Held, Loss};
-pub use app::{App, last_theme};
+pub use app::{App, last_prefs};
 pub use bars::use_bars;
 pub use controls::{Fold, Language, Notches, Rule, Step, Stepper, use_top};
 pub use fonts::font_faces;

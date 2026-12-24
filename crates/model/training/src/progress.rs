@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:40.416154
-+ Revised: 	2026/12/23 15:30:54.541866
++ Revised: 	2026/12/24 12:39:15.286848
 */
 
 //! Double progression: reps climb to the top of the range, then the load goes up and the reps start again. With the
@@ -70,6 +70,20 @@ impl Target {
             tops: 0,
             eased: false,
         }
+    }
+
+    /// The first target in another rep range: the load the same strength lifts for that range's fewest reps. With the body
+    /// alone, or while the load is still being found, only the reps move.
+    #[must_use]
+    pub fn moved_to(&self, scheme: &Scheme) -> Self {
+        if self.finding || scheme.kit == Kit::Body {
+            return Self {
+                reps: self.reps.clamp(scheme.reps.0, scheme.reps.1),
+                ..*self
+            };
+        }
+        let load_g = u64::from(self.load_g) * u64::from(30 + self.reps) / u64::from(30 + scheme.reps.0);
+        Self::known(scheme, u32::try_from(load_g).unwrap_or(self.load_g))
     }
 
     /// Whether the exercise has met its adaptation rule.

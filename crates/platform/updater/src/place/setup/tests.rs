@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:12:02.391718
-+ Revised: 	2026/12/23 18:22:32.109153
++ Revised: 	2026/12/24 12:39:24.873327
 */
 
 use crate::signature::hashes::digest;
@@ -81,4 +81,17 @@ fn a_file_with_no_release_is_refused_and_nothing_is_kept() {
     };
     assert!(matches!(setup.replace(&Bare(&bare)), Err(InstallError::Replace(_))));
     assert!(setup.start(RunningCopy::WaitForItToQuit).is_err(), "nothing kept");
+}
+
+#[test]
+fn a_setup_that_could_not_start_is_told_at_the_next_start() {
+    let updates = tempfile::tempdir().expect("a folder");
+    let setup = RunSetup::new(PathBuf::from(r"C:\app"), updates.path().to_owned());
+    setup.replace(&downloaded(updates.path(), b"setup")).expect("kept");
+    std::fs::remove_file(updates.path().join("kartres-update-setup-1.2.0.exe")).expect("quarantined");
+    setup.restart(Path::new(""), &[]).expect_err("gone");
+    let told = failed_setup(updates.path(), &Version::new(1, 1, 0)).expect("told");
+    assert_eq!(told.version, Version::new(1, 2, 0));
+    let log = std::fs::read_to_string(told.log).expect("its log");
+    assert!(log.starts_with("The installer could not be started"), "{log}");
 }

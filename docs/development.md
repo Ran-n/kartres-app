@@ -1,10 +1,20 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.588399
-+ Revised: 	2026/12/24 09:08:16.040147
++ Revised: 	2026/12/24 12:39:47.588122
 -->
 
 # Development
+
+[README](../README.md) · [User guide](user-guide.md) · **Development guide** · [Design decisions](design-decisions.md)
+
+How to run, test, build and release Kartres. Start with the table below; `bash packaging/ci.sh` is all a change needs
+before a pull request.
+
+[Android](#android) · [Driving the app itself](#driving-the-app-itself) · [README pictures](#readme-pictures) · [Releases](#releases)
+
+The code is on GitHub (`https://github.com/Ran-n/kartres-app.git`, `git@github.com:Ran-n/kartres-app.git`) and GitLab
+(`https://gitlab.com/Ran-n/kartres-app.git`, `git@gitlab.com:Ran-n/kartres-app.git`).
 
 Needs Rust (the version in `rust-toolchain.toml` installs itself), [`dx`](https://dioxuslabs.com/learn/0.7/) 0.7.10
 and, for the web test, [uv](https://docs.astral.sh/uv/) and Playwright's own Chromium
@@ -43,6 +53,15 @@ error, and when an open session is not found again after a reload.
 
 It ignores two complaints that only a debug build served without `dx` makes: the reload socket (`_dioxus`) and the
 missing tab icon.
+
+When a dependency changes, `bash packaging/licences/make.sh` writes the third-party licences that About offers again. It
+needs `cargo install cargo-about --locked`.
+
+## README pictures
+
+`uv run --no-project --with playwright --with pillow python packaging/readme_pictures.py` walks the web build with the
+test's own steps, by night and by day, and writes `assets/screenshots/`. Run it when one of those screens changes. The
+badges in `assets/badges/` are shields.io's own files, saved once.
 
 ## Android
 
@@ -104,7 +123,8 @@ processor (`… build.py x86_64`) builds only its package.
 To release:
 
 1. Set `version` in `Cargo.toml` and give the changelog's section its number and date.
-2. Run `bash packaging/ci.sh`, `tests/desktop/letters.py`, `tests/desktop/update.py` and `tests/android/units.py`, commit, and push the commit and the tag `vX.Y.Z` to every
+2. Run `bash packaging/ci.sh`, `tests/desktop/letters.py`, `tests/desktop/update.py`, `tests/android/units.py` and
+   `tests/android/update.py`, commit, and push the commit and the tag `vX.Y.Z` to every
    remote. The workflow builds and tries the Windows files, and drafts a release.
 3. From the tag's checkout, build the Android packages. Install one over the last release on an emulator.
 4. Download the draft's files into `dist/`. For each, run `b3sum --check` on its `.b3` and

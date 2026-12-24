@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.630327
-+ Revised: 	2026/12/23 22:26:54.416352
++ Revised: 	2026/12/24 12:39:32.153618
 */
 
 //! A day of the routine: its name, and its exercises with their numbers.
@@ -12,6 +12,7 @@ use dioxus::prelude::*;
 use kartres_i18n::{grams, kilos};
 use kartres_training::{Kit, Scheme};
 use kartres_ui_shared::{App, TextLine, use_typed};
+use std::cmp::Ordering;
 
 /// The day at `at`.
 #[component]
@@ -39,8 +40,25 @@ pub fn Day(draft: Signal<Draft>, at: usize, on_add: EventHandler) -> Element {
                 LiftLine { key: "{lift.exercise:?}", draft, day: at, at: i }
             }
             button { r#type: "button", class: "act alt", onclick: move |_| on_add.call(()), {words.add_exercise} }
-            button { r#type: "button", class: "quiet", onclick: move |_| { draft.write().days.remove(at); }, {words.remove_day} }
+            RemoveDay { is_empty: day.lifts.is_empty(), on_remove: move |()| { draft.write().days.remove(at); } }
         }
+    }
+}
+
+/// Removes the day: at once when it holds nothing, else when touched again.
+#[component]
+fn RemoveDay(is_empty: bool, on_remove: EventHandler) -> Element {
+    let words = App::get().strings();
+    let mut asked = use_signal(|| false);
+    let press = move |_| {
+        if is_empty || asked() {
+            on_remove.call(());
+        } else {
+            asked.set(true);
+        }
+    };
+    rsx! {
+        button { r#type: "button", class: "quiet", aria_live: "polite", onclick: press, {if asked() { words.history.remove_sure } else { words.pro.remove_day }} }
     }
 }
 
@@ -60,10 +78,11 @@ fn LiftLine(draft: Signal<Draft>, day: usize, at: usize) -> Element {
         reps: (low, high),
         ..
     } = lift.scheme;
-    let reps = if low == high {
-        low.to_string()
-    } else {
-        format!("{low}–{high}")
+    let reps = match low.cmp(&high) {
+        Ordering::Equal => low.to_string(),
+        Ordering::Less => format!("{low}–{high}"),
+        // half way through typing a new range; saving puts it the right way round
+        Ordering::Greater => format!("{high}–{low}"),
     };
     rsx! {
         div { class: "lift",
@@ -92,13 +111,11 @@ fn Numbers(scheme: Scheme, on_change: EventHandler<Scheme>) -> Element {
     let set = move |change: &dyn Fn(&mut Scheme)| {
         let mut next = scheme;
         change(&mut next);
-        // a range typed the wrong way round is still a range
-        next.reps = (next.reps.0.min(next.reps.1), next.reps.0.max(next.reps.1));
         on_change.call(next);
     };
     let sets = u32::try_from(scheme.sets).unwrap_or(1);
     rsx! {
-        div { key: "{scheme.reps:?}", class: "numbers",
+        div { class: "numbers",
             Number { name: words.sets, value: sets, most: 12, on_set: move |n: Option<u32>| set(&|s| s.sets = n.unwrap_or(sets) as usize) }
             Number { name: words.rest, value: scheme.rest_s, most: 900, on_set: move |n: Option<u32>| set(&|s| s.rest_s = n.unwrap_or(s.rest_s)) }
             Number { name: words.from, value: scheme.reps.0, most: 100, on_set: move |n: Option<u32>| set(&|s| s.reps.0 = n.unwrap_or(s.reps.0)) }

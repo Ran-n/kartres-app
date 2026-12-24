@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:27:04.437585
-+ Revised: 	2026/12/23 16:27:04.437585
++ Revised: 	2026/12/24 12:39:26.462840
 */
 
 //! One measure over time, as a line. The point touched, or else the last one, says its value and its day over the
-//! line; the lists under each chart hold the same values as text.
+//! line; a list only screen readers find holds the same values as text.
 
 use dioxus::prelude::*;
 use kartres_ui_shared::App;
@@ -91,6 +91,11 @@ pub fn Chart(name: String, points: Vec<Point>) -> Element {
     });
     rsx! {
         {says}
+        ul { class: "spoken", aria_label: "{name}",
+            for point in points.iter().rev() {
+                li { key: "{point.at}", "{short_date(lang, point.at)}: {point.text}" }
+            }
+        }
         svg { class: "chart", view_box: "0 0 {WIDTH} {HEIGHT}", role: "img", "aria-label": "{name}: {first.text} → {last.text}",
             for tick in ticks {
                 line { key: "{tick}", class: "grid", x1: "{LEFT}", x2: "{WIDTH}", y1: "{y(tick)}", y2: "{y(tick)}" }

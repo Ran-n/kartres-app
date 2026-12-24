@@ -1,7 +1,7 @@
 ﻿; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/23 18:23:12.970143
+;+ Revised: 	2026/12/24 12:39:49.132600
 ; ------------------------------------------------------------------------------
 
 ; Kartres's installer: per user, without administrator rights, into %LOCALAPPDATA%\Programs\Kartres, so the in-app
@@ -102,8 +102,27 @@ spanish.StillRunning=Kartres está abierto. Ciérrelo y pulse Aceptar para segui
 portuguese.StillRunning=O Kartres está aberto. Feche-o e clique em OK para continuar, ou em Cancelar para parar.
 french.StillRunning=Kartres est ouvert. Fermez-le, puis cliquez sur OK pour continuer ou sur Annuler pour arrêter.
 german.StillRunning=Kartres läuft noch. Schließen Sie es und klicken Sie auf OK, um fortzufahren, oder auf Abbrechen.
+english.Newer=Kartres %1 is installed, and this is the older %2. The older one may not read everything the newer one saved. Install it anyway?
+galician.Newer=Kartres %1 está instalado e este é o %2, máis antigo. Pode que non saiba ler todo o que gardou o máis novo. Quere instalalo igualmente?
+spanish.Newer=Kartres %1 está instalado y este es el %2, más antiguo. Puede que no sepa leer todo lo que guardó el más nuevo. ¿Quiere instalarlo de todos modos?
+portuguese.Newer=O Kartres %1 está instalado e este é o %2, mais antigo. Pode não saber ler tudo o que o mais recente guardou. Quer instalá-lo mesmo assim?
+french.Newer=Kartres %1 est installé et celui-ci est le %2, plus ancien. Il ne saura peut-être pas lire tout ce que le plus récent a enregistré. L’installer quand même ?
+german.Newer=Kartres %1 ist installiert, und dies ist die ältere Version %2. Sie kann vielleicht nicht alles lesen, was die neuere gespeichert hat. Trotzdem installieren?
 
 [Code]
+// An older version over a newer one is asked about first; a silent install goes on.
+function InitializeSetup(): Boolean;
+var
+  Installed: String;
+  Theirs, Ours: Int64;
+begin
+  Result := True;
+  if not RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{003CFBA9-0DCC-4A64-A1FB-31FDDC8E40A3}_is1', 'DisplayVersion', Installed) then
+    Exit;
+  if StrToVersion(Installed, Theirs) and StrToVersion('{#NumericVersion}', Ours) and (ComparePackedVersion(Theirs, Ours) > 0) then
+    Result := SuppressibleMsgBox(FmtMessage(CustomMessage('Newer'), [Installed, '{#AppVersion}']), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDYES) = IDYES;
+end;
+
 // The running mark of a copy in this folder, as the app names it (folder_mutex_name in
 // crates/platform/desktop/src/running_mark.rs): a copy running anywhere else doesn't count.
 function RunningName(const Folder: String): String;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.279300
-+ Revised: 	2026/12/23 18:22:16.588358
++ Revised: 	2026/12/24 12:39:20.144522
 */
 
 //! Asking every source at once and deciding what, if anything, to offer.
@@ -57,6 +57,8 @@ pub struct Offer {
     pub checksum: Asset,
     /// The `.minisig` file signing the release statement.
     pub signature: Asset,
+    /// The same version on another forge, for when this one's files can't be fetched.
+    pub spare: Option<Box<Offer>>,
 }
 
 /// What a check found.

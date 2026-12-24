@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.258189
-+ Revised: 	2026/12/23 15:31:08.057095
++ Revised: 	2026/12/24 12:39:19.467251
 */
 
 //! The store in the browser: one `localStorage` key a record, so adding one never rewrites the others. The records the
@@ -102,9 +102,10 @@ impl Store {
     /// # Errors
     /// [`StoreError::Browser`] when the browser refuses.
     pub fn clear(&self) -> Result<(), StoreError> {
-        remove(ACCOUNT)?;
         let held = [keys(OUTBOX)?, keys(RECORD)?].concat();
-        held.iter().try_for_each(|key| remove(key))
+        held.iter().try_for_each(|key| remove(key))?;
+        // last: training left behind without it would go to whoever signs in next
+        remove(ACCOUNT)
     }
 
     /// The settings as they were saved, or `None` the first time.

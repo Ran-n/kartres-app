@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/24 09:53:48.427391
++ Revised: 	2026/12/24 12:39:12.087164
 */
 
 //! German.
@@ -96,11 +96,11 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "Gleiches Gewicht wie letztes Mal",
     last_time: "Letztes Mal {} kg × {} · {}",
     finding: "Wir finden dein Gewicht: leicht anfangen und Satz für Satz steigern",
-    reps_only: "{} Wiederholungen",
-    more_reps_than_last: "+{} Wiederholungen gegenüber letztem Mal",
-    fewer_reps_than_last: "−{} Wiederholungen gegenüber letztem Mal",
+    reps_only: "{} Wiederholung|{} Wiederholungen",
+    more_reps_than_last: "+{} Wiederholung gegenüber letztem Mal|+{} Wiederholungen gegenüber letztem Mal",
+    fewer_reps_than_last: "−{} Wiederholung gegenüber letztem Mal|−{} Wiederholungen gegenüber letztem Mal",
     same_reps_as_last: "So viele wie letztes Mal",
-    last_time_reps: "Letztes Mal {} Wiederholungen · {}",
+    last_time_reps: "Letztes Mal {} Wiederholung · {}|Letztes Mal {} Wiederholungen · {}",
     finding_reps: "Wir finden deine Zahl: Satz für Satz steigern",
     comeback: "{} Tage Pause: heute etwas leichter",
     about_minutes: "Etwa {} Minuten",
@@ -164,6 +164,12 @@ pub const STRINGS: Strings = Strings {
     made_by: "Gemacht von {} · herausgegeben von Breren",
     licence: "PayBack-Lizenz (PBL) v{}",
     fonts: "Schriften Grenze und Spectral, SIL Open Font License 1.1",
+    source_code: "Quellcode",
+    releases: "Veröffentlichungen",
+    changelog: "Was sich geändert hat",
+    report: "Problem melden",
+    third_party: "Lizenzen Dritter",
+    from_source: "aus dem Quellcode gebaut",
     not_saved: "Konnte auf diesem Gerät nicht gespeichert werden. Schaffe Platz und versuche es noch einmal.",
     questions: Questions {
         goal: "Wofür trainierst du?",
@@ -186,6 +192,7 @@ pub const STRINGS: Strings = Strings {
         later: "Später",
         plan: "Dein Plan",
         replan: "Neu beantworten",
+        replan_sure: "Das ersetzt deine eigene Routine. Tippe noch einmal, um fortzufahren.",
         know_weight: "Kennst du dein Gewicht dafür?",
         know_hint: "Das, was du sonst für {} Wiederholungen nimmst.",
         find_it: "Gemeinsam finden",
@@ -241,8 +248,9 @@ pub const STRINGS: Strings = Strings {
         exported: "Gespeichert: {}",
         sign_out: "Abmelden",
         sign_out_hint: "Dein Training verlässt dieses Gerät und bleibt in deinem Konto.",
-        sign_out_loses: "Es gibt keine Verbindung, und {} Einträge sind noch nicht in deinem Konto. Sie gingen verloren.",
+        sign_out_loses: "Ein Eintrag ist noch nicht in deinem Konto. Er ginge verloren.|{} Einträge sind noch nicht in deinem Konto. Sie gingen verloren.",
         sign_out_anyway: "Trotzdem abmelden",
+        retry: "Erneut versuchen",
         delete: "Konto löschen",
         delete_hint: "Alles wird sofort und endgültig vom Server und von diesem Gerät gelöscht. Ein bezahltes Abo endet ebenfalls.",
         cancel: "Abbrechen",
@@ -260,7 +268,7 @@ pub const STRINGS: Strings = Strings {
         remove: "Entfernen",
         remove_sure: "Zum Entfernen noch einmal tippen",
         one_rep: "Etwa {} kg für eine Wiederholung",
-        best_set: "{} Wiederholungen im besten Satz",
+        best_set: "{} Wiederholung im besten Satz|{} Wiederholungen im besten Satz",
         level_up: "Du hast Stufe {} erreicht",
         level_down: "Zurück auf Stufe {}",
         no_levels: "Die erste Stufe kommt, wenn sich die Hauptübung jedes Trainingstags angepasst hat.",
@@ -285,6 +293,7 @@ pub const STRINGS: Strings = Strings {
     pro: ProWords {
         title: "Pro-Modus",
         hint: "Die erste Übung jedes Tages entscheidet über den Zyklus. Die anderen folgen ihren Ergebnissen.",
+        leave_sure: "Deine Änderungen sind nicht gespeichert. Tippe noch einmal auf Zurück, um sie zu verwerfen.",
         paste: "Plan eines Trainers einfügen",
         paste_hint: "Eine Zeile je Tag, dann je Zeile eine Übung mit Sätzen und Wiederholungen, so:",
         read: "Einlesen",
@@ -328,8 +337,8 @@ pub const STRINGS: Strings = Strings {
         account_first: "Es gehört zu deinem Konto. Leg zuerst eins an.",
         finish: "Schließ es auf der geöffneten Seite ab. Dieser Bildschirm merkt es.",
         active: "Abo aktiv",
-        renews: "Es verlängert sich am {}.",
-        ends: "Es endet am {}.",
+        renews: "Es verlängert sich am {}",
+        ends: "Es endet am {}",
         manage: "Ändern oder kündigen",
         with_it: "Mit dem Abo",
         mascots: [
@@ -380,6 +389,7 @@ pub const STRINGS: Strings = Strings {
         no_download: "Kartres {} konnte nicht heruntergeladen werden: {}.",
         no_place: "Kartres {} konnte nicht installiert werden: {}",
         stopped: "Das Installationsprogramm von Kartres {} brach vorzeitig ab. Sein Protokoll: {}",
+        no_web_view: "Kartres braucht Microsoft Edge WebView2, das auf diesem Computer fehlt. Drücke OK, um es bei Microsoft zu holen (wähle den Evergreen Bootstrapper), und öffne Kartres dann erneut.",
         page: "Seite der Version",
         reasons: [
             "es dauerte zu lange",

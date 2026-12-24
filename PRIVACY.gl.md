@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:33.378822
-+ Revised: 	2026/12/23 18:23:32.601654
++ Revised: 	2026/12/24 12:39:10.819807
 -->
 
 # Que garda Kartres de ti
 
-En vigor dende o 23 de decembro de 2026, para a aplicación Kartres en Android, Windows e a web, e o seu servidor de
+En vigor dende o 24 de decembro de 2026, para a aplicación Kartres en Android, Windows e a web, e o seu servidor de
 contas. Tamén en [inglés](PRIVACY.md).
 
 Kartres non ten anuncios, nin estatísticas de uso, nin rastrexo, e non lle vende nin lle dá os teus datos a ninguén.
@@ -24,21 +24,27 @@ Kartres non ten anuncios, nin estatísticas de uso, nin rastrexo, e non lle vend
   garda ela.
 
 Non se piden nin correo, nin nome, nin idade, nin lugar. Para que ninguén adiviñe contrasinais, o servidor conta os
-intentos errados por enderezo de rede durante un día como moito, e só na memoria.
+intentos errados por nome de usuario e por enderezo de rede durante 15 minutos, e as contas novas por enderezo de rede
+durante un día, só na memoria. O seu rexistro de fallos chámalles ás contas por un número, nunca polo nome de usuario, e
+non leva nada do que escribiches.
 
-O servidor lévao o desenvolvedor, na Unión Europea. O tráfico pasa por Cloudflare, cifrado.
+O servidor lévao o desenvolvedor, na Unión Europea. O tráfico pasa por Cloudflare, que o leva cifrado dende o teu
+aparello e cifrado ata o servidor, pero ábreo no camiño para pasalo: ve o teu enderezo de rede e podería ver o resto.
 
 ## No teu aparello
 
 O mesmo adestramento e axustes, para que a aplicación funcione sen conexión, e a chave que mantén a sesión aberta. Ao
-pechar a sesión bórranse o adestramento e a chave.
+pechar a sesión bórranse o adestramento e a chave. Os axustes, como a lingua e o tema, quedan no aparello ata que quites
+a aplicación ou borres os seus datos.
+
+A aplicación web vén de GitHub Pages, así que GitHub ve o enderezo de rede de quen a abre.
 
 ## Que podes facer
 
 En Axustes › Conta:
 
 - **Descargar os meus datos** dáche todo o que ten o servidor, nun ficheiro.
-- **Borrar a conta** bórrao todo do servidor e do aparello no momento, e remata a subscrición de pago. As copias de
+- **Borrar a conta** borra no momento todo o do servidor, e o adestramento do aparello, e remata a subscrición de pago. As copias de
   seguridade de cada noite, que só pode ler o propio servizo, consérvano 14 días máis como moito.
 
 Sen conta, nada do que escribes sae do teu aparello.
@@ -46,7 +52,7 @@ Sen conta, nada do que escribes sae do teu aparello.
 ## Actualizacións
 
 Unha vez ao día, as aplicacións de Windows e Android pregúntanlles a GitHub e a GitLab cal é a última versión, e só
-baixan unha nova cando ti o dis. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non se manda nada. Podes
+baixan unha nova cando ti o dis. Se unha comprobación falla, volven preguntar cada hora. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non se manda nada. Podes
 apagar a comprobación diaria en Axustes › Actualizacións. Unha copia que compilases ti non pregunta nunca, e a aplicación
 web tampouco.
 

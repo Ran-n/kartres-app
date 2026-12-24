@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:33:51.188007
-+ Revised: 	2026/12/23 16:42:56.922812
++ Revised: 	2026/12/24 12:39:41.637975
 */
 
 //! The subscription: what it gives and costs, or until when it runs. It is paid and cancelled on Stripe's own pages,
@@ -24,6 +24,7 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
     let shop = words.shop;
     let mut open = use_signal(|| false);
     let mut wrong = use_signal(|| "");
+    let mut busy = use_signal(|| false);
     let turn = use_memo(move || open().then(|| app.now() / LOOK_EVERY_S));
     use_effect(move || {
         if turn().is_some() {
@@ -42,8 +43,19 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
         Err(err) if err.is("already_subscribed") => app.send(),
         Err(_) => wrong.set(words.accounts.failed),
     };
-    let pay = move |()| async move { opened(app.asking(async |s| s.checkout(app.lang().code()).await).await) };
-    let manage = move |_| async move { opened(app.asking(async |s| s.portal().await).await) };
+    let pay = move |()| async move {
+        // one payment page, however often the button is touched
+        if !busy.replace(true) {
+            opened(app.asking(async |s| s.checkout(app.lang().code()).await).await);
+            busy.set(false);
+        }
+    };
+    let manage = move |_| async move {
+        if !busy.replace(true) {
+            opened(app.asking(async |s| s.portal().await).await);
+            busy.set(false);
+        }
+    };
     let subscribed = app.subscribed();
     let account = app.account();
     let held = account
@@ -73,9 +85,9 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
                 p { class: "mute centre", role: "status", {shop.finish} }
             }
             if !subscribed {
-                Pay { signed_in: account.read().is_some(), on_pay: pay, on_account }
+                Pay { token: account.read().as_ref().map(|held| held.token.is_some()), busy: busy(), on_pay: pay, on_account }
             } else if held.source.as_deref() == Some("stripe") {
-                button { r#type: "button", class: "act alt", onclick: manage, {shop.manage} }
+                button { r#type: "button", class: "act alt", disabled: busy(), onclick: manage, {shop.manage} }
             }
             div { class: "centre",
                 button { r#type: "button", class: "quiet", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
@@ -84,25 +96,33 @@ pub fn Subscription(on_back: EventHandler, on_account: EventHandler) -> Element 
     }
 }
 
-/// The price and the button, or why there is none.
+/// The price and the button, or why there is none. `token` is whether the account is still signed in; `None` without one.
 #[component]
-fn Pay(signed_in: bool, on_pay: EventHandler, on_account: EventHandler) -> Element {
+fn Pay(token: Option<bool>, busy: bool, on_pay: EventHandler, on_account: EventHandler) -> Element {
     let app = App::get();
     let words = app.strings();
-    let offer = use_resource(|| async { Remote::default().offer().await });
-    if !signed_in {
+    let mut offer = use_resource(|| async { Remote::default().offer().await });
+    let first = match token {
+        None => Some((words.shop.account_first, words.accounts.create)),
+        Some(false) => Some((words.accounts.expired, words.accounts.sign_in)),
+        Some(true) => None,
+    };
+    if let Some((why, action)) = first {
         return rsx! {
-            p { class: "centre", {words.shop.account_first} }
-            button { r#type: "button", class: "act", onclick: move |_| on_account.call(()), {words.accounts.create} }
+            p { class: "centre", {why} }
+            button { r#type: "button", class: "act", onclick: move |_| on_account.call(()), {action} }
         };
     }
     match &*offer.read() {
         None => rsx! { p { class: "mute centre", {words.accounts.fetching} } },
-        Some(Err(_)) => rsx! { p { class: "mute centre", {words.accounts.unreachable} } },
+        Some(Err(_)) => rsx! {
+            p { class: "mute centre", {words.accounts.unreachable} }
+            button { r#type: "button", class: "act alt", onclick: move |_| offer.restart(), {words.accounts.retry} }
+        },
         Some(Ok(offer)) if !offer.available => rsx! { p { class: "mute centre", {words.shop.closed} } },
         Some(Ok(offer)) => rsx! {
             p { class: "centre", {fill(words.shop.price, &[&price(app.lang(), offer)])} }
-            button { r#type: "button", class: "act", onclick: move |_| on_pay.call(()), {words.shop.subscribe} }
+            button { r#type: "button", class: "act", disabled: busy, onclick: move |_| on_pay.call(()), {words.shop.subscribe} }
         },
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.189001
-+ Revised: 	2026/12/23 18:22:19.119457
++ Revised: 	2026/12/24 12:39:21.403657
 */
 
 use proptest::prelude::*;
@@ -175,6 +175,8 @@ fn the_newest_wins_and_a_tie_goes_to_the_first() {
     );
     let Status::Available(offer) = tie else { panic!() };
     assert!(offer.binary.url.starts_with("https://gh/"));
+    let spare = offer.spare.expect("the other forge's files");
+    assert!(spare.binary.url.starts_with("https://gl/"));
 }
 
 #[test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:59:44.357701
-+ Revised: 	2026/12/23 14:59:44.357701
++ Revised: 	2026/12/24 12:39:18.615820
 */
 
 //! Levels won and lost, rough days and a cycle of the person's own length.
@@ -47,6 +47,99 @@ fn a_level_is_lost_when_the_lifts_that_earned_it_fall_back() {
     }
     let cycle = log.training().cycle;
     assert_eq!((cycle.level, cycle.step), (1, length - 1), "{:?}", moves(&log));
+}
+
+#[test]
+fn coming_back_lighter_is_no_decline() {
+    let (mut log, from) = adapted();
+    let level = log.training().cycle.level;
+    let back = from + 60 * DAY_S;
+    for i in 0..20 {
+        train(&mut log, back + i * DAY_S, Feel::Solid);
+    }
+    let since: Vec<Move> = moves(&log).split_off(moves(&log).len() - 20);
+    assert!(
+        !since.contains(&Move::Slipped) && !since.contains(&Move::Regressed),
+        "{since:?}"
+    );
+    assert!(log.training().cycle.level >= level);
+}
+
+#[test]
+fn coming_back_and_failing_the_lighter_load_still_counts() {
+    let (mut log, from) = adapted();
+    let back = from + 60 * DAY_S;
+    for i in 0..9 {
+        train_with(&mut log, back + i * DAY_S, Condition::Usual, |next| SetRecord {
+            reps: 1,
+            ..done(next, Feel::Limit)
+        });
+    }
+    let since: Vec<Move> = moves(&log).split_off(moves(&log).len() - 9);
+    assert!(
+        since.iter().any(|m| matches!(m, Move::Slipped | Move::Regressed)),
+        "{since:?}"
+    );
+}
+
+#[test]
+fn a_load_nobody_can_lift_once_comes_down() {
+    let mut log = Journal::default();
+    for i in 0..6 {
+        train(&mut log, i * DAY_S, Feel::Hard);
+    }
+    let load = |log: &Journal| {
+        log.training()
+            .exercise(Exercise::BenchPress)
+            .expect("trained")
+            .target
+            .load_g
+    };
+    let before = load(&log);
+    for i in 6..15 {
+        train_with(&mut log, i * DAY_S, Condition::Usual, |next| SetRecord {
+            reps: 0,
+            ..done(next, Feel::Limit)
+        });
+    }
+    assert!(load(&log) < before);
+}
+
+#[test]
+fn an_exercise_in_two_ranges_keeps_a_load_for_each() {
+    let answers = plans::profile(3, Equipment::Gym, &[]);
+    let mut plan = Plan::make(&answers);
+    let first = plan.days[0].lifts[0];
+    plan.days.truncate(2);
+    for (day, reps) in plan.days.iter_mut().zip([(5, 5), (12, 12)]) {
+        let scheme = kartres_training::Scheme { reps, ..first.scheme };
+        day.lifts = vec![kartres_workout::Lift { scheme, ..first }];
+    }
+    let known = Event::Known {
+        exercise: first.exercise,
+        load_g: 100_000,
+    };
+    let mut log = Journal::new([
+        record("p", 0, Event::Planned { profile: answers, plan }),
+        record("q", 1, known),
+    ]);
+    let mut asked = Vec::new();
+    for i in 1..5 {
+        asked.push(
+            log.training()
+                .opening(i * DAY_S)
+                .map(|next| (next.reps, next.load_g))
+                .expect("a set"),
+        );
+        train(&mut log, i * DAY_S, Feel::Solid);
+    }
+    assert_eq!(asked.iter().map(|a| a.0).collect::<Vec<_>>(), [5, 12, 5, 12]);
+    assert_eq!(asked[0].1, 100_000);
+    assert!(asked[1].1 < 90_000, "{asked:?}");
+    assert!(
+        asked[2].1 > asked[0].1 && asked[3].1 > asked[1].1,
+        "both climb: {asked:?}"
+    );
 }
 
 #[test]

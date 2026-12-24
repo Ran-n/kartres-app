@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.240283
-+ Revised: 	2026/12/24 09:53:48.559436
++ Revised: 	2026/12/24 12:39:12.360238
 */
 
 //! English.
@@ -96,11 +96,11 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "Same weight as last time",
     last_time: "Last time {} kg × {} · {}",
     finding: "Let’s find your weight: start light and climb set by set",
-    reps_only: "{} reps",
-    more_reps_than_last: "+{} reps on last time",
-    fewer_reps_than_last: "−{} reps on last time",
+    reps_only: "{} rep|{} reps",
+    more_reps_than_last: "+{} rep on last time|+{} reps on last time",
+    fewer_reps_than_last: "−{} rep on last time|−{} reps on last time",
     same_reps_as_last: "As many as last time",
-    last_time_reps: "Last time {} reps · {}",
+    last_time_reps: "Last time {} rep · {}|Last time {} reps · {}",
     finding_reps: "Let’s find your number: climb set by set",
     comeback: "{} days away: today is lighter",
     about_minutes: "About {} minutes",
@@ -164,6 +164,12 @@ pub const STRINGS: Strings = Strings {
     made_by: "Made by {} · published by Breren",
     licence: "PayBack License (PBL) v{}",
     fonts: "Grenze and Spectral typefaces, SIL Open Font License 1.1",
+    source_code: "Source code",
+    releases: "Releases",
+    changelog: "What changed",
+    report: "Report a problem",
+    third_party: "Third-party licences",
+    from_source: "built from source",
     not_saved: "Couldn’t save on this device. Free some space and try again.",
     questions: Questions {
         goal: "What do you train for?",
@@ -186,6 +192,7 @@ pub const STRINGS: Strings = Strings {
         later: "Later",
         plan: "Your plan",
         replan: "Answer again",
+        replan_sure: "This replaces your own routine. Tap again to go on.",
         know_weight: "Do you know your weight for this?",
         know_hint: "The one you usually do {} reps with.",
         find_it: "Find it with me",
@@ -241,8 +248,9 @@ pub const STRINGS: Strings = Strings {
         exported: "Saved: {}",
         sign_out: "Sign out",
         sign_out_hint: "Your training leaves this device and stays in your account.",
-        sign_out_loses: "There’s no connection, and {} things you logged aren’t in your account yet. They would be lost.",
+        sign_out_loses: "One thing you logged isn’t in your account yet. It would be lost.|{} things you logged aren’t in your account yet. They would be lost.",
         sign_out_anyway: "Sign out anyway",
+        retry: "Try again",
         delete: "Delete account",
         delete_hint: "Everything is deleted from the server and from this device, at once and for good. A paid subscription ends too.",
         cancel: "Cancel",
@@ -260,7 +268,7 @@ pub const STRINGS: Strings = Strings {
         remove: "Remove",
         remove_sure: "Tap again to remove it",
         one_rep: "About {} kg for one rep",
-        best_set: "{} reps in your best set",
+        best_set: "{} rep in your best set|{} reps in your best set",
         level_up: "You reached level {}",
         level_down: "Back to level {}",
         no_levels: "Your first level comes when the main lift of every training day has adapted.",
@@ -285,6 +293,7 @@ pub const STRINGS: Strings = Strings {
     pro: ProWords {
         title: "Pro mode",
         hint: "The first exercise of each day decides the cycle. The rest follow their own results.",
+        leave_sure: "Your changes aren’t saved. Tap Back again to leave them.",
         paste: "Paste a coach’s plan",
         paste_hint: "A line for each day, then an exercise a line with its sets and reps, like this:",
         read: "Read it",
@@ -380,6 +389,7 @@ pub const STRINGS: Strings = Strings {
         no_download: "Kartres {} couldn’t be downloaded: {}.",
         no_place: "Kartres {} couldn’t be installed: {}",
         stopped: "The installer of Kartres {} stopped before it finished. Its log: {}",
+        no_web_view: "Kartres needs Microsoft Edge WebView2, and this computer doesn’t have it. Press OK to get it from Microsoft (choose the Evergreen Bootstrapper), then open Kartres again.",
         page: "Release page",
         reasons: [
             "it took too long",

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.049177
-+ Revised: 	2026/12/23 15:31:10.702497
++ Revised: 	2026/12/24 12:39:31.287836
 */
 
 //! The questions, one a screen. A tap answers and moves on; only the parts that hurt take several taps.
@@ -16,7 +16,7 @@ use kartres_workout::{Area, Equipment, Experience, Goal, Profile};
 const STEPS: u32 = 6;
 
 /// Asks everything and answers with the profile. `on_back`, when there is somewhere to go back to, leaves without
-/// changing anything.
+/// changing anything; the mascot was chosen by then, so it isn't asked for again.
 #[component]
 pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>) -> Element {
     let app = App::get();
@@ -25,6 +25,14 @@ pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>)
     let mut change = move |set: &dyn Fn(&mut Profile)| {
         set(answers.write().get_or_insert_with(untouched));
         step += 1;
+    };
+    let steps = if on_back.is_some() { STEPS - 1 } else { STEPS };
+    let hurts = move |sore: Vec<Area>| {
+        change(&|p| p.sore.clone_from(&sore));
+        if on_back.is_some() {
+            kartres_ui_mascot::wake();
+            on_done.call(answers.peek().clone().unwrap_or_else(untouched));
+        }
     };
     // an answer shows as chosen only once it was given: here, or in the plan being made again
     let given = answers();
@@ -48,7 +56,7 @@ pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>)
                     Language {}
                 }
             }
-            Notches { done: step(), length: STEPS }
+            Notches { done: step(), length: steps }
             match step() {
                 0 => rsx! {
                     Choices { title: words.goal, options: texts(&words.goals), chosen: given.map(|p| p.goal as usize), on_choose: move |i: usize| change(&|p| p.goal = Goal::ALL[i]) }
@@ -64,7 +72,7 @@ pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>)
                     Choices { title: words.equipment, options: texts(&words.equipments), chosen: given.map(|p| p.equipment as usize), on_choose: move |i: usize| change(&|p| p.equipment = Equipment::ALL[i]) }
                 },
                 4 => rsx! {
-                    Sore { before: answers().map(|p| p.sore).unwrap_or_default(), on_answer: move |sore: Vec<Area>| change(&|p| p.sore.clone_from(&sore)) }
+                    Sore { before: answers().map(|p| p.sore).unwrap_or_default(), on_answer: hurts }
                 },
                 _ => rsx! {
                     Companion { on_choose: move |()| on_done.call(answers().unwrap_or_else(untouched)) }

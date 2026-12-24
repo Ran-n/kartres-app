@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:26.498044
-+ Revised: 	2026/12/23 22:26:54.225242
++ Revised: 	2026/12/24 12:39:26.113323
 */
 
 //! The first screen: an account is made, entered or recovered. Without a connection the app can be used at once.
@@ -10,7 +10,7 @@ use crate::field::{Field, Secret};
 use crate::refusal::refusal;
 use dioxus::prelude::*;
 use kartres_i18n::Lang;
-use kartres_ui_shared::{App, Door, Language, Rule, use_typed};
+use kartres_ui_shared::{App, Door, Language, Rule, Typed, use_typed};
 
 /// Where the privacy pages are: one in Galician, and the English one for every other language.
 const PRIVACY: [&str; 2] = [
@@ -35,6 +35,8 @@ pub fn Welcome(on_in: EventHandler, start: Option<EventHandler>, on_back: Option
     let words = app.strings();
     let held = app.account().read().as_ref().map(|held| held.username.clone());
     let mut way = use_signal(|| held.is_some().then_some(Way::Known));
+    // kept from one way in to the next
+    let username = use_typed(|| held.clone().unwrap_or_default());
     let back = move |_| match way() {
         Some(Way::Recovery) => way.set(Some(Way::Known)),
         Some(_) if app.account().peek().is_none() => way.set(None),
@@ -46,7 +48,7 @@ pub fn Welcome(on_in: EventHandler, start: Option<EventHandler>, on_back: Option
     };
     if let Some(shown) = way() {
         return rsx! {
-            Entry { key: "{shown:?}", way: shown, held, on_in, on_way: move |next| way.set(Some(next)), on_back: back }
+            Entry { key: "{shown:?}", way: shown, username, fixed: held.is_some(), on_in, on_way: move |next| way.set(Some(next)), on_back: back }
         };
     }
     rsx! {
@@ -81,15 +83,14 @@ pub fn Welcome(on_in: EventHandler, start: Option<EventHandler>, on_back: Option
 #[component]
 fn Entry(
     way: Way,
-    held: Option<String>,
+    username: Typed,
+    fixed: bool,
     on_in: EventHandler,
     on_way: EventHandler<Way>,
     on_back: EventHandler<MouseEvent>,
 ) -> Element {
     let app = App::get();
     let words = app.strings().accounts;
-    let fixed = held.is_some();
-    let username = use_typed(|| held.unwrap_or_default());
     let password = use_typed(String::new);
     let code = use_typed(String::new);
     let mut busy = use_signal(|| false);

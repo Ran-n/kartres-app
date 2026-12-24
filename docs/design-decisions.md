@@ -1,10 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/23 23:07:00.638192
++ Revised: 	2026/12/24 12:39:47.242635
 -->
 
 # Design decisions
+
+[README](../README.md) · [User guide](user-guide.md) · [Development guide](development.md) · **Design decisions**
 
 ## Stack and source tree
 
@@ -15,16 +17,22 @@ target, which lets the mascots' SVG, CSS and Web Audio run as they were designed
 - `crates/model/` holds the rules: `training` (the engine), `workout` (the log and its state), `i18n` (the texts).
   No Dioxus, no clock, no storage.
 - `crates/ui/` holds the screens. They read the state from `App` and change it only through it.
-- `crates/platform/` holds what differs per target: the clock, the data folder, the store, the account server's client,
-  the Android bridge.
+- `crates/platform/` holds what differs per target: the clock, the data folder, the store, the network and the account
+  server's client, the updater, the window and the Android bridge.
+- `crates/tools/sign` makes and signs the releases' keys and files. It is never part of the app.
+- `vendor/` holds two patched Dioxus crates; each one's `PATCHED.md` says why.
 
 `app` may use everything; `ui` uses `model` and `platform`; `model` uses only `model`. `platform/storage` and `platform/remote`
 also use `model/workout`, because they keep and send that crate's records.
 
+Two things are longer than the house rules like. `mascot.js` is one file because it is one drawing: the mascots share its
+helpers, and it is fetched whole into the frame. A component's `rsx!` may pass 40 lines, because splitting a screen's
+markup in the middle hides its shape.
+
 ## The engine is integer arithmetic
 
-The server will rerun the same log with the same crate, so a browser, a phone and the server must agree to the last
-digit. Loads are grams, reserves are tenths of a rep, changes are basis points. There is no floating point.
+Every device works the state out from the log by itself, so a browser, a phone and a computer must agree to the last
+digit. The server only keeps the records and never reads them. Loads are grams, reserves are tenths of a rep, changes are basis points. There is no floating point.
 
 ## An append-only log
 
@@ -43,7 +51,8 @@ devices training at once don't mix. A record of a kind this version doesn't know
 A record made on the device goes to `outbox.jsonl` (`kartres-outbox-` keys in a browser) in one write, and moves to the
 journal once the server has it. Stopping at any point leaves a record in both places at worst, which counts once. A
 round of syncing sends the outbox, then asks for what came after the last cursor. It runs when a session begins or ends
-and every five minutes, never between sets.
+and five minutes after the last round, never in the middle of a session. A record that couldn't be written to the device
+is kept in memory and tried again every second, and the app says so.
 
 A device holds one account's training. When the server ends its session, only the same account can sign in again;
 signing out clears the device, after asking when something hasn't reached the account.
@@ -55,6 +64,14 @@ first: Rust gives it no file locks, and it never runs an app twice.
 
 An exercise is measured against the last figure it was credited for, not the session before. Gains of 1–2% a session
 would otherwise stay inside the 5% noise for ever.
+
+A target belongs to its rep range. When a plan changes an exercise's range, the load for the new range is worked out from
+the strength shown in the old one, and the old range's target is kept for the day it comes back.
+
+After a break long enough to lighten the load, the first session back sets the mark again. Measured against the old one,
+everyone who came back would seem to have declined.
+
+A session ended on one device while another was still training it goes on: an end that has sets after it doesn't count.
 
 ## The mascot runs in a frame
 
@@ -158,6 +175,19 @@ the figure changes nothing.
 - **Only a release updates itself.** A build is told which file it is (`KARTRES_RELEASE_TARGET`); one without that is
   somebody's own build, and replacing it would undo their work.
 - **An older app that meets records of a newer one** checks at once: only an update can show what the other device wrote.
+
+## No proxy setting
+
+The app talks to its own server, and to GitHub and GitLab to look for its own updates. It fetches nothing of anybody
+else's, so there is nothing to hide the reader's address from that a visit to the release page wouldn't show. It connects
+directly and ignores the system's proxy variables: a forgotten one would otherwise stop updates and syncing without a
+word.
+
+## One tap, one answer
+
+A tap can change the screen under the finger, and a second one in the same place would answer a question nobody has
+read. The shell drops a second tap within 300 ms and 24 pixels when it falls on something else (`use_page` in
+`crates/ui/workspace`). Quick taps on one button, such as a stepper, all count.
 
 ## The web release
 

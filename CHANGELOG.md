@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 09:53:58.928886
++ Revised: 	2026/12/24 12:39:10.297244
 -->
 
 # Changelog
@@ -15,11 +15,22 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 
 - The DNA mascot, with the subscription: a strand that turns in space about its own axis. Each session joins its next pairs, a full cycle makes it spin, and each level leaves it better wound and with another end capped. It has its own sounds and reactions.
+- About links to the source code, the releases, what changed and where to report a problem, says which build it is, and saves the licences of everything inside the app.
+- A user guide, and a README with pictures, questions and first steps.
+- Screen readers are told each new screen's heading, and the strength and weight charts can be read as lists.
+- A Windows computer without Microsoft Edge WebView2 is told so and sent to Microsoft's page: the app closed without a word.
+- The installer asks before it puts an older version over a newer one.
 - The checks fail on a dependency with a known vulnerability (`cargo audit`).
 
 ### Changed
 
 - The license is now PBL v2.1; earlier releases stay under v2.0.
+- The first session after a long break sets a new starting point: it always looked like a step back.
+- When a plan changes an exercise's rep range, its weight follows from the strength shown, and the old range's weight comes back with it.
+- "Your plan" asks before it replaces a routine of the person's own, and no longer asks for the mascot again.
+- Pro mode warns before unsaved changes are left, and removes a day only after a second tap.
+- A second tap within a third of a second in the same place no longer answers the screen that has just appeared.
+- The privacy page says what the server counts and logs, what Cloudflare and GitHub can see, and that settings stay on the device.
 - The subscription's mascots stand in threes in Settings, larger and sharper.
 - The checks run on the PC before each push, and on GitHub only for pull requests and by hand.
 - The window and the web view run on newer versions of their crates, through a patched copy of Dioxus's desktop part (`vendor/dioxus-desktop`): the app no longer depends on the six crates RustSec lists as unmaintained or unsound, and has 79 fewer in all.
@@ -30,6 +41,25 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- A session ended on one device stopped counting the sets another device added to it.
+- A session in which no rep was managed did not lighten the next one.
+- The sessions of a day the new plan no longer has were lost from the count.
+- A pasted coach's plan with some rare characters closed the app.
+- What could not be written to a full device was lost: it is kept in memory, tried again every second, and signing out waits for it.
+- Another tab that signed in to another account went on writing to the first.
+- Syncing could start in the middle of a session.
+- Deleting or leaving an account that failed half way could forget the account and keep its training: the account now goes last.
+- Losing a level played no animation of its own.
+- Reduced motion left out the word "Adapted".
+- The mascot's sound engine ran on after its sounds had ended, and used battery.
+- An expired session, a slow answer or a refusal in the subscription and account screens left them without a word or a way to try again.
+- The same body weight touched twice was logged twice.
+- An update chosen just before the app closed was forgotten, and a version without a build for this system was not looked for again until the next day.
+- After a failed check the app waited a day: it asks again every hour.
+- An installer that failed to start left the app closed and said nothing: the app opens again and names the log.
+- A download that failed on one forge was not tried on the other.
+- An Android update refused or given up in the system's dialog stayed at "installing".
+- Texts with a number used the plural for one, and several translations were corrected in Galician, Portuguese, French and Esperanto.
 - A setting this version did not know, such as a newer mascot chosen on another device, threw away every other setting: now only that one takes its default.
 - Publishing stopped before it was done when GitLab refused to tell the size of each file: it is asked for all of them at once.
 

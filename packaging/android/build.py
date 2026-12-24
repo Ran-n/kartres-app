@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:20.156370
-Revised: 2026/12/23 18:22:50.071638
+Revised: 2026/12/24 12:39:48.526451
 
 Build the Android packages of a release into dist/: one for each kind of processor and one that holds them all.
 
@@ -85,7 +85,7 @@ def gradle(*arguments: str, env: dict[str, str], check: bool = True) -> None:
         subprocess.run([str(wrapper), *arguments, "--quiet"], cwd=PROJECT, check=check, env=env)
 
 
-def package(kind: str, abis: list[str], env: dict[str, str], with_key: Key) -> Path:
+def package(kind: str, abis: list[str], *, env: dict[str, str], with_key: Key) -> Path:
     """The signed package of `kind`, holding `abis`."""
     shutil.rmtree(MAIN / "jniLibs", ignore_errors=True)
     for abi in abis:
@@ -123,7 +123,7 @@ def main() -> None:
         raise_sdk(PROJECT)
         kinds = {abi: [abi] for abi in abis} | ({} if asked else {"universal": abis})
         for kind, held in kinds.items():
-            write_checksum(package(kind, held, env, with_key))
+            write_checksum(package(kind, held, env=env, with_key=with_key))
     finally:
         gradle("--stop", env=env, check=False)
         shutil.rmtree(STAGE, ignore_errors=True)

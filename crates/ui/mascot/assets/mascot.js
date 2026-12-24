@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:42.690216
-+ Revised: 	2026/12/24 09:53:49.427727
++ Revised: 	2026/12/24 12:39:29.379875
 */
 
 
@@ -397,7 +397,11 @@ const SFX = (() => {
     for (const k of Object.keys(PAN)){ const g = ctx.createGain(), p = ctx.createStereoPanner(), s = ctx.createGain(), sh = ctx.createBiquadFilter(); g.gain.value = LOUD[k]; p.pan.value = PAN[k]; s.gain.value = WET[k]; sh.type = 'highshelf'; sh.frequency.value = SHELF[k].f; sh.gain.value = SHELF[k].db; g.connect(sh); sh.connect(p); p.connect(out); p.connect(s); s.connect(verb); chans[k] = g; }
     return true;
   }
+  /* an open audio output keeps a phone's sound hardware awake: it rests once nothing has sounded for longer than the longest
+     sound, and the next one wakes it */
+  let rest = 0; const REST_MS = 30000;
   const ready = () => { if (!on || document.hidden) return false; if (!ctx && !open()) return false;
+    clearTimeout(rest); rest = setTimeout(() => ctx.suspend(), REST_MS);
     if (ctx.state === 'suspended') ctx.resume().catch(e => console.warn('the browser kept sound blocked', e)); return true; };
   const T = at => ctx.currentTime + Math.max(0, at)/1000;
   /* building blocks; at is ms from now, times inside the options are seconds */
@@ -1459,7 +1463,7 @@ function oghamSVG(lv, fresh){
   for (let i = 0; i < lv; i++){ if (i && i % G === 0) x += gap; const last = fresh && i === lv - 1;
     strokes += `<line${last ? ' class="new"' : ''} x1="${(x - 4).toFixed(1)}" y1="${mid + 9}" x2="${(x + 4).toFixed(1)}" y2="${mid - 9}" pathLength="1"/>`; x += step; }
   const w = x + 6;
-  return `<svg class="ogham" viewBox="0 0 ${w.toFixed(1)} ${h}" width="${w.toFixed(1)}" height="${h}" role="img" aria-label="Level ${lv}"><path class="stem" d="M1 ${mid - 6} L6 ${mid} L1 ${mid + 6} M6 ${mid} H${(w - 1).toFixed(1)}"/>${strokes}</svg>`;
+  return `<svg class="ogham" viewBox="0 0 ${w.toFixed(1)} ${h}" width="${w.toFixed(1)}" height="${h}" role="img" aria-label="${CFG.words.level} ${lv}"><path class="stem" d="M1 ${mid - 6} L6 ${mid} L1 ${mid + 6} M6 ${mid} H${(w - 1).toFixed(1)}"/>${strokes}</svg>`;
 }
 function plateHTML(lv, fresh){
   if (LVMODE === 'ogham') return oghamSVG(lv, fresh);
@@ -1467,7 +1471,7 @@ function plateHTML(lv, fresh){
   if (LVMODE === 'tally'){
     /* one carved mark per level, struck through in fives: level VI is a struck five and one mark */
     let h = ''; for (let g = 0; g < lv; g += 5){ const n = Math.min(5, lv - g), last = fresh && g + n === lv; h += `<span class="grp${n === 5 ? ' five' : ''}${last && n === 5 ? ' new' : ''}">${Array.from({length: Math.min(n, 4)}, (_, j) => `<i${last && n < 5 && j === n - 1 ? ' class="new"' : ''}></i>`).join('')}</span>`; }
-    return `<div class="tally" title="Level ${lv}">${h}</div>`; }
+    return `<div class="tally" role="img" aria-label="${CFG.words.level} ${lv}">${h}</div>`; }
   return '';
 }
 function bump(c, ...cls){ const s = $(c.r,'stage'); s.classList.remove('up','down','shed','hit','adapt','reforge','reveal','burst','strain','lvl','held'); void s.offsetWidth; s.classList.add(...cls); }
@@ -1745,9 +1749,10 @@ const place = m => { stopCycle(c); N = Math.max(1, m.length); c.t = (m.level - 1
 const SET_SOUND = { full: () => SFX.hit(c), beyond: () => { SFX.hit(c); setTimeout(() => SFX.poke(c, POKE[c.o.voice][0].s, 4), 170); }, soft: () => SFX.poke(c, POKE[c.o.voice][0].s, 0) };
 let starting = 0, saying = [];
 /* the result's word lands on the figure at the move's own impact and stays; the note under it fades in once all is still.
-   An adaptation has its own stamp ("Adapted") and a step back has no word, so only their note is said */
-const LANDS = { charged: HIT + 60, held: HELD_AT };
-const ENDS = { charged: TURN + 300, held: HELD + 300, slipped: SLIP + 500, adapted: HIT + ADAPT_MS + DRAIN_MS + REVEAL_MS + 1700 };
+   An adaptation has its own stamp ("Adapted"), which only shows while it moves, so with reduced motion its word is said
+   like the others; a lost level has its own word too, and a step back has none: only their note is said */
+const LANDS = { charged: HIT + 60, held: HELD_AT, ...(RM && { adapted: HIT + 60 }) };
+const ENDS = { charged: TURN + 300, held: HELD + 300, slipped: SLIP + 500, regressed: SLIP + 2300, adapted: HIT + ADAPT_MS + DRAIN_MS + REVEAL_MS + 1700 };
 const stageOf = () => $(c.r, 'stage');
 function hush(){ saying.forEach(clearTimeout); saying = []; c.r.querySelectorAll('.said, .note').forEach(e => e.remove()); }
 function add(host, cls, text){ const e = document.createElement('span'); e.className = cls; e.textContent = text; host.appendChild(e); }
@@ -1758,7 +1763,7 @@ function say(m){
 const DO = {
   place: m => { clearTimeout(starting); place(m); },
   /* a session's end: shown where it stood, then the move */
-  move: m => { clearTimeout(starting); hush(); place(m); starting = setTimeout(() => { ({ charged: turn, adapted: turn, held, slipped: slip })[m.move](c); say(m); }, m.wait ?? 700); },
+  move: m => { clearTimeout(starting); hush(); place(m); starting = setTimeout(() => { ({ charged: turn, adapted: turn, held, slipped: slip, regressed: slip })[m.move](c); say(m); }, m.wait ?? 700); },
   /* chosen for the first time: it comes out of the dark, stirs twice, and the note fades in */
   awake: m => {
     hush(); reset(c); place(CFG);

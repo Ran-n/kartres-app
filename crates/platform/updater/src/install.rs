@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.614743
-+ Revised: 	2026/12/23 18:22:26.069563
++ Revised: 	2026/12/24 12:39:22.916627
 */
 
 //! Putting a verified download in place of the running program, restarting it, and clearing
@@ -59,6 +59,22 @@ pub const LEFTOVER_AGE: Duration = Duration::from_mins(40);
 
 /// Puts a verified download in place of the running program.
 pub trait Replacer: Send + Sync {
+    /// Whether an update could be put in place, asked before anything is downloaded.
+    ///
+    /// # Errors
+    /// [`InstallError::Replace`] when the system wants something from the person first.
+    fn ready(&self) -> Result<(), InstallError> {
+        Ok(())
+    }
+
+    /// Waits for what came of an update the system was handed. The other ways are done once they return.
+    ///
+    /// # Errors
+    /// [`InstallError::Cancelled`] when the person declined, or [`InstallError::Replace`] when the system refused it.
+    fn outcome(&self) -> Result<(), InstallError> {
+        Ok(())
+    }
+
     /// Puts the verified file in place of the program.
     ///
     /// # Errors

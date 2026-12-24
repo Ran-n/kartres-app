@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 17:33:56.894501
-#+ Revised: 	2026/12/23 18:56:09.815643
+#+ Revised: 	2026/12/24 12:39:49.490714
 # ------------------------------------------------------------------------------
 
 # The Python scripts under packaging/ and tests/: `uvx ruff check` and `uvx ruff format`.
@@ -9,13 +9,27 @@ target-version = "py314"
 line-length = 120
 
 [lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF100"]
+preview = true
+explicit-preview-rules = true
+select = ["E", "F", "I", "B", "UP", "SIM", "C901", "PGH004", "PLR0911", "PLR0912", "PLR0913", "PLR0914", "PLR0915", "PLR0916", "PLR0917", "PLR1702", "RUF100"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-args = 4
+max-positional-args = 3
+max-statements = 25
+max-branches = 10
+max-nested-blocks = 3
+max-locals = 10
 
 # the scripts put their own folders on sys.path, so these top-level modules are ours
 [lint.isort]
-known-first-party = ["account_server", "appended_assets", "build", "forge", "look", "release_env", "release_files", "sdk_level", "signing", "test_installer", "veteran"]
+known-first-party = ["account_server", "appended_assets", "build", "flow", "forge", "look", "months", "real_server", "release_env", "release_files", "sdk_level", "signing", "test_installer", "veteran", "walker"]
 
 # they import from packaging/ after putting it on sys.path
 [lint.per-file-ignores]
 "packaging/*/build.py" = ["E402"]
+"packaging/readme_pictures.py" = ["E402"]
 "tests/**/*.py" = ["E402"]

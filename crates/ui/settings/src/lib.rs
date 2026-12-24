@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/23 18:24:07.391711
++ Revised: 	2026/12/24 12:39:36.841964
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
@@ -13,7 +13,7 @@ mod looks;
 use about::About;
 use dioxus::prelude::*;
 use kartres_i18n::Lang;
-use kartres_ui_mascot::{Figure, Sound};
+use kartres_ui_mascot::Figure;
 use kartres_ui_shared::{App, Fold, MascotChoice, Rule, Theme};
 
 /// The settings screen, with the ways to the screens its lines open.
@@ -88,15 +88,28 @@ fn SubscriptionLine(on_open: EventHandler) -> Element {
     }
 }
 
-/// The plan: touching it answers onboarding's questions again.
+/// The plan: touching it answers onboarding's questions again. A routine the person wrote would be lost, so they are asked
+/// first.
 #[component]
 fn PlanLine(on_replan: EventHandler) -> Element {
-    let words = App::get().strings().questions;
+    let app = App::get();
+    let words = app.strings().questions;
+    let mut asked = use_signal(|| false);
+    let press = move |_| {
+        if asked() || !app.training().peek().plan.own {
+            on_replan.call(());
+        } else {
+            asked.set(true);
+        }
+    };
     rsx! {
         section {
-            button { r#type: "button", class: "line", onclick: move |_| on_replan.call(()),
+            button { r#type: "button", class: "line", onclick: press,
                 span { class: "name", {words.plan} }
                 span { class: "value", {words.replan} }
+            }
+            if asked() {
+                p { class: "wrong said", role: "alert", {words.replan_sure} }
             }
         }
     }
@@ -146,7 +159,6 @@ fn SoundLine() -> Element {
     let on = app.prefs().read().sound;
     let switch = move |_| {
         app.set_prefs(|p| p.sound = !on);
-        kartres_ui_mascot::sound(if on { Sound::Off } else { Sound::On });
     };
     rsx! {
         section {

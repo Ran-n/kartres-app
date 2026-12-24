@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:28.139619
-+ Revised: 	2026/12/23 22:26:54.033403
++ Revised: 	2026/12/24 12:39:23.884505
 */
 
 //! What the app uses: this copy's own way to update, from the check to the restart. A copy the installer put in place
@@ -21,7 +21,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, SystemTime};
 
-use kartres_desktop::remove_leftovers;
+use kartres_desktop::{launch_detached, remove_leftovers};
 use kartres_network::{HttpClient, HttpOptions, UreqHttp};
 use semver::Version;
 
@@ -121,6 +121,7 @@ impl Updater {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(Progress),
     ) -> Result<(), UpdateError> {
+        self.replacer.ready()?;
         let http = self.http(DOWNLOAD_TIMEOUT);
         let keys = trusted_keys();
         let job = DownloadJob {
@@ -137,12 +138,27 @@ impl Updater {
         Ok(install(file, &*self.replacer, cancel)?)
     }
 
-    /// Starts the new version, or the installer that puts it in place, as this copy closes.
+    /// Waits for what came of an update handed to the system.
     ///
     /// # Errors
-    /// The system's reason when it couldn't be started.
+    /// [`InstallError`] when the person declined it or the system refused it.
+    pub fn outcome(&self) -> Result<(), InstallError> {
+        self.replacer.outcome()
+    }
+
+    /// Starts the new version, or the installer that puts it in place, as this copy closes. When the installer can't be
+    /// started, this version starts again instead and says so.
+    ///
+    /// # Errors
+    /// The system's reason when nothing could be started.
     pub fn restart(&self) -> io::Result<()> {
-        self.replacer.restart(&self.program, &[])
+        let started = self.replacer.restart(&self.program, &[]);
+        let Err(error) = started else { return Ok(()) };
+        if !self.replacer.installs_on_restart() {
+            return Err(error);
+        }
+        tracing::error!(target: LOG, %error, "the installer could not be started; this version opens again");
+        launch_detached(&self.program, &[])
     }
 
     /// The installer an earlier run started on its way out, when it stopped before it finished. Told once.

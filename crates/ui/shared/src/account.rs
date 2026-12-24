@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:30.498495
-+ Revised: 	2026/12/23 15:32:30.498495
++ Revised: 	2026/12/24 12:39:38.663348
 */
 
 //! The account this device is signed in to, and what can be asked of it. Signing in puts what was trained here into
@@ -194,6 +194,7 @@ impl App {
     fn forget(mut self) {
         self.account.set(None);
         self.journal.set(Journal::default());
+        self.device.write().unkept.clear();
         self.keep(kartres_storage::Store::clear);
     }
 

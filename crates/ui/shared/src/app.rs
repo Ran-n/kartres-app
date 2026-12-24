@@ -1,20 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.204010
-+ Revised: 	2026/12/23 18:24:10.809615
++ Revised: 	2026/12/24 12:39:38.910905
 */
 
 //! The app's state: what the log adds up to, the settings and the time. Screens read it freely and change it only
 //! through [`App::log`] and [`App::set_prefs`], which also keep the change on the device.
 
 use crate::account::Held;
-use crate::{Prefs, Sync, Theme};
+use crate::{Prefs, Sync};
 use dioxus::prelude::*;
 use kartres_clock::now_unix;
 use kartres_i18n::{Lang, Strings};
 use kartres_storage::{Store, StoreError, new_record};
 use kartres_training::Move;
-use kartres_workout::{Condition, Day, Event, Journal, Training};
+use kartres_workout::{Condition, Day, Event, Journal, Record, Training};
 
 /// The handles every screen gets from the context. Copying it copies the handles, not the state.
 #[derive(Clone, Copy, PartialEq)]
@@ -24,10 +24,20 @@ pub struct App {
     pub(crate) prefs: Signal<Prefs>,
     pub(crate) account: Signal<Option<Held>>,
     pub(crate) sync: Signal<Sync>,
-    pub(crate) store: Signal<Option<Store>>,
+    pub(crate) device: Signal<Device>,
     now: Signal<i64>,
     /// Whether the last thing done could not be kept on the device.
     pub unsaved: Signal<bool>,
+}
+
+/// The device's side of the state, which no screen shows.
+#[derive(Default)]
+pub(crate) struct Device {
+    pub store: Option<Store>,
+    /// The records made here that the store could not keep yet, oldest first.
+    pub unkept: Vec<Record>,
+    /// When the last round of syncing began.
+    pub synced_at: i64,
 }
 
 impl App {
@@ -48,7 +58,10 @@ impl App {
             let journal = Signal::new(journal);
             let app = Self {
                 unsaved: Signal::new(store.is_none()),
-                store: Signal::new(store),
+                device: Signal::new(Device {
+                    store,
+                    ..Device::default()
+                }),
                 journal,
                 training: journal.map(Journal::training).into(),
                 prefs: Signal::new(prefs),
@@ -109,6 +122,9 @@ impl App {
         let now = now_unix();
         if *self.now.peek() != now {
             self.now.set(now);
+            if !self.device.peek().unkept.is_empty() {
+                self.keep_records();
+            }
             self.sync_in_time(now);
         }
     }
@@ -124,7 +140,8 @@ impl App {
         let record = new_record(at, event);
         let id = record.id.clone();
         let alone = !matches!(record.event, Event::Set { .. } | Event::Known { .. });
-        self.keep(|store| store.append(&record));
+        self.device.write().unkept.push(record.clone());
+        self.keep_records();
         self.journal.write().add([record]);
         self.tick();
         // a set waits for its session's end: nothing talks to the network in the middle of a workout
@@ -177,7 +194,7 @@ impl App {
 
     /// Changes the settings.
     pub fn set_prefs(mut self, change: impl FnOnce(&mut Prefs)) {
-        change(&mut self.prefs.write());
+        self.prefs.write().change(change);
         self.save_prefs();
         if self.account.peek().is_some() {
             self.change_account(|held| held.changed = true);
@@ -186,22 +203,46 @@ impl App {
     }
 
     pub(crate) fn save_prefs(mut self) {
-        let text = serde_json::to_string(&*self.prefs.peek()).unwrap_or_default();
+        let text = self.prefs.peek().document().to_string();
         self.keep(|store| store.save_settings(&text));
     }
 
     /// Writes to the device; answers whether it could.
     pub(crate) fn keep(&mut self, write: impl FnOnce(&Store) -> Result<(), StoreError>) -> bool {
-        let kept = match self.store.peek().as_ref() {
+        let kept = match self.device.peek().store.as_ref() {
             Some(store) => write(store)
                 .inspect_err(|err| tracing::error!(%err, "could not be kept"))
                 .is_ok(),
             None => false,
         };
-        if *self.unsaved.peek() == kept {
-            self.unsaved.set(!kept);
-        }
+        change_to(&mut self.unsaved, !kept || !self.device.peek().unkept.is_empty());
         kept
+    }
+
+    /// Writes the records waiting for the device, in their order, up to one it refuses: that one is tried again every
+    /// second, because a session without its start would be lost whole.
+    fn keep_records(mut self) {
+        let waiting = self.device.peek().unkept.clone();
+        let store = self.device.peek().store.clone();
+        let refused = store.map_or(Some(0), |store| {
+            waiting.iter().position(|record| {
+                let kept = store.append(record);
+                kept.inspect_err(|err| tracing::error!(%err, "a record could not be kept"))
+                    .is_err()
+            })
+        });
+        let kept = refused.unwrap_or(waiting.len());
+        if kept > 0 {
+            self.device.write().unkept.drain(..kept);
+        }
+        change_to(&mut self.unsaved, refused.is_some());
+    }
+}
+
+/// Sets a signal only when it changes, so nothing is drawn again for the same value.
+fn change_to<T: PartialEq + 'static>(signal: &mut Signal<T>, value: T) {
+    if *signal.peek() != value {
+        signal.set(value);
     }
 }
 
@@ -214,14 +255,14 @@ struct Opened {
     prefs: Prefs,
 }
 
-/// The theme this device was left in, for what shows before the app does.
+/// The settings this device was left with, for what shows before the app does.
 #[must_use]
-pub fn last_theme() -> Theme {
+pub fn last_prefs() -> Prefs {
     let settings = Store::open().and_then(|store| store.settings());
     settings
         .ok()
         .flatten()
-        .map_or_else(Theme::default, |text| Prefs::parse(&text).theme)
+        .map_or_else(Prefs::default, |text| Prefs::parse(&text))
 }
 
 fn open() -> Result<Opened, StoreError> {

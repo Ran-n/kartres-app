@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:16.292595
-+ Revised: 	2026/12/23 15:32:16.292595
++ Revised: 	2026/12/24 12:39:25.572592
 */
 
 //! The account in Settings: whether everything is saved, the devices signed in, the data, and the ways out.
@@ -69,9 +69,16 @@ fn Devices() -> Element {
     let app = App::get();
     let words = app.strings().accounts;
     let mut devices = use_resource(move || async move { app.asking(async |signed| signed.sessions().await).await });
+    let mut wrong = use_signal(String::new);
     let sign_out = move |_| async move {
-        // a failure shows as the others still being there
-        let _ = app.asking(async |signed| signed.sign_out_others().await).await;
+        let done = app.asking(async |signed| signed.sign_out_others().await).await;
+        wrong.set(done.map_or_else(
+            |err| {
+                tracing::warn!(%err, "the other devices are still signed in");
+                refusal(app.strings(), &err, words.wrong)
+            },
+            |()| String::new(),
+        ));
         devices.restart();
     };
     let shown = devices.read();
@@ -96,8 +103,12 @@ fn Devices() -> Element {
                     if list.len() > 1 {
                         button { r#type: "button", class: "act alt", onclick: sign_out, {words.sign_out_others} }
                     }
+                    p { class: "wrong", role: "alert", {wrong} }
                 },
-                Some(Err(err)) => rsx! { p { class: "wrong", {refusal(app.strings(), err, words.wrong)} } },
+                Some(Err(err)) => rsx! {
+                    p { class: "wrong", {refusal(app.strings(), err, words.wrong)} }
+                    button { r#type: "button", class: "act alt", onclick: move |_| devices.restart(), {words.retry} }
+                },
                 None => rsx! { p { class: "mute", {words.fetching} } },
             }
         }

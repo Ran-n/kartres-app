@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:43.195553
-+ Revised: 	2026/12/23 18:22:43.195553
++ Revised: 	2026/12/24 12:39:43.564587
 */
 
 //! The updates in Settings: the version running, what the last check found, and the choices.
@@ -39,8 +39,10 @@ fn Choices() -> Element {
     let words = app.strings().updates;
     let memory = updates.memory.read().clone();
     let stage = updates.stage.read().clone();
+    let running = updates.version();
+    let waiting = memory.waiting(&running);
     let said = match &stage {
-        Stage::Idle => say::status(&words, updates.found.read().as_ref(), memory.checked_at),
+        Stage::Idle => say::status(&words, updates.found.read().as_ref(), memory.checked_at, waiting),
         Stage::Checking => words.checking.to_owned(),
         Stage::Downloading(version, step) => say::progress(&words, version, *step),
         Stage::Ready(version) => fill(words.waits, &[&version.to_string()]),

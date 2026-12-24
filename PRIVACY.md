@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:37.253405
-+ Revised: 	2026/12/23 18:23:35.885337
++ Revised: 	2026/12/24 12:39:11.270014
 -->
 
 # What Kartres keeps about you
 
-Effective 23 December 2026, for the Kartres app on Android, Windows and the web, and its account server. Also in
+Effective 24 December 2026, for the Kartres app on Android, Windows and the web, and its account server. Also in
 [Galician](PRIVACY.gl.md).
 
 Kartres has no ads, no analytics and no tracking, and sells or gives your data to nobody.
@@ -24,21 +24,27 @@ Kartres has no ads, no analytics and no tracking, and sells or gives your data t
   covers what it keeps.
 
 No e-mail, name, age or place is asked for. To stop people guessing passwords, the server counts failed attempts by
-network address for up to a day, in memory only.
+username and by network address for 15 minutes, and new accounts by network address for a day, in memory only. Its log
+of what went wrong names accounts by a number, never by username, and holds nothing you wrote.
 
-The server is run by the developer, in the European Union. Its traffic goes through Cloudflare, encrypted.
+The server is run by the developer, in the European Union. Its traffic goes through Cloudflare, which carries it
+encrypted from you and encrypted to the server, but opens it on the way to pass it on, so it sees your network address
+and could see the rest.
 
 ## On your device
 
 The same training and settings, so the app works without a connection, and the key that keeps you signed in. Signing out
-removes the training and the key.
+removes the training and the key. The settings, such as the language and the theme, stay on the device until you remove
+the app or clear its data.
+
+The web app comes from GitHub Pages, so GitHub sees the network address of whoever opens it.
 
 ## What you can do
 
 In Settings › Account:
 
 - **Download my data** gives you everything the server holds, as a file.
-- **Delete account** deletes all of it from the server and the device at once, and ends a paid subscription. The server's
+- **Delete account** deletes all of it from the server and the training from the device at once, and ends a paid subscription. The server's
   nightly backups, which only the service itself can read, keep it up to 14 days more.
 
 Without an account, nothing you write leaves your device.
@@ -46,7 +52,7 @@ Without an account, nothing you write leaves your device.
 ## Updates
 
 Once a day, the Windows and Android apps ask GitHub and GitLab which version is the latest, and fetch a new one only when
-you say so. Like any visit to them, that shows them your network address; nothing about you is sent. Turn the daily check
+you say so. After a check that failed they ask again every hour. Like any visit to them, that shows them your network address; nothing about you is sent. Turn the daily check
 off in Settings › Updates. A copy you built yourself never asks, nor does the web app.
 
 ## Questions

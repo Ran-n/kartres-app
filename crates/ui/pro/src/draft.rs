@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 16:42:57.719971
-+ Revised: 	2026/12/23 16:42:57.719971
++ Revised: 	2026/12/24 12:39:33.193630
 */
 
 //! A routine being written.
@@ -160,7 +160,12 @@ impl Draft {
             app.log(Event::Crafted(craft.clone()));
         }
         let plan = Plan {
-            days: self.days.iter().filter(|day| !day.lifts.is_empty()).cloned().collect(),
+            days: self
+                .days
+                .iter()
+                .filter(|day| !day.lifts.is_empty())
+                .map(in_order)
+                .collect(),
             cycle: self.cycle,
             own: true,
             ..Plan::default()
@@ -170,6 +175,16 @@ impl Draft {
             app.log(Event::Known { exercise, load_g });
         }
     }
+}
+
+/// The day with every range from its fewest reps to its most, however it was typed.
+fn in_order(day: &DayPlan) -> DayPlan {
+    let mut day = day.clone();
+    for Lift { scheme, .. } in &mut day.lifts {
+        let (from, to) = scheme.reps;
+        scheme.reps = (from.min(to), from.max(to));
+    }
+    day
 }
 
 fn scheme(exercise: Exercise, kit: Kit, profile: Option<&Profile>) -> Scheme {
@@ -204,6 +219,13 @@ mod tests {
             (draft.days[0].lifts[1].scheme.rest_s, draft.days[1].lifts[0].exercise),
             (45, Exercise::PullUp)
         );
+    }
+
+    #[test]
+    fn a_range_typed_backwards_is_saved_as_a_range() {
+        let mut day = Training::default().plan.days[0].clone();
+        day.lifts[0].scheme.reps = (15, 12);
+        assert_eq!(in_order(&day).lifts[0].scheme.reps, (12, 15));
     }
 
     #[test]

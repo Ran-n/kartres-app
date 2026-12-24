@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.701586
-+ Revised: 	2026/12/23 16:42:56.966968
++ Revised: 	2026/12/24 12:39:45.286677
 */
 
 //! How the set felt: five steps, easiest on top. One tap answers.
@@ -44,7 +44,9 @@ pub fn Felt(draft: Draft, on_feel: EventHandler<Feel>, on_back: EventHandler) ->
                 }
             }
             div { class: "grow" }
-            p { class: "mute centre", {words.feel_hint} }
+            if app.prefs().read().sound {
+                p { class: "mute centre", {words.feel_hint} }
+            }
             div { class: "centre",
                 button { r#type: "button", class: "quiet", "data-back": "", onclick: move |_| on_back.call(()), {words.back} }
             }

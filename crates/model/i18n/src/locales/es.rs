@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.408172
-+ Revised: 	2026/12/24 09:53:48.785223
++ Revised: 	2026/12/24 12:39:12.581590
 */
 
 //! Spanish.
@@ -88,11 +88,11 @@ pub const STRINGS: Strings = Strings {
     same_as_last: "El mismo peso que la última vez",
     last_time: "La última vez {} kg × {} · {}",
     finding: "Vamos a encontrar tu peso: empieza ligero y sube serie a serie",
-    reps_only: "{} repeticiones",
-    more_reps_than_last: "+{} repeticiones sobre la última vez",
-    fewer_reps_than_last: "−{} repeticiones sobre la última vez",
+    reps_only: "{} repetición|{} repeticiones",
+    more_reps_than_last: "+{} repetición sobre la última vez|+{} repeticiones sobre la última vez",
+    fewer_reps_than_last: "−{} repetición sobre la última vez|−{} repeticiones sobre la última vez",
     same_reps_as_last: "Las mismas que la última vez",
-    last_time_reps: "La última vez {} repeticiones · {}",
+    last_time_reps: "La última vez {} repetición · {}|La última vez {} repeticiones · {}",
     finding_reps: "Vamos a encontrar tu número: sube serie a serie",
     comeback: "{} días de descanso: hoy vamos más ligeros",
     about_minutes: "Unos {} minutos",
@@ -117,7 +117,7 @@ pub const STRINGS: Strings = Strings {
     how_many: "¿Cuántas has hecho?",
     back: "Volver",
     how_felt: "¿Cómo la has sentido?",
-    feels: ["Ni la noté", "Fácil", "Firme", "Dura", "Casi no puedo"],
+    feels: ["Ni la noté", "Fácil", "Firme", "Dura", "Casi no pude"],
     feel_hint: "Un toque. El sonido y la vibración te dicen cómo ha ido la serie.",
     rest: "Descanso",
     breathe: "Respira",
@@ -156,6 +156,12 @@ pub const STRINGS: Strings = Strings {
     made_by: "Hecho por {} · publicado por Breren",
     licence: "Licencia PayBack (PBL) v{}",
     fonts: "Tipos de letra Grenze y Spectral, SIL Open Font License 1.1",
+    source_code: "Código fuente",
+    releases: "Versiones publicadas",
+    changelog: "Qué ha cambiado",
+    report: "Informar de un problema",
+    third_party: "Licencias de terceros",
+    from_source: "compilado desde el código",
     not_saved: "No se ha podido guardar en este dispositivo. Libera espacio e inténtalo de nuevo.",
     questions: Questions {
         goal: "¿Para qué entrenas?",
@@ -178,6 +184,7 @@ pub const STRINGS: Strings = Strings {
         later: "Más tarde",
         plan: "Tu plan",
         replan: "Responder otra vez",
+        replan_sure: "Esto sustituye tu propia rutina. Toca otra vez para seguir.",
         know_weight: "¿Sabes con qué peso?",
         know_hint: "El que sueles mover en {} repeticiones.",
         find_it: "Lo encontramos juntos",
@@ -233,8 +240,9 @@ pub const STRINGS: Strings = Strings {
         exported: "Guardado: {}",
         sign_out: "Cerrar la sesión",
         sign_out_hint: "Tu entrenamiento sale de este dispositivo y se queda en tu cuenta.",
-        sign_out_loses: "No hay conexión, y {} cosas que apuntaste aún no están en tu cuenta. Se perderían.",
+        sign_out_loses: "Una cosa que apuntaste aún no está en tu cuenta. Se perdería.|{} cosas que apuntaste aún no están en tu cuenta. Se perderían.",
         sign_out_anyway: "Cerrar igualmente",
+        retry: "Intentar de nuevo",
         delete: "Borrar la cuenta",
         delete_hint: "Se borra todo del servidor y de este dispositivo, al momento y para siempre. La suscripción de pago también termina.",
         cancel: "Cancelar",
@@ -252,7 +260,7 @@ pub const STRINGS: Strings = Strings {
         remove: "Quitar",
         remove_sure: "Toca otra vez para quitarlo",
         one_rep: "Unos {} kg a una repetición",
-        best_set: "{} repeticiones en la mejor serie",
+        best_set: "{} repetición en la mejor serie|{} repeticiones en la mejor serie",
         level_up: "Llegaste al nivel {}",
         level_down: "De vuelta al nivel {}",
         no_levels: "El primer nivel llega cuando el ejercicio principal de cada día de entrenamiento se adapta.",
@@ -269,6 +277,7 @@ pub const STRINGS: Strings = Strings {
     pro: ProWords {
         title: "Modo Pro",
         hint: "El primer ejercicio de cada día decide el ciclo. Los demás siguen sus resultados.",
+        leave_sure: "Los cambios no están guardados. Toca Volver otra vez para dejarlos.",
         paste: "Pegar el plan de un entrenador",
         paste_hint: "Una línea para cada día, y luego un ejercicio por línea con sus series y repeticiones, así:",
         read: "Leer",
@@ -283,7 +292,7 @@ pub const STRINGS: Strings = Strings {
         exercise_name: "Nombre del ejercicio",
         kit: "Con qué se carga",
         kits: ["Barra", "Mancuernas", "Máquina o polea", "Cuerpo"],
-        strains: "Carga",
+        strains: "Partes que exige",
         up: "Subir",
         sets: "Series",
         from: "Repeticiones desde",
@@ -369,6 +378,7 @@ pub const STRINGS: Strings = Strings {
         no_download: "No se pudo descargar Kartres {}: {}.",
         no_place: "No se pudo instalar Kartres {}: {}",
         stopped: "El instalador de Kartres {} se detuvo antes de terminar. Su registro: {}",
+        no_web_view: "Kartres necesita Microsoft Edge WebView2 y este ordenador no lo tiene. Pulsa Aceptar para descargarlo de Microsoft (elige el Evergreen Bootstrapper) y vuelve a abrir Kartres.",
         page: "Página de la versión",
         reasons: [
             "tardó demasiado",

@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/23 18:56:09.973443
+Revised: 2026/12/24 12:39:51.137603
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
@@ -166,10 +166,8 @@ def install() -> Path:
     return folder
 
 
-def main() -> None:
-    """Build, then update each kind of copy."""
-    if record() is not None:
-        raise SystemExit("Kartres is installed here; not testing beside it")
+def prepare() -> None:
+    """Empty the scratch folder's own folders and build both versions, unless `--built` says they are."""
     SCRATCH.mkdir(parents=True, exist_ok=True)
     for left in SCRATCH.iterdir():
         if left.is_dir():
@@ -177,6 +175,19 @@ def main() -> None:
     if "--built" not in sys.argv[1:]:
         build(NEWER)
         build(version())
+
+
+def check_listed() -> None:
+    """The installed apps list says the newer version."""
+    if (said := (record() or {}).get("DisplayVersion")) != NEWER:
+        raise SystemExit(f"the installed apps list says {said}")
+
+
+def main() -> None:
+    """Build, then update each kind of copy."""
+    if record() is not None:
+        raise SystemExit("Kartres is installed here; not testing beside it")
+    prepare()
     ours, stranger = SCRATCH / "release.key", SCRATCH / "stranger.key"
     key, forge, copies = new_key(ours), newer_release(), []
     new_key(stranger)
@@ -190,9 +201,7 @@ def main() -> None:
             check_update(playwright, copies[-1], "portable")
             copies.append(Copy(install(), forge, key))
             check_update(playwright, copies[-1], "installed")
-        said = (record() or {}).get("DisplayVersion")
-        if said != NEWER:
-            raise SystemExit(f"the installed apps list says {said}")
+        check_listed()
         uninstall(copies[-1].program.parent)
     finally:
         for copy in copies:
