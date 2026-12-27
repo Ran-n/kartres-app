@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 13:14:43.049177
-+ Revised: 	2026/12/24 13:47:22.419932
++ Revised: 	2026/12/27 11:41:55.049866
 */
 
 //! The questions, one a screen. A tap answers and moves on; only the parts that hurt take several taps.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use kartres_i18n::fill;
 use kartres_ui_mascot::Figure;
-use kartres_ui_shared::{App, Language, MascotChoice, Notches, Rule, use_heading};
+use kartres_ui_shared::{App, Languages, MascotChoice, Notches, Rule, use_heading};
 use kartres_workout::{Area, Equipment, Experience, Goal, Profile};
 
 /// The questions, in order.
@@ -54,7 +54,10 @@ pub fn Onboarding(on_done: EventHandler<Profile>, on_back: Option<EventHandler>)
                     button { r#type: "button", class: "quiet", "data-back": "", onclick: back, {app.strings().back} }
                 } else {
                     span {}
-                    Language {}
+                }
+                // without a plan there is no way to Settings yet
+                if on_back.is_none() {
+                    Languages {}
                 }
             }
             Notches { done: step(), length: steps }

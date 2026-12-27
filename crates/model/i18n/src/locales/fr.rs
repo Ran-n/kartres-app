@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.489528
-+ Revised: 	2026/12/24 20:30:03.501961
++ Revised: 	2026/12/27 11:41:54.553166
 */
 
 //! French.
@@ -360,7 +360,7 @@ pub const STRINGS: Strings = Strings {
         no_build: "Kartres {} est sorti, mais pas encore pour ce système.",
         skipped: "Kartres {} est disponible ; tu as choisi de l’ignorer.",
         failed: "Impossible de vérifier les mises à jour : {}.",
-        automatic: "Vérifier chaque jour",
+        automatic: "Vérifier automatiquement",
         check: "Vérifier maintenant",
         unskip: "Ne plus ignorer {}",
         update: "Mettre à jour et redémarrer",

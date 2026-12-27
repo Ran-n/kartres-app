@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:44.907764
-+ Revised: 	2026/12/23 18:22:44.907764
++ Revised: 	2026/12/27 11:41:55.499405
 */
 
 //! The message under every screen: a new version, its download, and what came of it.
@@ -57,7 +57,10 @@ fn Offered() -> Element {
             p { {fill(words.available, &[&name])} }
             button { r#type: "button", class: "act", onclick: move |_| updates.update(app), {label} }
             div { class: "pair",
-                button { r#type: "button", class: "quiet", onclick: move |_| updates.skip(), {words.skip} }
+                // passed over there, nothing but this message could bring it back
+                if !(updates.shut)() {
+                    button { r#type: "button", class: "quiet", onclick: move |_| updates.skip(), {words.skip} }
+                }
                 button { r#type: "button", class: "quiet", onclick: hide, {words.hide} }
             }
         }

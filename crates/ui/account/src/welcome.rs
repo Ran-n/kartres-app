@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:26.498044
-+ Revised: 	2026/12/24 13:47:21.649901
++ Revised: 	2026/12/27 11:41:54.988061
 */
 
 //! The first screen: an account is made, entered or recovered. Without a connection the app can be used at once.
@@ -9,7 +9,7 @@
 use crate::field::{Field, Secret};
 use crate::refusal::refusal;
 use dioxus::prelude::*;
-use kartres_ui_shared::{App, Door, Language, Rule, Typed, privacy_page, use_heading, use_typed};
+use kartres_ui_shared::{App, Door, Languages, Rule, Typed, privacy_page, use_heading, use_typed};
 
 /// The way in being shown.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,7 +53,7 @@ pub fn Welcome(on_in: EventHandler, start: Option<EventHandler>, on_back: Option
                 } else {
                     span {}
                 }
-                Language {}
+                Languages {}
             }
             div { class: "grow" }
             div { class: "centre brand",
@@ -124,6 +124,7 @@ fn Entry(
         main { class: "screen",
             div { class: "top",
                 button { r#type: "button", class: "quiet", "data-back": "", disabled: busy(), onclick: on_back, {app.strings().back} }
+                Languages {}
             }
             h1 { {title} }
             Rule {}

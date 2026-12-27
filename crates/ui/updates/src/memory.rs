@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:43.915249
-+ Revised: 	2026/12/24 12:39:43.980062
++ Revised: 	2026/12/27 11:41:55.440601
 */
 
 //! What the updater remembers on this device. It isn't part of the settings, which go to every device of the account.
@@ -17,7 +17,7 @@ const FILE: &str = "updates.json";
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct Memory {
-    /// Whether it checks by itself, once a day.
+    /// Whether it checks by itself.
     pub automatic: bool,
     /// The last check that got an answer, in Unix seconds.
     pub checked_at: Option<i64>,
@@ -65,8 +65,7 @@ impl Memory {
         }
     }
 
-    /// The version the last check found, when `running` is still older. The offer itself, with its files, is lost at the
-    /// app's end, so a known one is worth asking for again.
+    /// The version the last check found, when `running` is still older: what Settings says until this run's own check.
     pub fn waiting(&self, running: &Version) -> Option<&Version> {
         self.newest.as_ref().filter(|newest| *newest > running)
     }

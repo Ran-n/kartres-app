@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.012103
-+ Revised: 	2026/12/24 12:39:36.841964
++ Revised: 	2026/12/27 11:41:55.110869
 */
 
 //! Settings, saved as they are touched, and About: a list of lines, each its name and its value. Touching a line
@@ -12,9 +12,8 @@ mod looks;
 
 use about::About;
 use dioxus::prelude::*;
-use kartres_i18n::Lang;
 use kartres_ui_mascot::Figure;
-use kartres_ui_shared::{App, Fold, MascotChoice, Rule, Theme};
+use kartres_ui_shared::{App, Fold, Languages, MascotChoice, Rule, Theme};
 
 /// The settings screen, with the ways to the screens its lines open.
 #[component]
@@ -184,14 +183,14 @@ fn ThemeLine() -> Element {
     }
 }
 
+/// The language: its flag opens the list of them all.
 #[component]
 fn LanguageLine() -> Element {
-    let app = App::get();
-    let chosen = app.lang();
     rsx! {
-        Fold { name: app.strings().language, value: chosen.name().to_owned(),
-            for lang in Lang::ALL {
-                button { key: "{lang.code()}", r#type: "button", lang: lang.code(), aria_pressed: chosen == lang, onclick: move |_| app.set_prefs(|p| p.lang = Some(lang.code().into())), {lang.name()} }
+        section {
+            div { class: "line",
+                span { class: "name", {App::get().strings().language} }
+                Languages { named: true }
             }
         }
     }

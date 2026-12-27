@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/24 23:01:48.944138
++ Revised: 	2026/12/27 11:41:54.273630
 -->
 
 # Changelog
@@ -11,6 +11,18 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- The language is changed from a flag that opens a list, each language with its flag and its own name. It is in the top right corner of every screen before the plan, signing in included, and in Settings.
+- The Android and Windows apps look for a new version two seconds after every start, whenever the last check was, then every hour while open, and 15 minutes after a check that failed. They did it once a day, so a release could go unannounced until the next one.
+- Before Settings can be reached, a new version is announced even with the checks switched off or that version passed over.
+- An app that meets records of a newer version looks for it even with the checks switched off, and tries again after 1, 2, 4… minutes when a check fails.
+
+### Fixed
+
+- **Update** did nothing when it was pressed while a check was under way.
+- The link to the maker in About had the browser's blue instead of the app's own colours.
 
 ## [0.3.0] - 2026-12-24
 

@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:32:08.272643
-+ Revised: 	2026/12/23 15:32:08.272643
++ Revised: 	2026/12/27 11:41:54.897121
 */
 
 //! The recovery code: shown until the person says they kept it.
 
 use dioxus::prelude::*;
-use kartres_ui_shared::{App, Rule, copy};
+use kartres_ui_shared::{App, Languages, Rule, copy};
 
 /// The code of an account just made or recovered.
 #[component]
@@ -31,6 +31,10 @@ pub fn Code(on_kept: EventHandler) -> Element {
     };
     rsx! {
         main { class: "screen",
+            div { class: "top",
+                span {}
+                Languages {}
+            }
             h1 { {words.code_title} }
             Rule {}
             p { class: "mute", {words.code_hint} }

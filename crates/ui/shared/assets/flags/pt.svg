@@ -1,0 +1,15 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/27 11:41:54.070051
++ Revised: 	2026/12/27 11:41:54.070051
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 500">
+  <rect width="750" height="500" fill="#da291c"/>
+  <rect width="300" height="500" fill="#046a38"/>
+  <circle cx="300" cy="250" r="108" fill="none" stroke="#ffe900" stroke-width="26"/>
+  <path d="M192,250 h216 M300,142 v216" stroke="#ffe900" stroke-width="16"/>
+  <path d="M230,178 h140 v82 a70,70 0 0 1 -140,0 z" fill="#ffffff"/>
+  <path d="M241,189 h118 v71 a59,59 0 0 1 -118,0 z" fill="#ffffff" stroke="#da291c" stroke-width="24"/>
+  <path d="M300,212 v82 M272,253 h56" stroke="#002d73" stroke-width="18" stroke-dasharray="18 14"/>
+</svg>

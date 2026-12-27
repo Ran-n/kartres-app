@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.173731
-+ Revised: 	2026/12/24 20:30:03.360430
++ Revised: 	2026/12/27 11:41:54.338987
 */
 
 //! German.
@@ -371,7 +371,7 @@ pub const STRINGS: Strings = Strings {
         no_build: "Kartres {} ist da, aber noch nicht für dieses System.",
         skipped: "Kartres {} ist verfügbar; du hast es übersprungen.",
         failed: "Die Suche nach Aktualisierungen ist fehlgeschlagen: {}.",
-        automatic: "Jeden Tag prüfen",
+        automatic: "Automatisch prüfen",
         check: "Jetzt prüfen",
         unskip: "{} nicht mehr überspringen",
         update: "Aktualisieren und neu starten",

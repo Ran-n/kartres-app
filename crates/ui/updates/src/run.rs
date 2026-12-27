@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:45.860805
-+ Revised: 	2026/12/24 12:39:44.264886
++ Revised: 	2026/12/27 11:41:55.562179
 */
 
 //! The updater at work: when it checks, what it found, and the way from the offer to the restart. The checks and the
@@ -16,8 +16,8 @@ use futures_util::StreamExt;
 use kartres_clock::now_unix;
 use kartres_ui_shared::App;
 use kartres_updater::{
-    Build, DownloadError, FIRST_CHECK_DELAY, InstallError, Offer, PendingSetup, Progress, RETRY_INTERVAL, Status,
-    UpdateError, Updater, next_check_at,
+    Build, Checked, DownloadError, InstallError, Offer, PendingSetup, Progress, Status, UpdateError, Updater,
+    hurried_wait, next_check_at,
 };
 use semver::Version;
 
@@ -64,24 +64,31 @@ pub(crate) struct Updates {
     pub note: Signal<Option<Note>>,
     /// The version whose message was hidden, until the next start.
     pub hidden: Signal<Option<Version>>,
-    /// The last failed check, in Unix seconds.
-    failed_at: Signal<Option<i64>>,
+    /// This run's last check. One of an earlier run puts nothing off: every start checks.
+    last: Signal<Option<Checked>>,
     started_at: i64,
+    /// Whether Settings can't be reached from the screen shown.
+    pub shut: ReadSignal<bool>,
     /// Whether the check under way is one because the log holds a newer version's records.
     rushing: Signal<bool>,
     /// Whether such a check has been answered in this run.
     rushed: Signal<bool>,
+    /// How many of them failed.
+    missed: Signal<u32>,
 }
 
-/// Starts the updater: call it once, at the app's root.
-pub fn use_updates(app: App) {
-    let updates = use_context_provider(Updates::begin);
+/// Starts the updater: call it once, at the app's root. While `shut`, Settings can't be reached, so the message is the
+/// only way to update: it comes whatever was chosen there.
+pub fn use_updates(app: App, shut: ReadSignal<bool>) {
+    let updates = use_context_provider(|| Updates::begin(shut));
     use_effect(move || {
         let now = app.now();
         if app.meets_newer() && updates.may_hurry(now) {
             updates.hurry();
+        } else if shut() && updates.is_passed_over() {
+            updates.check(None);
         } else if updates.is_due(now) {
-            updates.check(updates.memory.peek().skipped.clone());
+            updates.check(updates.memory.peek().skipped.clone().filter(|_| !shut()));
         }
     });
 }
@@ -91,7 +98,7 @@ impl Updates {
         use_context()
     }
 
-    fn begin() -> Self {
+    fn begin(shut: ReadSignal<bool>) -> Self {
         let updater = Arc::new(Updater::of_this_copy());
         let mut memory = Memory::read();
         let is_new = memory.runs(updater.version());
@@ -109,10 +116,12 @@ impl Updates {
             found: Signal::new(None),
             note: Signal::new(stopped.or(is_new.then_some(Note::Updated))),
             hidden: Signal::new(None),
-            failed_at: Signal::new(None),
+            last: Signal::new(None),
             started_at: now_unix(),
+            shut,
             rushing: Signal::new(false),
             rushed: Signal::new(false),
+            missed: Signal::new(0),
         }
     }
 
@@ -135,23 +144,23 @@ impl Updates {
     }
 
     fn is_due(&self, now: i64) -> bool {
-        let memory = self.memory.peek();
-        let first = self.started_at + i64::try_from(FIRST_CHECK_DELAY.as_secs()).unwrap_or(60);
-        // the offer of an earlier run went with it: a version known to wait is asked for again at each start
-        let is_forgotten = self.found.peek().is_none() && memory.waiting(&self.version()).is_some();
-        let checked_at = memory.checked_at.filter(|_| !is_forgotten);
-        memory.automatic && now >= next_check_at(checked_at, *self.failed_at.peek(), now, first)
+        let is_wanted = self.memory.peek().automatic || *self.shut.peek();
+        is_wanted && now >= next_check_at(self.started_at, *self.last.peek(), now)
     }
 
-    /// Whether to check at once for the version that wrote the newer records: until a check is answered, an hour after a
-    /// failed one.
+    /// Whether the last answer was a version the person passed over.
+    fn is_passed_over(&self) -> bool {
+        matches!(*self.found.peek(), Some(Status::Skipped(_)))
+    }
+
+    /// Whether to check at once for the version that wrote the newer records: until a check is answered, and later each
+    /// time one fails.
     fn may_hurry(&self, now: i64) -> bool {
-        let retry = i64::try_from(RETRY_INTERVAL.as_secs()).unwrap_or(3600);
-        let waits = self
-            .failed_at
-            .peek()
-            .is_some_and(|at| now < at.min(now).saturating_add(retry));
-        let is_free = *self.stage.peek() == Stage::Idle && self.is_release() && self.memory.peek().automatic;
+        let waits = match *self.last.peek() {
+            Some(Checked::Unsettled(at)) => now < at.min(now).saturating_add(hurried_wait(*self.missed.peek())),
+            _ => false,
+        };
+        let is_free = *self.stage.peek() == Stage::Idle && self.is_release();
         is_free && !waits && !*self.rushed.peek()
     }
 
@@ -184,22 +193,29 @@ impl Updates {
     }
 
     fn answered(mut self, status: Status) {
-        self.stage.set(Stage::Idle);
+        // an update told meanwhile goes on
+        if *self.stage.peek() == Stage::Checking {
+            self.stage.set(Stage::Idle);
+        }
         let now = now_unix();
         let failed = matches!(status, Status::Failed(_));
-        if self.rushing.replace(false) && !failed {
-            self.rushed.set(true);
+        if self.rushing.replace(false) {
+            self.rushed.set(!failed);
+            self.missed += u32::from(failed);
         }
+        // a release still without this system's file may be half way up: asked again as after a failure
+        let is_settled = !failed && !matches!(status, Status::NoBuild(_));
+        self.last.set(Some(if is_settled {
+            Checked::Answered(now)
+        } else {
+            Checked::Unsettled(now)
+        }));
         if failed {
-            self.failed_at.set(Some(now));
             // an offer already known stays: it is still there
             if self.offer().is_some() {
                 return;
             }
         } else {
-            // a release still without this system's file may be half way up: asked again as after a failure
-            let is_partial = matches!(status, Status::NoBuild(_));
-            self.failed_at.set(is_partial.then_some(now));
             let newest = match &status {
                 Status::Available(offer) => Some(offer.release.version.clone()),
                 Status::NoBuild(version) | Status::Skipped(version) => Some(version.clone()),
@@ -241,7 +257,8 @@ impl Updates {
 
     /// Downloads the version on offer and puts it in place, then starts it; in the middle of a workout it waits.
     pub fn update(mut self, app: App) {
-        let Some(offer) = self.offer().filter(|_| *self.stage.peek() == Stage::Idle) else {
+        let is_free = matches!(*self.stage.peek(), Stage::Idle | Stage::Checking);
+        let Some(offer) = self.offer().filter(|_| is_free) else {
             return;
         };
         let version = offer.release.version.clone();

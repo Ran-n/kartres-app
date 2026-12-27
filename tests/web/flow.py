@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 07:49:44.703887
-Revised: 2026/12/24 13:47:23.951063
+Revised: 2026/12/27 11:41:56.177174
 
 Make an account, answer onboarding and train a whole session in the real web build, in headless Chromium, and check
 what a person would see. The account server is a stand-in (`account_server.py`), or a real one with --server.
@@ -31,14 +31,13 @@ from account_server import Accounts, serve_accounts
 from months import fallen, history, pro, subscribe
 from real_server import RealAccounts
 from veteran import past
-from walker import PACE, PASSWORD, SETTINGS, Walk, finish, press, serve, speaks
+from walker import LANGS, PACE, PASSWORD, SETTINGS, Walk, finish, press, serve, speaks
 
 WAITING = "() => Object.keys(localStorage).some(k => k.startsWith('kartres-outbox-'))"
 # pixels a point; packaging/readme_pictures.py asks for more
 SCALE = 1
 SIZES = {"small": (360, 640), "large": (412, 915)}
 SCHEMES = ("dark", "light")
-LANGS = ["Galego", "English", "Español", "Português", "Français", "Deutsch", "Esperanto"]
 
 
 def register(walk: Walk) -> None:
@@ -46,6 +45,7 @@ def register(walk: Walk) -> None:
     page = walk.page
     expect(page.get_by_role("button", name="Create an account")).to_be_visible(timeout=20_000)
     walk.look("welcome")
+    walk.see_languages("welcome-languages")
     walk.tap("Create an account")
     page.get_by_label("Username").fill(f"walker-{walk.name}")
     page.get_by_label("Password").fill("short")
@@ -232,10 +232,10 @@ def languages(walk: Walk) -> None:
     page = walk.page
     press(page.get_by_role("button", name=SETTINGS))
     walk.look("settings", scrolls=True)
+    walk.see_languages("settings-languages")
     press(page.locator(".figures button").nth(1))
     for lang in LANGS:
-        press(page.locator(".line").last)
-        walk.tap(lang)
+        walk.speak(lang)
         walk.look(f"settings-{lang}", scrolls=True)
         press(page.locator(".quiet"))
         walk.look(f"today-{lang}")
@@ -256,7 +256,7 @@ def asked(walk: Walk) -> None:
     """Show onboarding in every language, to its last question and back."""
     page = walk.page
     for lang in LANGS:
-        page.locator(".tongue").select_option(label=lang)
+        walk.speak(lang)
         for step in range(5):
             walk.look(f"ask{step}-{lang}")
             press(page.locator(".act" if step == 4 else ".feels button").first)
@@ -269,16 +269,14 @@ def account_in(walk: Walk) -> None:
     """Show the account's screens in every language, then delete the account."""
     page = walk.page
     for lang in LANGS:
-        press(page.locator(".line").last)
-        walk.tap(lang)
+        walk.speak(lang)
         press(page.locator(".line").first)
         for i in range(page.locator(".line").count()):
             if i != 2:  # downloads the data
                 press(page.locator(".line").nth(i))
         walk.look(f"account-{lang}", scrolls=True)
         press(page.locator("[data-back]"))
-    press(page.locator(".line").last)
-    walk.tap("English")
+    walk.speak("English")
     press(page.locator(".line").first)
     with page.expect_download() as download:
         press(page.get_by_role("button", name="Download my data"))

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:24:04.230768
-+ Revised: 	2026/12/24 18:58:19.508578
++ Revised: 	2026/12/27 11:41:55.924205
 -->
 
 # User guide
@@ -68,7 +68,8 @@ your body weight and your cardio. **Remove** takes an entry out after a second t
 
 ## Settings
 
-Language, theme, mascot, and sound and vibration. **Account** changes your password, shows and signs out your devices,
+Language, theme, mascot, and sound and vibration. The language is the flag: tap it and choose from the list. It is also in
+the top right corner of the first screens. **Account** changes your password, shows and signs out your devices,
 downloads your data and deletes the account. **Sign out** takes your training off the device; it stays in your account.
 
 ## The subscription
@@ -97,8 +98,9 @@ then **Save the routine**. Answering the plan's questions again replaces your ro
 
 ## Updates
 
-The Android and Windows apps look for a new version once a day and say when there is one. **Settings › Updates** checks
-at once, or stops the daily check. The web app updates itself.
+The Android and Windows apps look for a new version each time they start, and every hour while they are open, and say when
+there is one. **Settings › Updates** checks at once, or stops the checks they make by themselves. Before you sign in,
+where Settings can't be opened, they check anyway. The web app updates itself.
 
 ## Troubleshooting
 

@@ -2,7 +2,7 @@
 //! the one the account has.
 
 use dioxus::prelude::*;
-use kartres_ui_shared::{App, Loss, Rule, Sync};
+use kartres_ui_shared::{App, Languages, Loss, Rule, Sync};
 
 /// Waits for the account's training, and says so when it can't come. `on_out` follows signing out.
 #[component]
@@ -30,6 +30,10 @@ pub fn Fetch(on_in: EventHandler, on_out: EventHandler) -> Element {
     };
     rsx! {
         main { class: "screen",
+            div { class: "top",
+                span {}
+                Languages {}
+            }
             h1 { {words.title} }
             Rule {}
             div { class: "grow" }

@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:39:57.246010
-Revised: 2026/12/24 12:39:57.246010
+Revised: 2026/12/27 11:41:56.251771
 
 What every walk through the web app uses: the build served, taps paced like a person's, and a picture and an overflow
 check at every screen.
@@ -17,8 +17,9 @@ import threading
 import time
 from pathlib import Path
 
-from playwright.sync_api import ConsoleMessage, Locator, Page
+from playwright.sync_api import ConsoleMessage, Locator, Page, expect
 
+LANGS = ["Galego", "English", "Español", "Português", "Français", "Deutsch", "Esperanto"]
 PASSWORD = "correct horse battery"
 SETTINGS = re.compile("^(Settings|Axustes|Ajustes|Definições|Réglages|Einstellungen|Agordoj)$")
 # how long the app takes a second tap in the same place for a bounce, and a little more
@@ -111,6 +112,29 @@ class Walk:
     def tap(self, name: str) -> None:
         """Tap a button by its name."""
         press(self.page.get_by_role("button", name=name, exact=True))
+
+    def speak(self, lang: str) -> None:
+        """Change the language, from the flag."""
+        press(self.page.locator(".languages > button"))
+        press(self.page.locator(".languages li button", has_text=lang))
+        expect(self.page.locator(".languages ul")).to_have_count(0)
+        expect(self.page.locator(".languages > button")).to_have_attribute("aria-label", re.compile(f": {lang}$"))
+
+    def see_languages(self, screen: str) -> None:
+        """Look at the list of languages, and close it without choosing: with Escape, and with a press elsewhere."""
+        button, listed = self.page.locator(".languages > button"), self.page.locator(".languages li")
+        press(button)
+        expect(listed.locator(".flag svg")).to_have_count(len(LANGS))
+        expect(listed).to_have_text(LANGS)
+        expect(self.page.locator(".languages [aria-current]")).to_have_count(1)
+        self.look(screen, scrolls=True)
+        self.page.keyboard.press("Escape")
+        expect(listed).to_have_count(0)
+        expect(button).to_be_focused()
+        press(button)
+        self.page.wait_for_timeout(PACE)
+        self.page.mouse.click(5, 300)
+        expect(listed).to_have_count(0)
 
 
 def finish(page: Page) -> None:

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:39.313802
-+ Revised: 	2026/12/24 20:30:03.431518
++ Revised: 	2026/12/27 11:41:54.447351
 */
 
 //! Esperanto.
@@ -363,7 +363,7 @@ pub const STRINGS: Strings = Strings {
         no_build: "Kartres {} aperis, sed ankoraŭ ne por ĉi tiu sistemo.",
         skipped: "Kartres {} estas disponebla; vi elektis preterlasi ĝin.",
         failed: "Ne eblis kontroli pri ĝisdatigoj: {}.",
-        automatic: "Kontroli ĉiutage",
+        automatic: "Kontroli aŭtomate",
         check: "Kontroli nun",
         unskip: "Ne plu preterlasi {}",
         update: "Ĝisdatigi kaj restartigi",

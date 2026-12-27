@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.462068
-+ Revised: 	2026/12/24 13:47:23.751226
++ Revised: 	2026/12/27 11:41:55.702213
 */
 
 //! The shell: it holds the state, shows one screen at a time and keeps the mascot mounted beside it.
@@ -54,7 +54,8 @@ pub fn Shell() -> Element {
     use_page();
     use_heading(screen);
     use_bars(staged.into());
-    use_updates(app);
+    let shut = use_memo(move || is_shut(app, screen()));
+    use_updates(app, shut.into());
     let mut session = use_signal(String::new);
     let finished = move |()| {
         let done = app.training().peek().session(&session.peek()).is_some();
@@ -151,6 +152,16 @@ fn after_account(app: App) -> Screen {
         Screen::Onboarding
     } else {
         Screen::Today
+    }
+}
+
+/// Whether Settings can't be reached from `screen`: before signing in, and before there is a plan.
+fn is_shut(app: App, screen: Screen) -> bool {
+    match screen {
+        Screen::Welcome => app.account().read().is_none(),
+        Screen::Code | Screen::Fetch => true,
+        Screen::Onboarding => app.training().read().profile.is_none(),
+        _ => false,
     }
 }
 

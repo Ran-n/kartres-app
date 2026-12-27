@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:21:54.616504
-+ Revised: 	2026/12/24 12:39:14.527530
++ Revised: 	2026/12/27 11:41:54.721451
 */
 
 //! The updater: what the check found and the way to the new version.
@@ -27,7 +27,7 @@ pub struct UpdateWords {
     pub skipped: &'static str,
     /// The check failed: why.
     pub failed: &'static str,
-    /// The switch of the daily check.
+    /// The switch of the checks it makes by itself.
     pub automatic: &'static str,
     /// Checks now.
     pub check: &'static str,

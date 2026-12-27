@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:07.577606
-+ Revised: 	2026/12/24 12:39:48.007217
++ Revised: 	2026/12/27 11:41:55.984748
 */
 
 package dev.dioxus.main
@@ -113,11 +113,11 @@ class MainActivity : WryActivity() {
     fun installAnswer(): String? = UpdateInstaller.answer
 
     /**
-     * Back presses the screen's own way back, the element marked `data-back`. Without one the app goes to the
+     * Back presses the screen's own way back, the element marked `data-back`; an open list closes first. Without one the app goes to the
      * background, never to its end: the Rust side can't survive the activity being destroyed.
      */
     private fun back() {
-        val press = "(() => { const b = document.querySelector('[data-back]'); b?.click(); return !!b; })()"
+        val press = "(() => { const find = s => document.querySelector(s); const b = find('.veil') ?? find('[data-back]'); b?.click(); return !!b; })()"
         val shown = page ?: return
         shown.evaluateJavascript(press) { pressed -> if (pressed != "true") moveTaskToBack(true) }
     }

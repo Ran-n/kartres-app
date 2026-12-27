@@ -1,14 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.275147
-+ Revised: 	2026/12/24 13:47:23.144248
++ Revised: 	2026/12/27 11:41:55.236620
 */
 
 //! The controls more than one screen uses.
 
-use crate::App;
 use dioxus::prelude::*;
-use kartres_i18n::Lang;
 
 /// Shows a screen from its top again whenever `view`, the part of it shown, changes: the same page stays, scrolled where
 /// the last part left it.
@@ -96,20 +94,6 @@ pub fn Fold(name: &'static str, value: String, children: Element) -> Element {
             }
             if open() {
                 div { class: "picks", {children} }
-            }
-        }
-    }
-}
-
-/// The language, for the first screens: the system's may not be the person's.
-#[component]
-pub fn Language() -> Element {
-    let app = App::get();
-    let choose = move |event: FormEvent| app.set_prefs(|p| p.lang = Some(event.value()));
-    rsx! {
-        select { class: "tongue", aria_label: app.strings().language, onchange: choose,
-            for lang in Lang::ALL {
-                option { key: "{lang.code()}", value: lang.code(), selected: app.lang() == lang, {lang.name()} }
             }
         }
     }

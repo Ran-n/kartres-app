@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:43.140755
-+ Revised: 	2026/12/24 12:39:37.751883
++ Revised: 	2026/12/27 11:41:55.171814
 */
 
 /* The Forged look: warm granite, bronze rules, one blood-red accent. Grenze for headings, numbers and buttons;
@@ -108,6 +108,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .figures button[aria-pressed=true] .heart{fill:var(--acc);stroke:var(--acc)}
 .about{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px 0 4px}
 .about img{width:64px;height:64px;margin:10px 0 4px}
+.about a{color:inherit;text-decoration-color:var(--edge);text-underline-offset:4px}
 .about small{color:var(--mute);font-size:13px}
 .about .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
 .about .links>*{font-size:13px;line-height:28px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px}
@@ -191,3 +192,15 @@ p.reserve{margin:0;text-align:right}
 .news p{margin:0;overflow-wrap:anywhere}
 .news .act{min-height:48px;font-size:20px}
 .news .pair{justify-content:space-between}
+/* the language: a flag that opens the list of them all */
+.languages{position:relative}
+.languages button{display:flex;align-items:center;gap:12px;min-height:44px;font-size:18px;color:var(--mute)}
+.languages .alone{width:44px;justify-content:center;margin-right:-8px}
+.languages .named::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:45deg}
+.flag{flex:none;width:28px;height:18.67px;border:1px solid var(--edge);border-radius:3px;overflow:hidden;line-height:0}
+.flag svg{width:100%;height:100%}
+.languages ul{position:absolute;z-index:3;top:calc(100% + 4px);right:0;min-width:190px;margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--edge);border-radius:4px;box-shadow:0 8px 24px #0006;scroll-margin:12px}
+.languages li button{width:100%;padding:0 12px;color:var(--ink);text-align:left}
+.languages li button[aria-current]{color:var(--acc-ink);box-shadow:inset 0 0 0 1px var(--acc);border-radius:3px}
+.line:has(.languages){align-items:center;padding-block:10px}
+.veil{position:fixed;z-index:2;inset:0}

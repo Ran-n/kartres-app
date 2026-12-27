@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:42.830555
-+ Revised: 	2026/12/23 18:22:42.830555
++ Revised: 	2026/12/27 11:41:55.358168
 */
 
-//! The in-app updater, as the person sees it: a daily check, a message with the new version, and a line in Settings.
+//! The in-app updater, as the person sees it: a check at every start and each hour, a message with the new version, and a line in Settings.
 //! What an update must prove is `kartres-updater`'s. The web app has nothing to update: its site serves the newest one.
 
 #[cfg(not(target_arch = "wasm32"))]

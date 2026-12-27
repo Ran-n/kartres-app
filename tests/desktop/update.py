@@ -2,20 +2,22 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/24 21:38:18.048297
+Revised: 2026/12/27 11:41:56.111518
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
 It builds the app twice in debug (as it is, and as 9.9.9), since only a debug build takes a test key and another place
-to ask. Then, for a portable copy and for an installed one: the app starts, finds 9.9.9 by itself within a minute and a
-bit, is told to update, closes, and the new version starts and says so. First, the same file signed by a stranger is
-refused and the program stays as it was. No window is shown, and nothing outside target/update-test is touched but the
-installer's record, which is taken away again; it refuses to run where Kartres is installed.
+to ask. Then, for a portable copy and for an installed one: the app starts, finds 9.9.9 by itself within seconds,
+however recent its last check was, is told to update, closes, and the new version starts and says so. First, the same
+file signed by a stranger is refused and the program stays as it was. No window is shown, and nothing outside
+target/update-test is touched but the installer's record, which is taken away again; it refuses to run where Kartres is
+installed.
 
 Usage: uv run --no-project --with blake3 --with playwright python tests/desktop/update.py [--built]
 (--built: use the last run's two builds)
 """
 
+import json
 import os
 import shutil
 import socket
@@ -37,7 +39,8 @@ from test_installer import clean_up, record, uninstall, wait_until
 APP = ROOT / "crates" / "app" / "kartres"
 BUILT = ROOT / "target" / "dx" / "kartres" / "debug" / "windows" / "app"
 SCRATCH = ROOT / "target" / "update-test"
-OFFERED_MS = 300_000  # the first check comes a minute after the start, and a start took two on a busy computer
+OFFERED_MS = 300_000  # a start took two minutes on a busy computer
+AT_ONCE_S = 40  # from a check made just before the start to the offer, once the window is there
 
 
 def free_port() -> int:
@@ -125,10 +128,19 @@ def window_of(playwright: object, copy: Copy) -> Page:
 
 def check_update(playwright: object, copy: Copy, picture: str) -> None:
     """The copy finds the newer version by itself, updates when told, and starts again as it."""
+    copy.data.mkdir(parents=True, exist_ok=True)
+    (copy.data / "updates.json").write_text(
+        json.dumps({"checked_at": int(time.time()), "automatic": False, "skipped": NEWER})
+    )
     copy.start()
     page = window_of(playwright, copy)
+    opened = time.monotonic()
     news = page.locator(".news")
     expect(news).to_contain_text(f"Kartres {NEWER}", timeout=OFFERED_MS)
+    if (took := time.monotonic() - opened) > AT_ONCE_S:
+        raise SystemExit(f"the offer came {took:.0f} s after the window")
+    # Settings can't be reached before signing in: the message comes whatever was chosen there, and can't be passed over
+    expect(news.locator(".pair button")).to_have_count(1)
     page.screenshot(path=str(SCRATCH / f"{picture}-offered.png"))
     news.get_by_role("button").first.click()
     wait_until(lambda: copy.says() == f"Kartres {NEWER}")

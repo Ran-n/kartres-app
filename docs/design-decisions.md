@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:44.520597
-+ Revised: 	2026/12/24 23:01:49.502205
++ Revised: 	2026/12/27 11:41:55.792366
 -->
 
 # Design decisions
@@ -176,6 +176,11 @@ the figure changes nothing.
 ## The updater
 
 - **It asks GitHub and GitLab together**, so one of them being down or blocked doesn't leave anybody on an old version.
+- **Every start checks**, two seconds in, however recent the last check was, so a new version is said as soon as the app
+  opens. While it stays open it asks again an hour after an answer, and 15 minutes after a failure or a release still
+  going up. An app that was asleep asks when it is back, if that time has passed.
+- **Before Settings can be reached** (signing in, the recovery code, the first questions) the check runs even when it was
+  switched off, and a version passed over is offered again: that message is the only way to update from there.
 - **A file is put in place only if** its signature, by a key built into the app, covers its version, its name and its
   checksum. A forge taken over can hold an update back, but can't make one.
 - **A copy put in place by the installer runs the next installer; a portable one swaps its own file.** Android's own
@@ -193,7 +198,9 @@ the figure changes nothing.
   middle of a session waits until the app closes.
 - **Only a release updates itself.** A build is told which file it is (`KARTRES_RELEASE_TARGET`); one without that is
   somebody's own build, and replacing it would undo their work.
-- **An older app that meets records of a newer one** checks at once: only an update can show what the other device wrote.
+- **An older app that meets records of a newer one** checks at once, even with
+  the checks switched off: only an update can show what the other device wrote. A failed one is made again after 1, 2, 4…
+  minutes, an hour at most.
 
 ## No proxy setting
 
