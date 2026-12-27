@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:44.907764
-+ Revised: 	2026/12/27 11:41:55.499405
++ Revised: 	2026/12/27 11:53:35.518959
 */
 
 //! The message under every screen: a new version, its download, and what came of it.
@@ -57,8 +57,8 @@ fn Offered() -> Element {
             p { {fill(words.available, &[&name])} }
             button { r#type: "button", class: "act", onclick: move |_| updates.update(app), {label} }
             div { class: "pair",
-                // passed over there, nothing but this message could bring it back
-                if !(updates.shut)() {
+                // one that is told whatever was chosen can't be passed over
+                if !(updates.insists)() {
                     button { r#type: "button", class: "quiet", onclick: move |_| updates.skip(), {words.skip} }
                 }
                 button { r#type: "button", class: "quiet", onclick: hide, {words.hide} }

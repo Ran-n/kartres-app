@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:33.378822
-+ Revised: 	2026/12/24 13:47:19.410783
++ Revised: 	2026/12/27 11:53:35.325448
 -->
 
 # Que garda Kartres de ti
@@ -52,12 +52,13 @@ se está accesible, e así el e Cloudflare ven o teu enderezo de rede.
 
 ## Actualizacións
 
-Unha vez ao día, as aplicacións de Windows e Android pregúntanlles a GitHub e a GitLab cal é a última versión, e só
-baixan unha nova cando ti o dis. Volven preguntar cada hora se unha
-comprobación falla ou se a versión nova aínda non ten ficheiro para o teu sistema, en cada inicio mentres haxa unha
-agardando, e no momento se outro aparello teu ten un Kartres máis novo. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non se manda nada. Podes
-apagar a comprobación diaria en Axustes › Actualizacións. Unha copia que compilases ti non pregunta nunca, e a aplicación
-web tampouco.
+Cada vez que arrancan, e cada hora mentres están abertas, as aplicacións de Windows e Android pregúntanlles a GitHub e a
+GitLab cal é a última versión, e só baixan unha nova cando ti o dis. Volven preguntar aos 15 minutos se unha comprobación
+falla ou se a versión nova aínda non ten ficheiro para o teu sistema; e se outro aparello teu ten un Kartres máis novo,
+preguntan no momento e, se falla, aos poucos minutos. Coma en calquera visita, eles ven o teu enderezo de rede; de ti non
+se manda nada. En Axustes › Actualizacións podes apagar estas comprobacións, agás en dous casos nos que o aviso é o único
+xeito de actualizar: ata que entres na conta e teñas un plan, e cando outro aparello teu ten un Kartres máis novo. Unha
+copia que compilases ti non pregunta nunca, e a aplicación web tampouco.
 
 ## Dúbidas
 

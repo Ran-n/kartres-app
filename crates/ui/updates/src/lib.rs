@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:42.830555
-+ Revised: 	2026/12/27 11:41:55.358168
++ Revised: 	2026/12/27 11:53:35.472674
 */
 
 //! The in-app updater, as the person sees it: a check at every start and each hour, a message with the new version, and a line in Settings.
@@ -9,6 +9,8 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 mod closing;
+#[cfg(not(target_arch = "wasm32"))]
+mod due;
 #[cfg(not(target_arch = "wasm32"))]
 mod line;
 #[cfg(not(target_arch = "wasm32"))]

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 07:49:37.985113
-+ Revised: 	2026/12/27 11:42:33.032063
++ Revised: 	2026/12/27 11:53:35.277494
 -->
 
 # Changelog
@@ -19,7 +19,8 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The language is changed from a flag that opens a list, each language with its flag and its own name. It is in the top right corner of every screen before the plan, signing in included, and in Settings.
 - The Android and Windows apps look for a new version two seconds after every start, whenever the last check was, then every hour while open, and 15 minutes after a check that failed. They did it once a day, so a release could go unannounced until the next one.
 - Before Settings can be reached, a new version is announced even with the checks switched off or that version passed over.
-- An app that meets records of a newer version looks for it even with the checks switched off, and tries again after 1, 2, 4… minutes when a check fails.
+- An app that meets records of a newer version looks for it even with the checks switched off, and tries again after 1, 2, 4… minutes when a check fails. The version offered then can't be passed over.
+- The privacy notes say when the apps ask GitHub and GitLab now, and when that can't be switched off.
 
 ### Fixed
 

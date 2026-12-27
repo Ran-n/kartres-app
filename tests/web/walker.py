@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:39:57.246010
-Revised: 2026/12/27 11:41:56.251771
+Revised: 2026/12/27 11:53:35.612030
 
 What every walk through the web app uses: the build served, taps paced like a person's, and a picture and an overflow
 check at every screen.
@@ -128,6 +128,8 @@ class Walk:
         expect(listed).to_have_text(LANGS)
         expect(self.page.locator(".languages [aria-current]")).to_have_count(1)
         self.look(screen, scrolls=True)
+        for _ in range(len(LANGS) + 1):  # out of the list and past it
+            self.page.keyboard.press("Tab")
         self.page.keyboard.press("Escape")
         expect(listed).to_have_count(0)
         expect(button).to_be_focused()

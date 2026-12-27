@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 15:31:37.253405
-+ Revised: 	2026/12/24 13:47:19.514721
++ Revised: 	2026/12/27 11:53:35.376683
 -->
 
 # What Kartres keeps about you
@@ -52,11 +52,13 @@ it can be reached, which shows it and Cloudflare your network address.
 
 ## Updates
 
-Once a day, the Windows and Android apps ask GitHub and GitLab which version is the latest, and fetch a new one only when
-you say so. They ask again every hour after a failed
-check or while a new version has no file for your system, at each start while one is waiting, and at once when another of
-your devices has a newer Kartres. Like any visit to them, that shows them your network address; nothing about you is sent. Turn the daily check
-off in Settings › Updates. A copy you built yourself never asks, nor does the web app.
+Each time they start, and every hour while they are open, the Windows and Android apps ask GitHub and GitLab which version
+is the latest, and fetch a new one only when you say so. They ask again after 15 minutes when a check failed or a new
+version has no file for your system yet, and at once, and within minutes of a failure, when another of your devices has a
+newer Kartres. Like any visit to them, that shows them your network address; nothing about you is sent. Settings › Updates
+turns these checks off, except in two cases, where the message is the only way to update: until you have signed in and
+have a plan, and when another of your devices has a newer Kartres. A copy you built yourself never asks, nor does the web
+app.
 
 ## Questions
 

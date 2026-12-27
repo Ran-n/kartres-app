@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:45.860805
-+ Revised: 	2026/12/27 11:41:55.562179
++ Revised: 	2026/12/27 11:53:35.566170
 */
 
 //! The updater at work: when it checks, what it found, and the way from the offer to the restart. The checks and the
@@ -17,11 +17,11 @@ use kartres_clock::now_unix;
 use kartres_ui_shared::App;
 use kartres_updater::{
     Build, Checked, DownloadError, InstallError, Offer, PendingSetup, Progress, Status, UpdateError, Updater,
-    hurried_wait, next_check_at,
 };
 use semver::Version;
 
 use crate::closing;
+use crate::due::{Due, State, Wish};
 use crate::memory::Memory;
 
 /// The word `MainActivity.kt` answers when Android wants a permission before it installs.
@@ -64,11 +64,12 @@ pub(crate) struct Updates {
     pub note: Signal<Option<Note>>,
     /// The version whose message was hidden, until the next start.
     pub hidden: Signal<Option<Version>>,
-    /// This run's last check. One of an earlier run puts nothing off: every start checks.
+    /// This run's last check.
     last: Signal<Option<Checked>>,
     started_at: i64,
-    /// Whether Settings can't be reached from the screen shown.
-    pub shut: ReadSignal<bool>,
+    /// Whether a new version is told whatever was chosen: Settings can't be reached from the screen shown, or a newer
+    /// version wrote part of the log.
+    pub insists: Memo<bool>,
     /// Whether the check under way is one because the log holds a newer version's records.
     rushing: Signal<bool>,
     /// Whether such a check has been answered in this run.
@@ -78,17 +79,18 @@ pub(crate) struct Updates {
 }
 
 /// Starts the updater: call it once, at the app's root. While `shut`, Settings can't be reached, so the message is the
-/// only way to update: it comes whatever was chosen there.
+/// only way to update.
 pub fn use_updates(app: App, shut: ReadSignal<bool>) {
-    let updates = use_context_provider(|| Updates::begin(shut));
+    let insists = use_memo(move || shut() || app.meets_newer());
+    let updates = use_context_provider(|| Updates::begin(insists));
     use_effect(move || {
-        let now = app.now();
-        if app.meets_newer() && updates.may_hurry(now) {
-            updates.hurry();
-        } else if shut() && updates.is_passed_over() {
-            updates.check(None);
-        } else if updates.is_due(now) {
-            updates.check(updates.memory.peek().skipped.clone().filter(|_| !shut()));
+        // read here, so a change of either is noticed at once
+        let (now, _) = (app.now(), insists());
+        match updates.due(app, now) {
+            Some(Due::Hurried) => updates.hurry(),
+            Some(Due::Any) => updates.check(None),
+            Some(Due::Unskipped) => updates.check(updates.memory.peek().skipped.clone()),
+            None => {}
         }
     });
 }
@@ -98,7 +100,7 @@ impl Updates {
         use_context()
     }
 
-    fn begin(shut: ReadSignal<bool>) -> Self {
+    fn begin(insists: Memo<bool>) -> Self {
         let updater = Arc::new(Updater::of_this_copy());
         let mut memory = Memory::read();
         let is_new = memory.runs(updater.version());
@@ -118,7 +120,7 @@ impl Updates {
             hidden: Signal::new(None),
             last: Signal::new(None),
             started_at: now_unix(),
-            shut,
+            insists,
             rushing: Signal::new(false),
             rushed: Signal::new(false),
             missed: Signal::new(0),
@@ -143,25 +145,22 @@ impl Updates {
         }
     }
 
-    fn is_due(&self, now: i64) -> bool {
-        let is_wanted = self.memory.peek().automatic || *self.shut.peek();
-        is_wanted && now >= next_check_at(self.started_at, *self.last.peek(), now)
-    }
-
-    /// Whether the last answer was a version the person passed over.
-    fn is_passed_over(&self) -> bool {
-        matches!(*self.found.peek(), Some(Status::Skipped(_)))
-    }
-
-    /// Whether to check at once for the version that wrote the newer records: until a check is answered, and later each
-    /// time one fails.
-    fn may_hurry(&self, now: i64) -> bool {
-        let waits = match *self.last.peek() {
-            Some(Checked::Unsettled(at)) => now < at.min(now).saturating_add(hurried_wait(*self.missed.peek())),
-            _ => false,
-        };
+    /// The check to make now, if any.
+    fn due(&self, app: App, now: i64) -> Option<Due> {
         let is_free = *self.stage.peek() == Stage::Idle && self.is_release();
-        is_free && !waits && !*self.rushed.peek()
+        let is_hurried = app.meets_newer() && !*self.rushed.peek();
+        let state = State {
+            started_at: self.started_at,
+            last: *self.last.peek(),
+            wish: match (*self.insists.peek(), self.memory.peek().automatic) {
+                (true, _) => Wish::Always,
+                (false, true) => Wish::Usual,
+                (false, false) => Wish::Off,
+            },
+            hurried: is_hurried.then(|| *self.missed.peek()),
+            is_passed_over: matches!(*self.found.peek(), Some(Status::Skipped(_))),
+        };
+        state.due(now).filter(|_| is_free)
     }
 
     /// A newer version wrote part of the log: only an update can show it, so nothing waits and nothing is passed over.
