@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.203440
-#+ Revised: 	2026/12/24 18:58:18.851812
+#+ Revised: 	2026/12/27 11:42:33.059590
 # ------------------------------------------------------------------------------
 
 # Kartres: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -11,7 +11,7 @@ members = ["crates/*/*"]
 exclude = ["vendor/*"]  # patched copies of dependencies (vendor/*/PATCHED.md), kept as published
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.95"
 authors = ["Ran#"]
